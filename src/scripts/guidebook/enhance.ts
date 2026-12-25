@@ -1399,7 +1399,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 	}
 
 	function revealOrnaments() {
-		waitOrnaments().then(() => {
+		void waitOrnaments().then(() => {
 			document.documentElement.setAttribute('data-ornaments', 'ready');
 			try {
 				setupScrollReveal();

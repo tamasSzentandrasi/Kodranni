@@ -60,7 +60,7 @@
           if (input instanceof HTMLInputElement) input.focus();
           return;
         }
-        post({ op: 'remove', slug: slug, confirm: typed }, true);
+        void post({ op: 'remove', slug: slug, confirm: typed }, true);
       });
     }
   }
@@ -883,7 +883,7 @@
   if (title) {
     let timer = 0;
     const save = function () {
-      post({ op: 'rename', name: title.value }, false);
+      void post({ op: 'rename', name: title.value }, false);
     };
     title.addEventListener('change', save);
     title.addEventListener('input', function () {
@@ -901,7 +901,7 @@
       document.querySelectorAll('[data-desk-field]').forEach(function (field) {
         patch[field.getAttribute('data-desk-field')] = field.value;
       });
-      fetch('/api/character/' + encodeURIComponent(slug), {
+      void fetch('/api/character/' + encodeURIComponent(slug), {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
@@ -921,7 +921,7 @@
       const root = document.querySelector('[data-desk-sheet]');
       if (!root || !(el instanceof HTMLInputElement)) return;
       const slug = root.getAttribute('data-desk-sheet');
-      fetch('/api/character/' + encodeURIComponent(slug), {
+      void fetch('/api/character/' + encodeURIComponent(slug), {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'content-type': 'application/json' },
@@ -952,7 +952,7 @@
     book.addEventListener('input', function () {
       window.clearTimeout(timer);
       timer = window.setTimeout(function () {
-        post({ op: 'notebook', text: book.value }, false);
+        void post({ op: 'notebook', text: book.value }, false);
       }, 500);
     });
   }
@@ -1022,7 +1022,7 @@
     const input = form.querySelector('input');
     const name = input && input.value.trim();
     if (!name) return;
-    post({ op: 'npc', name: name }, false).then(function (data) {
+    void post({ op: 'npc', name: name }, false).then(function (data) {
       if (data && data.slug) location.href = '/characters/' + encodeURIComponent(data.slug) + '/';
     });
   });
@@ -1055,7 +1055,7 @@
       card.querySelectorAll('[data-desk-state]').forEach(function (btn) {
         btn.setAttribute('aria-pressed', btn === state ? 'true' : 'false');
       });
-      post(
+      void post(
         { op: 'fortune', key: card.getAttribute('data-desk-fortune'), level: Number(level) },
         false,
       );
@@ -1071,14 +1071,14 @@
           : kind === 'axis'
             ? { op: 'axisLook', name: key, icon: '' }
             : { op: 'rulerLook', icon: '' };
-      post(body, false).then(function (data) {
+      void post(body, false).then(function (data) {
         if (data) clearStoredIcon(kind, key, reset);
       });
       return;
     }
     const addCharacter = t.closest('[data-desk-add-character]');
     if (addCharacter) {
-      post({ op: 'npc', name: 'Unnamed' }, false).then(function (data) {
+      void post({ op: 'npc', name: 'Unnamed' }, false).then(function (data) {
         if (data && data.slug) location.href = '/characters/' + encodeURIComponent(data.slug) + '/?name=1';
       });
       return;
@@ -1086,7 +1086,7 @@
     const face = t.closest('[data-face]');
     if (face) {
       face.setAttribute('aria-pressed', face.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-      saveMyth(face.closest('[data-desk-myth]'));
+      void saveMyth(face.closest('[data-desk-myth]'));
       return;
     }
     const effectOpen = t.closest('[data-desk-effect-open]');
@@ -1096,7 +1096,7 @@
       return;
     }
     if (t.closest('[data-desk-found]')) {
-      post({ op: 'found' }, true);
+      void post({ op: 'found' }, true);
       return;
     }
     const mythDelete = t.closest('[data-desk-myth-delete]');
@@ -1105,7 +1105,7 @@
       if (!frame) return;
       const blank = blankArticle(frame.getAttribute('data-desk-myth') || '0');
       frame.replaceWith(blank);
-      saveMyth(blank);
+      void saveMyth(blank);
       return;
     }
     const rowDelete = t.closest('[data-desk-row-delete]');
@@ -1120,7 +1120,7 @@
           const rows = frame.querySelector('.desk-myth-rows');
           if (rows) rows.after(seatElement());
         }
-        saveMyth(frame);
+        void saveMyth(frame);
       }, 320);
       return;
     }
@@ -1138,26 +1138,26 @@
       const seat = frame.querySelector('.desk-myth-seat');
       if (seat) seat.classList.remove('is-open');
       if (rows.querySelectorAll('[data-desk-myth-row]').length >= 5 && seat) seat.remove();
-      saveMyth(frame);
+      void saveMyth(frame);
       return;
     }
     const axisDelete = t.closest('[data-desk-axis-delete]');
     if (axisDelete) {
       const name = axisDelete.getAttribute('data-axis') || '';
       if (!arm(axisDelete, 'Remove ' + name + '?')) return;
-      post({ op: 'axisRemove', name: name }, true);
+      void post({ op: 'axisRemove', name: name }, true);
       return;
     }
     const groupDelete = t.closest('[data-desk-group-delete]');
     if (groupDelete) {
       if (!arm(groupDelete, 'Remove this category?')) return;
-      post({ op: 'groupRemove', id: groupDelete.getAttribute('data-group') }, true);
+      void post({ op: 'groupRemove', id: groupDelete.getAttribute('data-group') }, true);
       return;
     }
     const labelDelete = t.closest('[data-desk-label-delete]');
     if (labelDelete) {
       if (!arm(labelDelete, 'Remove this plate?')) return;
-      post({ op: 'labelRemove', id: labelDelete.getAttribute('data-label-id') }, true);
+      void post({ op: 'labelRemove', id: labelDelete.getAttribute('data-label-id') }, true);
       return;
     }
     const catHead = t.closest('[data-desk-editor] [data-faction-cat]');
@@ -1176,7 +1176,7 @@
     if (dead) {
       ev.preventDefault();
       if (!arm(dead, 'Mark dead?')) return;
-      post({ op: 'dead', slug: dead.getAttribute('data-slug') }, true);
+      void post({ op: 'dead', slug: dead.getAttribute('data-slug') }, true);
       return;
     }
     const remove = t.closest('[data-desk-remove]');
@@ -1219,7 +1219,7 @@
         }
         if (plate && plate.closest('[data-faction-cat]')) paintCategory(plate.closest('[data-faction-cat]').getAttribute('data-faction-cat'));
         else paintTag();
-        post({ op: 'membership', slug: slug, labelId: picked.id, on: on }, false).then(function (data) {
+        void post({ op: 'membership', slug: slug, labelId: picked.id, on: on }, false).then(function (data) {
           if (!data) location.reload();
         });
       }
@@ -1253,14 +1253,14 @@
       const kind = t.getAttribute('data-desk-seal') || '';
       const key = t.getAttribute('data-key') || '';
       t.value = '';
-      upload(kind, key, file, kind === 'ruler' ? t.closest('.kod-hier-ruler') : t.closest('.kod-hier-axis'));
+      void upload(kind, key, file, kind === 'ruler' ? t.closest('.kod-hier-ruler') : t.closest('.kod-hier-axis'));
       return;
     }
     if (t.hasAttribute('data-desk-fortune-icon') && t instanceof HTMLInputElement && t.files && t.files[0]) {
       const card = t.closest('[data-desk-fortune]');
       const file = t.files[0];
       t.value = '';
-      if (card) upload('fortune', card.getAttribute('data-desk-fortune'), file, card);
+      if (card) void upload('fortune', card.getAttribute('data-desk-fortune'), file, card);
       return;
     }
     if (t.hasAttribute('data-desk-label-color')) {
@@ -1287,7 +1287,7 @@
       return;
     }
     if (t.hasAttribute('data-desk-ruler-name')) {
-      post({ op: 'rulerLook', title: t.value }, false);
+      void post({ op: 'rulerLook', title: t.value }, false);
       return;
     }
     if (t.hasAttribute('data-desk-label-icon') && t instanceof HTMLInputElement && t.files && t.files[0]) {
@@ -1295,7 +1295,7 @@
       const row = t.closest('[data-desk-label-row]');
       const id = t.getAttribute('data-label-id');
       t.value = '';
-      upload('label', id, file, row);
+      void upload('label', id, file, row);
       return;
     }
     if (t.hasAttribute('data-desk-effect-add') && t instanceof HTMLSelectElement) {
@@ -1317,7 +1317,7 @@
         holder.innerHTML = chipHtml(kind);
         if (holder.firstElementChild) rows.appendChild(holder.firstElementChild);
       }
-      post({ op: 'myths', myths: myths }, false);
+      void post({ op: 'myths', myths: myths }, false);
       return;
     }
     if (t.hasAttribute('data-desk-myth-title') || t.hasAttribute('data-desk-myth-summary') || t.closest('[data-desk-myth-row]')) {
@@ -1332,45 +1332,45 @@
         const input = frame.querySelector('[data-desk-myth-title]');
         if (input && 'value' in input && String(input.value).trim()) {
           fillBlank(frame);
-          saveMyth(frame);
+          void saveMyth(frame);
         }
         return;
       }
       window.clearTimeout(mythTimer);
       mythTimer = window.setTimeout(function () {
-        saveMyth(frame);
+        void saveMyth(frame);
       }, 500);
       return;
     }
     if (t.hasAttribute('data-desk-axis-name')) {
       const from = t.getAttribute('data-axis') || '';
-      if (t.value.trim() && t.value.trim() !== from) post({ op: 'axisRename', from: from, to: t.value }, true);
+      if (t.value.trim() && t.value.trim() !== from) void post({ op: 'axisRename', from: from, to: t.value }, true);
       return;
     }
     if (t.hasAttribute('data-desk-axis-new') && t.value.trim()) {
-      post({ op: 'axisAdd', name: t.value }, false).then(function (data) {
+      void post({ op: 'axisAdd', name: t.value }, false).then(function (data) {
         if (data && data.axis) mountAxis(data.axis, data.count);
       });
       return;
     }
     if (t.hasAttribute('data-desk-group-name')) {
-      post({ op: 'groupRename', id: t.getAttribute('data-group'), name: t.value }, false);
+      void post({ op: 'groupRename', id: t.getAttribute('data-group'), name: t.value }, false);
       return;
     }
     if (t.hasAttribute('data-desk-group-new') && t.value.trim()) {
-      post({ op: 'groupAdd', name: t.value }, false).then(function (data) {
+      void post({ op: 'groupAdd', name: t.value }, false).then(function (data) {
         if (data && data.group) mountGroup(data.group);
       });
       return;
     }
     if (t.hasAttribute('data-desk-label-new') && t.value.trim()) {
-      post({ op: 'labelAdd', groupId: t.getAttribute('data-group'), name: t.value }, false).then(function (data) {
+      void post({ op: 'labelAdd', groupId: t.getAttribute('data-group'), name: t.value }, false).then(function (data) {
         if (data && data.label) mountLabel(data.label);
       });
       return;
     }
     if (t.hasAttribute('data-desk-label-name') && t.value.trim()) {
-      post({ op: 'labelRename', id: t.getAttribute('data-label-id'), name: t.value.trim() }, false);
+      void post({ op: 'labelRename', id: t.getAttribute('data-label-id'), name: t.value.trim() }, false);
     }
   });
 
@@ -1420,7 +1420,7 @@
     window.clearTimeout(mythTimer);
     const frame = t.closest('[data-desk-myth]');
     mythTimer = window.setTimeout(function () {
-      saveMyth(frame);
+      void saveMyth(frame);
     }, 600);
   });
 
@@ -1632,7 +1632,7 @@
       const frame = state.el.closest('[data-desk-myth]');
       if (!row || row === state.el || !frame || row.closest('[data-desk-myth]') !== frame) return;
       placeBefore(row, state.el, state.y);
-      saveMyth(frame);
+      void saveMyth(frame);
       return;
     }
     if (state.kind === 'label') {
@@ -1654,7 +1654,7 @@
         return el.getAttribute('data-label-id');
       });
       const same = state.el.getAttribute('data-group') === groupId;
-      post(
+      void post(
         same
           ? { op: 'labelOrder', groupId: groupId, ids: ids }
           : { op: 'labelMove', id: state.el.getAttribute('data-label-id'), groupId: groupId, ids: ids },
@@ -1676,7 +1676,7 @@
       return;
     }
     if (!settleDrop(state, zone, to)) return;
-    post(
+    void post(
       {
         op: 'place',
         slug: state.slug || undefined,

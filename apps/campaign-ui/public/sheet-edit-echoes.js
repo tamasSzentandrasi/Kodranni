@@ -327,12 +327,12 @@
       return;
     }
     if (t.closest('[data-echo-resolve-go]')) {
-      resolveEcho(t.closest('[data-echo-idx]'));
+      void resolveEcho(t.closest('[data-echo-idx]'));
       return;
     }
     const reopen = t.closest('[data-desk-reopen]');
     if (reopen) {
-      deskOp({ op: 'reopen', slug, title: reopen.getAttribute('data-title') });
+      void deskOp({ op: 'reopen', slug, title: reopen.getAttribute('data-title') });
       return;
     }
     if (t.closest('[data-echo-group-remove]')) {
@@ -543,7 +543,7 @@
     if (!(t instanceof HTMLElement)) return;
     const reopen = t.closest('[data-desk-reopen]');
     if (!reopen) return;
-    deskOp({ op: 'reopen', slug, title: reopen.getAttribute('data-title') });
+    void deskOp({ op: 'reopen', slug, title: reopen.getAttribute('data-title') });
   });
 
   document.addEventListener('change', (ev) => {
@@ -551,7 +551,7 @@
     if (!(t instanceof HTMLSelectElement) || !t.hasAttribute('data-desk-claim')) return;
     const toSlug = t.value;
     if (!toSlug) return;
-    deskOp({
+    void deskOp({
       op: 'claim',
       fromSlug: slug,
       title: t.getAttribute('data-title') || '',

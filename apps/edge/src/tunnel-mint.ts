@@ -204,10 +204,10 @@ async function cfJson(
   cfFetch: typeof fetch,
   url: string,
   init: RequestInit,
-): Promise<{ result?: any; success?: boolean; errors?: { message: string }[] }> {
+): Promise<{ result?: { id?: string }; success?: boolean; errors?: { message: string }[] }> {
   const res = await cfFetch(url, init);
   const data = (await res.json().catch(() => ({}))) as {
-    result?: unknown;
+    result?: { id?: string };
     success?: boolean;
     errors?: { message: string }[];
   };

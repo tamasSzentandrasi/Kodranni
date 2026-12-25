@@ -23,7 +23,11 @@
       },
       "suspicious": {
         "noAssignInExpressions": "warn",
-        "useIterableCallbackReturn": "warn"
+        "useIterableCallbackReturn": "warn",
+        "noExplicitAny": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "error"
       }
     }
   }

@@ -1,7 +1,7 @@
 import { generateKeyPairSync, sign as nodeSign } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { handleDiscordInteraction } from '../src/discord.js';
-import { handleEdgeRequest } from '../src/handler.js';
+import { handleEdgeRequest, type EdgeEnv } from '../src/handler.js';
 
 function keypair() {
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
@@ -154,7 +154,7 @@ describe('Discord HTTP', () => {
       DEVICE_KEYS: new MemoryKv(),
       DEFAULT_CAMPAIGN: 'vardmark',
       DISCORD_PUBLIC_KEY: pubHex,
-    } as any);
+    } as EdgeEnv);
     const json = (await res.json()) as { type: number; data: { content: string } };
     expect(json.type).toBe(4);
     expect(json.data.content).toContain('not live');
