@@ -21,3 +21,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N005 | Review of `5d4f957` | `notes/N005.md` |
 | N006 | Review of `de9258d` | `notes/N006.md` |
 | N007 | Review of `fb57a2c` | `notes/N007.md` |
+| N008 | Review of `eda50ca` | `notes/N008.md` |
