@@ -20,6 +20,7 @@
     "typecheck": "node scripts/typecheck.mjs",
     "knip": "knip",
     "lint": "biome check .",
+    "audit:high": "node scripts/npm-audit-high.mjs",
     "test:domain": "npm run test -w @kodranni/domain",
     "dev:campaign-ui": "NODE_OPTIONS='--experimental-sqlite' npm run dev -w @kodranni/campaign-ui",
     "build:campaign-ui": "NODE_OPTIONS='--experimental-sqlite' npm run build -w @kodranni/campaign-ui",
