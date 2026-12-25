@@ -28,15 +28,16 @@ When a task uses one of these words, name which column applies.
 | Workspace tests | each package `vitest.config.ts` | `npm test` | `.github/workflows/test.yml` |
 | Four Guidebook file searches | `scripts/guidebook-integrity.mjs` | `node scripts/guidebook-integrity.mjs` | `.github/workflows/test.yml` |
 | Domain tests, then the same script | `package.json` script `test:guidebook` | `npm run test:guidebook` | `.github/workflows/deploy.yml`, because `npm run build` starts with that script |
-| Domain types | `packages/domain/tsconfig.json` (`strict`, `noEmit`) | `npx tsc -p packages/domain/tsconfig.json --noEmit` | Not in a workflow |
+| Domain types | `packages/domain/tsconfig.json` extends `tsconfig.base.json` (`strict`, `noEmit`) | `npx tsc -p packages/domain/tsconfig.json --noEmit` | Not in a workflow |
+| Every workspace that has a `tsconfig.json` | `tsconfig.base.json` and `scripts/typecheck.mjs` | `npm run typecheck` | Not in a workflow. The command exits 1 until the errors in the follow-up issue are fixed or you name an exception |
 
-`npm test` runs `npm run test --workspaces --if-present`. `@kodranni/chat-port` and `@kodranni/design` have no `test` script.
+`npm test` runs `npm run test --workspaces --if-present`. `@kodranni/chat-port` and `@kodranni/design` have no `test` script. `packages/design` has no `.ts` files and no `tsconfig.json`. `scripts/typecheck.mjs` skips it.
 
 ## Commands that do not exist yet
 
-No `package.json` script runs `tsc` for every workspace. Eleven workspaces have no `tsconfig.json`. There is no `biome.json`, no `eslint` config, no `knip.json`, and no dependency-cruiser config.
+There is no `biome.json`, no `eslint` config, no `knip.json`, and no dependency-cruiser config.
 
-A later pull request adds one of those. The pull request adds the config file, the script, and one step in `.github/workflows/test.yml` only after the command exits 0 on this branch, or after you name each exception. The order is typecheck, then Knip, then Biome, then `depcruise --validate`. `vitest --coverage` is a structural count. It is not a requirement identifier.
+A later pull request adds one of those. The pull request adds the config file, the script, and one step in `.github/workflows/test.yml` only after the command exits 0 on this branch, or after you name each exception. The order is typecheck, then Knip, then Biome, then `depcruise --validate`. `npm run typecheck` is the typecheck command. It is not in the workflow while it exits 1. `vitest --coverage` is a structural count. It is not a requirement identifier.
 
 Knip entries, when that config is added, are `apps/cli/src/main.ts`, `apps/bot-runtime/src/main.ts`, `apps/edge/src/handler.ts`, the campaign-ui pages, and the Guidebook Astro config. A missing entry makes a live file look unused.
 
