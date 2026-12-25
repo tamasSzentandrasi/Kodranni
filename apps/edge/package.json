@@ -16,6 +16,6 @@
     "@kodranni/hall-render": "*"
   },
   "devDependencies": {
-    "vitest": "^3.0.9"
+    "vitest": "^4.1.12"
   }
 }
