@@ -944,8 +944,7 @@ export function deskConfirmDegrade(store: CommunityStorePort, slug: string): Cha
       if (!skill) throw new Error('propose the time leap again');
       const def = skillByName(skill.name);
       const foundation = def?.foundation ?? skill.foundation;
-      if (!foundation) throw new Error('propose the time leap again');
-      downgradeSkill(skill, ch.foundations[foundation] ?? 1);
+      downgradeSkill(skill, foundation ? (ch.foundations[foundation] ?? 1) : 1);
       if (def) skill.foundation = def.foundation;
     }
     store.putCharacter(ch);

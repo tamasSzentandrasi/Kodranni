@@ -340,6 +340,27 @@ describe('desk sheet', () => {
     store.close();
   });
 
+  it('confirms a time leap for a skill the catalog does not name', () => {
+    const store = demoStore();
+    const slug = 'tomaso';
+    const ch = store.getCharacterBySlug(slug)!;
+    ch.skills = [{ name: 'Handmade', rating: 1, practice: 10, threshold: 48, foundation: '' }];
+    store.putCharacter(ch);
+    store.putDegradeProposal(slug, {
+      slug,
+      mode: 'short',
+      omen: 1,
+      pool: ['Handmade'],
+      picked: ['Handmade'],
+    });
+    const confirmed = deskConfirmDegrade(store, slug);
+    const handmade = confirmed.skills.find((skill) => skill.name === 'Handmade');
+    expect(handmade?.rating).toBe(0);
+    expect(handmade?.practice).toBe(0);
+    expect(store.getDegradeProposal(slug)).toBeUndefined();
+    store.close();
+  });
+
   it('dismisses a time leap without writing, and refuses a pick that left the pool', () => {
     const store = demoStore();
     const slug = 'tomaso';
