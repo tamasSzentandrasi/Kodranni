@@ -32,3 +32,5 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N016 | Review of the Biome lint setup | `notes/N016.md` |
 | N017 | Review of floating promises and explicit any | `notes/N017.md` |
 | N018 | Review of the high npm audit check | `notes/N018.md` |
+| N019 | Review of the dependency-cruiser rules | `notes/N019.md` |
+| N020 | Review of the sqlite reach rule | `notes/N020.md` |

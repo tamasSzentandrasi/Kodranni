@@ -1,0 +1,32 @@
+[
+  {
+    "type": "cycle",
+    "from": "packages/store/src/seed.ts",
+    "to": "packages/store/src/sqlite.ts",
+    "unresolvedTo": "./sqlite.js",
+    "dependencyTypes": [
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "no-circular"
+    },
+    "cycle": [
+      {
+        "name": "packages/store/src/sqlite.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      },
+      {
+        "name": "packages/store/src/seed.ts",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ]
+      }
+    ]
+  }
+]
