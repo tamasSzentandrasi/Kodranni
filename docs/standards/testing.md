@@ -2,6 +2,8 @@
 
 Follow this file when writing a test, changing a test, or reporting a test result.
 
+If the repository contains `docs/standards/usage.md`, that file names the commands and the workflow, and it defines a word again when the same word appears in `src/content/docs/glossary.md` or in the app.
+
 If the repository contains `docs/standards/testing.md` and that file differs from this file, stop. Report the difference. Do not follow either file until both have the same text.
 
 ## Terms
@@ -82,4 +84,4 @@ If the user asks what a pass shows:
 
 A script that searches source text is not a test procedure. Do not put it in the traceability matrix.
 
-`scripts/guidebook-integrity.mjs` searches `src/content/docs` for four accidents: a `{#id}` slug, the characters `docs/plans/`, a Markdown link on a line that starts with `<`, and a missing file at `src/content/docs/hu/<same path>`. A passing run means those four searches found nothing. It does not mean a software requirement was verified.
+`scripts/guidebook-integrity.mjs` searches `src/content/docs` for four accidents: a `{#id}` slug, the characters `docs/plans/`, a Markdown link on a line that starts with `<`, and a missing file at `src/content/docs/hu/<same path>` for each English chapter. The English set is every markdown file whose path is not under `hu/`. A passing run means those four searches found nothing. It does not mean a software requirement was verified.

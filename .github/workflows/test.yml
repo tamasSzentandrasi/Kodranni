@@ -23,4 +23,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: node scripts/guidebook-integrity.mjs
       - run: NODE_OPTIONS='--experimental-sqlite' npm run build:campaign-ui

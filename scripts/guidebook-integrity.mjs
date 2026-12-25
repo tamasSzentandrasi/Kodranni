@@ -42,7 +42,6 @@ const english = files
 
 for (const file of english) {
 	const rel = relative(docs, file);
-	if (rel.startsWith('hu')) continue;
 	const twin = join(docs, 'hu', rel);
 	if (!existsSync(twin)) {
 		errors.push(`${rel}: missing Hungarian twin at hu/${rel}`);

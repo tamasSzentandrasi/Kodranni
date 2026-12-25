@@ -2,6 +2,8 @@
 
 Follow this file when reading, adding, or changing an architecture decision record.
 
+If the repository contains `docs/standards/usage.md`, that file names the commands and the workflow, and it defines a word again when the same word appears in `src/content/docs/glossary.md` or in the app.
+
 If the repository contains `docs/standards/records.md` and that file differs from this file, stop. Report the difference. Do not follow either file until both have the same text.
 
 These terms are from Michael Nygard, "Documenting Architecture Decisions", 15 November 2011, unless a sentence names another source.
