@@ -26,3 +26,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N010 | Review of `5-ci-typecheck-every-workspace` | `notes/N010.md` |
 | N011 | Review of the strict-error fixes | `notes/N011.md` |
 | N012 | Review of the Astro sync typecheck | `notes/N012.md` |
+| N013 | Review of the Knip config | `notes/N013.md` |
