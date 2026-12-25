@@ -168,7 +168,7 @@ export function createDiscordAdapter(opts: {
       await registerCommands();
     },
     async stop() {
-      client.destroy();
+      await client.destroy();
     },
     async sendCard(channelId: string, card: ChatCard): Promise<ChatMessageRef> {
       const ch = await client.channels.fetch(channelId);

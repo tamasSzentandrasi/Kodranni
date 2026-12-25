@@ -178,7 +178,7 @@
   function scheduleScene() {
     window.clearTimeout(sceneTimer);
     sceneTimer = window.setTimeout(function () {
-      post('/api/desk/table', { op: 'scene', faces: readFaces() });
+      void post('/api/desk/table', { op: 'scene', faces: readFaces() });
     }, 160);
   }
 
@@ -639,7 +639,7 @@
     });
     applyPeople(people);
     fillAdds();
-    if (removedFromGroup) saveGroups();
+    if (removedFromGroup) void saveGroups();
   }
 
   var board = document.querySelector('[data-session-poll]');
@@ -699,7 +699,7 @@
       var platform = chatBtn.getAttribute('data-chat-platform');
       var chatOp = chatBtn.getAttribute('data-chat-op');
       chatBtn.disabled = true;
-      post('/api/desk/chat', { platform: platform, op: chatOp }).then(function (data) {
+      void post('/api/desk/chat', { platform: platform, op: chatOp }).then(function (data) {
         chatBtn.disabled = false;
         if (!data) return;
         location.reload();
@@ -735,7 +735,7 @@
     }
 
     if (t.hasAttribute('data-whisper-clear')) {
-      post('/api/desk/table', { op: 'whisperClear' }).then(function (data) {
+      void post('/api/desk/table', { op: 'whisperClear' }).then(function (data) {
         if (data) paintWhispers([]);
       });
       return;
@@ -745,7 +745,7 @@
     if (review) {
       var card = t.closest('[data-inbox-row]');
       if (!card) return;
-      post('/api/desk/table', { op: 'review', slug: card.getAttribute('data-slug'), decision: review }).then(function (data) {
+      void post('/api/desk/table', { op: 'review', slug: card.getAttribute('data-slug'), decision: review }).then(function (data) {
         if (!data) return;
         card.remove();
         var inbox = document.querySelector('[data-session-inbox]');
@@ -785,7 +785,7 @@
         var nextEx = current + Number(t.getAttribute('data-step'));
         if (!Number.isFinite(nextEx) || nextEx < 0 || nextEx > max) return;
         if (read) read.textContent = nextEx + ' / ' + max;
-        post('/api/desk/table', {
+        void post('/api/desk/table', {
           op: 'exertion',
           characterSlug: row.getAttribute('data-slug'),
           current: nextEx,
@@ -807,7 +807,7 @@
       node.textContent = String(next);
       var body = { op: 'supplies', characterSlug: row.getAttribute('data-slug') };
       body[kind === 'food' ? 'foodDays' : 'waterDays'] = next;
-      post('/api/desk/table', body).then(function (data) {
+      void post('/api/desk/table', body).then(function (data) {
         if (!data) {
           node.textContent = prev;
           return;
@@ -838,7 +838,7 @@
         var stepped = Math.max(0, Math.min(cap, now + delta));
         if (shown) shown.textContent = stepped + ' / ' + cap;
       });
-      post('/api/desk/table', {
+      void post('/api/desk/table', {
         op: 'exertion',
         slugs: members.map(function (member) { return member.getAttribute('data-slug'); }),
         delta: delta,
@@ -868,7 +868,7 @@
       }
       var foodBox = band.querySelector('[data-ample="food"]');
       var waterBox = band.querySelector('[data-ample="water"]');
-      post('/api/desk/table', {
+      void post('/api/desk/table', {
         op: 'rest',
         slugs: slugs,
         kind: restKind,
@@ -892,7 +892,7 @@
         if (pool) pool.appendChild(member);
       }
       fillAdds();
-      saveGroups();
+      void saveGroups();
       return;
     }
 
@@ -908,7 +908,7 @@
       });
       group.remove();
       fillAdds();
-      saveGroups();
+      void saveGroups();
       return;
     }
 
@@ -941,7 +941,7 @@
       fillAdds();
       var nameInput = bandEl.querySelector('[data-group-name]');
       if (nameInput instanceof HTMLInputElement) nameInput.focus();
-      saveGroups();
+      void saveGroups();
       return;
     }
 
@@ -966,7 +966,7 @@
     if (t.hasAttribute('data-tide-close')) {
       if (t instanceof HTMLButtonElement && t.disabled) return;
       if (t instanceof HTMLButtonElement) t.disabled = true;
-      post('/api/desk/table', { op: 'tideClose' }).then(function (data) {
+      void post('/api/desk/table', { op: 'tideClose' }).then(function (data) {
         if (!data) {
           if (t instanceof HTMLButtonElement) t.disabled = false;
           return;
@@ -992,7 +992,7 @@
         if (leapNote) leapNote.textContent = 'No one is in this leap.';
         return;
       }
-      post('/api/desk/table', { op: 'leapBand', mode: leapMode, slugs: leapSlugs }).then(function (data) {
+      void post('/api/desk/table', { op: 'leapBand', mode: leapMode, slugs: leapSlugs }).then(function (data) {
         var text = data && data.posted
           ? 'Posted to the play channel.'
           : ((data && (data.postError || data.error)) || 'The throw waits for the table.');
@@ -1015,7 +1015,7 @@
         if (leapPool) leapPool.appendChild(leapMember);
       }
       fillLeapAdds();
-      saveLeapGroups();
+      void saveLeapGroups();
       return;
     }
 
@@ -1030,7 +1030,7 @@
       });
       leapGroup.remove();
       fillLeapAdds();
-      saveLeapGroups();
+      void saveLeapGroups();
       return;
     }
 
@@ -1055,13 +1055,13 @@
       fillLeapAdds();
       var leapName = leapEl.querySelector('[data-leap-name]');
       if (leapName instanceof HTMLInputElement) leapName.focus();
-      saveLeapGroups();
+      void saveLeapGroups();
       return;
     }
 
     if (t.hasAttribute('data-leap-confirm') || t.hasAttribute('data-leap-dismiss')) {
       var leapSlug = t.getAttribute('data-leap-confirm') || t.getAttribute('data-leap-dismiss');
-      post('/api/desk/edit', {
+      void post('/api/desk/edit', {
         op: t.hasAttribute('data-leap-confirm') ? 'degrade-confirm' : 'degrade-dismiss',
         slug: leapSlug,
       }).then(function (data) {
@@ -1079,7 +1079,7 @@
         if (stabNote) stabNote.textContent = 'Someone else has to roll.';
         return;
       }
-      post('/api/desk/table', {
+      void post('/api/desk/table', {
         op: 'stabilisePost',
         patient: t.getAttribute('data-stab-post'),
         healer: healer,
@@ -1097,7 +1097,7 @@
       var recordRow = t.closest('[data-stab-row]');
       var traitName = recordRow ? recordRow.querySelector('[data-stab-name]') : null;
       var traitNote = recordRow ? recordRow.querySelector('[data-stab-note-field]') : null;
-      post('/api/desk/edit', {
+      void post('/api/desk/edit', {
         op: 'stabilise',
         slug: t.getAttribute('data-stab-record'),
         traitName: traitName instanceof HTMLInputElement ? traitName.value : '',
@@ -1115,7 +1115,7 @@
       var sideB = document.querySelector('[data-tide-b]');
       var range = document.querySelector('[data-tide-footing]');
       var stop = range instanceof HTMLInputElement ? Number(range.value) : 2;
-      post('/api/desk/table', {
+      void post('/api/desk/table', {
         op: 'tideOpen',
         post: true,
         size: tideSize(),
@@ -1139,7 +1139,7 @@
 
     if (t.hasAttribute('data-omen-post')) {
       if (t instanceof HTMLButtonElement) t.disabled = true;
-      post('/api/desk/table', { op: 'scenePost' }).then(function (data) {
+      void post('/api/desk/table', { op: 'scenePost' }).then(function (data) {
         var note = document.querySelector('[data-omen-post-note]');
         var text = data && data.posted
           ? 'Posted to the play channel.'
@@ -1195,10 +1195,10 @@
       ensureOut(row);
       people.appendChild(row);
       fillAdds();
-      saveGroups();
+      void saveGroups();
       return;
     }
-    if (t.hasAttribute('data-group-name')) saveGroups();
+    if (t.hasAttribute('data-group-name')) void saveGroups();
     if (t.hasAttribute('data-leap-add') && t instanceof HTMLSelectElement) {
       var leapSlug = t.value;
       t.value = '';
@@ -1218,16 +1218,16 @@
       }
       leapPeople.appendChild(leapRow);
       fillLeapAdds();
-      saveLeapGroups();
+      void saveLeapGroups();
       return;
     }
-    if (t.hasAttribute('data-leap-name')) saveLeapGroups();
+    if (t.hasAttribute('data-leap-name')) void saveLeapGroups();
     if (t.hasAttribute('data-discord-guild') || t.hasAttribute('data-discord-channel') || t.hasAttribute('data-discord-role')) {
       if (!(t instanceof HTMLInputElement) || t.value.trim() === t.defaultValue.trim()) return;
       var guild = document.querySelector('[data-discord-guild]');
       var channel = document.querySelector('[data-discord-channel]');
       var role = document.querySelector('[data-discord-role]');
-      post('/api/desk/discord', {
+      void post('/api/desk/discord', {
         guildId: guild instanceof HTMLInputElement ? guild.value.trim() : '',
         channelId: channel instanceof HTMLInputElement ? channel.value.trim() : '',
         roleId: role instanceof HTMLInputElement ? role.value.trim() : '',
@@ -1244,7 +1244,7 @@
       var fluxGuild = document.querySelector('[data-fluxer-guild]');
       var fluxChannel = document.querySelector('[data-fluxer-channel]');
       var fluxRole = document.querySelector('[data-fluxer-role]');
-      post('/api/desk/fluxer', {
+      void post('/api/desk/fluxer', {
         guildId: fluxGuild instanceof HTMLInputElement ? fluxGuild.value.trim() : '',
         channelId: fluxChannel instanceof HTMLInputElement ? fluxChannel.value.trim() : '',
         roleId: fluxRole instanceof HTMLInputElement ? fluxRole.value.trim() : '',
