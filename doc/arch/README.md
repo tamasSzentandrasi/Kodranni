@@ -16,3 +16,10 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 |---|---|---|
 | N001 | Branch review of PR 1 | `notes/N001.md` |
 | N002 | Human review of PR 1 | `notes/N002.md` |
+| N003 | Review of `2-chore-commit-subject-format` at `11d9154` | `notes/N003.md` |
+| N004 | Human review: include a useful suggestion | `notes/N004.md` |
+| N005 | Review of `5d4f957` | `notes/N005.md` |
+| N006 | Review of `de9258d` | `notes/N006.md` |
+| N007 | Review of `fb57a2c` | `notes/N007.md` |
+| N008 | Review of `eda50ca` | `notes/N008.md` |
+| N009 | Review of unpushed `edeb9ee` | `notes/N009.md` |
