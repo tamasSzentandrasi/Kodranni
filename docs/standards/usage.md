@@ -29,9 +29,18 @@ When a task uses one of these words, name which column applies.
 | Four Guidebook file searches | `scripts/guidebook-integrity.mjs` | `node scripts/guidebook-integrity.mjs` | `.github/workflows/test.yml` |
 | Domain tests, then the same script | `package.json` script `test:guidebook` | `npm run test:guidebook` | `.github/workflows/deploy.yml`, because `npm run build` starts with that script |
 | Domain types | `packages/domain/tsconfig.json` extends `tsconfig.base.json` (`strict`, `noEmit`) | `npx tsc -p packages/domain/tsconfig.json --noEmit` | Not in a workflow |
-| Every workspace that has a `tsconfig.json` | `tsconfig.base.json` and `scripts/typecheck.mjs` | `npm run typecheck` | Not in a workflow. The command exits 1 until the errors in the follow-up issue are fixed or you name an exception |
+| Every workspace that has a `tsconfig.json` | `tsconfig.base.json` and `scripts/typecheck.mjs` | `npm run typecheck` | Not in a workflow. The command exits 1 until issue 6 is fixed or you name an exception |
+| Type workarounds | `scripts/no-type-workarounds.mjs` and `scripts/type-workarounds-allow.txt` | `node scripts/no-type-workarounds.mjs` | `.github/workflows/test.yml` |
 
 `npm test` runs `npm run test --workspaces --if-present`. `@kodranni/chat-port` and `@kodranni/design` have no `test` script. `packages/design` has no `.ts` files and no `tsconfig.json`. `scripts/typecheck.mjs` skips it.
+
+`tsconfig.base.json` sets `strict` and these checks, which `strict` does not include. [strict](https://www.typescriptlang.org/tsconfig/strict.html) is the strict family. [noUncheckedIndexedAccess](https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html) adds `undefined` to an undeclared property read through an index signature. [noImplicitOverride](https://www.typescriptlang.org/tsconfig/noImplicitOverride.html) requires `override` on a method that overrides a base method. [noFallthroughCasesInSwitch](https://www.typescriptlang.org/tsconfig/noFallthroughCasesInSwitch.html) rejects a non-empty case that does not `break`, `return`, or `throw`. `noImplicitReturns` rejects a function that does not return on every path. `noUnusedLocals` and `noUnusedParameters` reject an unused declaration.
+
+`skipLibCheck` stays true. It skips `.d.ts` files in dependencies. It does not skip a file in this repository.
+
+These flags are not turned on. `exactOptionalPropertyTypes` makes `prop?: T` reject an explicit `undefined`. `verbatimModuleSyntax` requires `import type` for a type-only import. `noPropertyAccessFromIndexSignature` forces bracket access on an index signature. Each is a later issue after `npm run typecheck` exits 0.
+
+A type error is not fixed with `as any`, `as unknown as`, `@ts-ignore`, or `@ts-nocheck`. `@ts-expect-error` is allowed only when the same line states the reason. `scripts/no-type-workarounds.mjs` fails on any other occurrence. The four lines in `scripts/type-workarounds-allow.txt` are the current exceptions. Remove a line from that file when the cast or the directive is removed. Do not add a line to make `npm run typecheck` exit 0.
 
 ## Commands that do not exist yet
 

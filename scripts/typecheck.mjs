@@ -25,6 +25,9 @@ for (const root of ['packages', 'apps', 'adapters']) {
 	}
 }
 
+const scan = spawnSync(process.execPath, ['scripts/no-type-workarounds.mjs'], { stdio: 'inherit' });
+if (scan.status !== 0) failed.push('scripts/no-type-workarounds.mjs');
+
 if (failed.length) {
 	console.error(`typecheck failed: ${failed.join(', ')}`);
 	process.exit(1);
