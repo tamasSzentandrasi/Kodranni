@@ -8,9 +8,7 @@ import type {
   CharacterRecord,
   CommunityRecord,
   MemberRecord,
-  PublicSnapshot,
   RelationMap,
-  RollRecord,
 } from './types.js';
 import { refreshCharacterDerived } from './derived.js';
 import { completeMemberPlacements } from './hierarchy.js';

@@ -116,6 +116,15 @@ function sk(name: string, rating: number, foundation: string, practice = 8): Ski
   };
 }
 
+function harmNumbers(partial?: Partial<Record<string, number>>): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!partial) return out;
+  for (const [key, value] of Object.entries(partial)) {
+    if (value !== undefined) out[key] = value;
+  }
+  return out;
+}
+
 const HARM0: Record<string, number> = {
   Crushed: 0,
   Bleeding: 0,
@@ -170,16 +179,20 @@ function living(opts: LivingOpts): CharacterRecord {
     },
     foundations: opts.foundations,
     foundationsEffective: {},
-    skills: opts.skills.map((skill) => ({
-      ...skill,
-      threshold: skillThreshold(skill.rating, opts.foundations[skill.foundation] ?? 1),
-    })),
+    skills: opts.skills.map((skill) => {
+      const foundation = skill.foundation;
+      if (!foundation) throw new Error(`${skill.name} has no foundation`);
+      return {
+        ...skill,
+        threshold: skillThreshold(skill.rating, opts.foundations[foundation] ?? 1),
+      };
+    }),
     traits: opts.traits,
     exertion: { current: opts.exertionCurrent ?? 0, max: 0 },
     echoes: opts.echoes,
     echoCapacity: 0,
     echoWeight: 0,
-    harm: { ...HARM0, ...opts.harm },
+    harm: { ...HARM0, ...harmNumbers(opts.harm) },
     dying: false,
     hierarchy: opts.hierarchy,
     armour: opts.armour ?? { kind: 'none', donned: false },

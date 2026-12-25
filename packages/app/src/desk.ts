@@ -39,7 +39,7 @@ import {
 } from '@kodranni/store';
 import { addHallNpc } from './creation.js';
 import { stEditCharacter, type StEditCharacterPatch } from './creation.js';
-import { setStartingFortunes } from './events.js';
+import { fortuneLevels, setStartingFortunes } from './events.js';
 
 const FORTUNE_KEYS: FortuneKey[] = [
   'vitality',
@@ -117,7 +117,7 @@ export function deskSetFortuneLevel(
 export function deskFoundFortunes(store: CommunityStorePort): CommunityRecord {
   const community = store.getCommunity();
   if (community.fortunesFoundedAt) throw new Error('starting fortunes already founded');
-  return setStartingFortunes(store, { fortunes: community.fortunes, actor: 'desk' });
+  return setStartingFortunes(store, { fortunes: fortuneLevels(community.fortunes), actor: 'desk' });
 }
 
 function applyDye(next: Dye, look: Dye): void {
@@ -943,7 +943,9 @@ export function deskConfirmDegrade(store: CommunityStorePort, slug: string): Cha
       const skill = ch.skills.find((row) => row.name === name);
       if (!skill) throw new Error('propose the time leap again');
       const def = skillByName(skill.name);
-      downgradeSkill(skill, ch.foundations[def?.foundation ?? skill.foundation] ?? 1);
+      const foundation = def?.foundation ?? skill.foundation;
+      if (!foundation) throw new Error('propose the time leap again');
+      downgradeSkill(skill, ch.foundations[foundation] ?? 1);
       if (def) skill.foundation = def.foundation;
     }
     store.putCharacter(ch);

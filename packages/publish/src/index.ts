@@ -153,7 +153,7 @@ export function renderArchiveCharacters(snap: PublicSnapshot, opts?: { publicHos
 }
 
 export function renderArchiveCharacter(
-  snap: PublicSnapshot,
+  _snap: PublicSnapshot,
   ch: CharacterRecord,
   opts?: { publicHost?: string },
 ): string {
@@ -343,7 +343,10 @@ export interface PortraitFile {
 }
 
 /** Basenames named on the snapshot that exist under the campaign avatar directory. */
-export function portraitFilesFromSnapshot(avatarsDir: string, snap: PublicSnapshot): PortraitFile[] {
+export function portraitFilesFromSnapshot(
+  avatarsDir: string,
+  snap: { characters: { slug: string; avatar?: string }[] },
+): PortraitFile[] {
   const out: PortraitFile[] = [];
   const seen = new Set<string>();
   for (const ch of snap.characters) {
@@ -458,7 +461,18 @@ function rememberPicture(
 }
 
 /** Basenames named on the snapshot that exist under the campaign items directory. */
-export function pictureFilesFromSnapshot(itemsDir: string, snap: PublicSnapshot): PictureFile[] {
+export function pictureFilesFromSnapshot(
+  itemsDir: string,
+  snap: {
+    community?: {
+      fortuneLook?: Record<string, { icon?: string } | undefined>;
+      axisLook?: Record<string, { icon?: string } | undefined>;
+      rulerLook?: { icon?: string };
+      labels?: { icon?: string }[];
+    };
+    characters?: { inventory?: { items?: { icon?: string }[] } }[];
+  },
+): PictureFile[] {
   const out: PictureFile[] = [];
   const seen = new Set<string>();
   const community = snap.community;

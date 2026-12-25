@@ -77,7 +77,7 @@ function footingLabel(tide: OpenTide): string {
 
 /** CSS `color-mix` share: `weight` of `hex`, the rest `toward`. */
 export function mixHex(hex: string, toward: string, weight: number): string {
-  const channels = (value: string) => {
+  const channels = (value: string): [number, number, number] => {
     const n = Number.parseInt(value.replace('#', ''), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   };

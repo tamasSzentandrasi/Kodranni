@@ -1,13 +1,9 @@
-import { SlashCommandBuilder } from 'discord.js';
+import { SlashCommandBuilder, type SlashCommandIntegerOption } from 'discord.js';
 import { FOUNDATION_NAMES } from '@kodranni/domain';
 
 const foundationChoices = () => FOUNDATION_NAMES.map((f) => ({ name: f, value: f }));
 
-const dieTier = (o: {
-  setName: (n: string) => typeof o;
-  setDescription: (d: string) => typeof o;
-  addChoices: (...c: { name: string; value: number }[]) => typeof o;
-}) =>
+const dieTier = (o: SlashCommandIntegerOption): SlashCommandIntegerOption =>
   o
     .setName('tier')
     .setDescription('Die tier (ST agreement; default d8 Ordinary)')

@@ -114,6 +114,12 @@ function selectToRow(sel: ChatSelect): ActionRowBuilder<StringSelectMenuBuilder>
   return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu);
 }
 
+function jsonRecord(value: object): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, item] of Object.entries(value)) out[key] = item;
+  return out;
+}
+
 /** REST JSON for channel messages / webhook follow-ups (no bot SDK on the Worker). */
 export function mapCardToDiscordRest(card: ChatCard): {
   embeds: Record<string, unknown>[];
@@ -121,7 +127,7 @@ export function mapCardToDiscordRest(card: ChatCard): {
 } {
   const p = mapCardToDiscordPayload(card);
   return {
-    embeds: p.embeds.map((e) => e.toJSON() as Record<string, unknown>),
-    components: p.components.map((r) => r.toJSON() as Record<string, unknown>),
+    embeds: p.embeds.map((e) => jsonRecord(e.toJSON())),
+    components: p.components.map((r) => jsonRecord(r.toJSON())),
   };
 }

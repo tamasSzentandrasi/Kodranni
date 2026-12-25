@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { openSqliteStore, seedDemoCampaign, type PublicSnapshot } from '@kodranni/store';
+import { openSqliteStore, seedDemoCampaign } from '@kodranni/store';
 import {
   edgeOriginWouldLoop,
   pictureFilesFromSnapshot,
@@ -53,7 +53,7 @@ describe('publish archive', () => {
         { slug: 'orsa', avatar: '../orsa.jpg' },
         { slug: 'vito', avatar: 'missing.jpg' },
       ],
-    } as PublicSnapshot;
+    };
     const files = portraitFilesFromSnapshot(dir, snap);
     expect(files.map((file) => file.slug)).toEqual(['jakov', 'mara']);
     expect(files.map((file) => file.type)).toEqual(['image/jpeg', 'image/png']);
@@ -93,7 +93,7 @@ describe('publish archive', () => {
           },
         },
       ],
-    } as PublicSnapshot;
+    };
     const files = pictureFilesFromSnapshot(dir, snap);
     expect(files.map((file) => file.name)).toEqual([
       'fortune-vitality-a.jpg',

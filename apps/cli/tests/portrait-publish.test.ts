@@ -61,7 +61,7 @@ describe('a failed portrait leaves the snapshot published', () => {
     const calls: string[] = [];
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
         const url = String(input);
         const method = init?.method ?? 'GET';
         calls.push(`${method} ${url}`);

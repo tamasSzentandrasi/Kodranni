@@ -5,8 +5,10 @@ export function cryptoRng(): Rng {
   return () => {
     const buf = new Uint32Array(1);
     crypto.getRandomValues(buf);
+    const sample = buf[0];
+    if (sample === undefined) throw new Error('rng failed');
     // 2^32 → [0, 1)
-    return buf[0] / 0x1_0000_0000;
+    return sample / 0x1_0000_0000;
   };
 }
 
