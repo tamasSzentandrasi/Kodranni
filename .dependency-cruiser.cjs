@@ -62,6 +62,20 @@ module.exports = {
 			from: { pathNot: '^(apps/bot-runtime|adapters/fluxer)/' },
 			to: { path: '^adapters/fluxer/' },
 		},
+		{
+			name: 'sqlite-only-from-node-hosts',
+			severity: 'error',
+			comment:
+				'node:sqlite and packages/store/src/sqlite.ts are reachable only from the Node hosts. packages/hall-render/tests imports the store barrel. The hall-render source does not.',
+			from: {
+				pathNot:
+					'^(packages/(store|app|publish)|apps/(cli|campaign-ui|bot-runtime)|packages/hall-render/tests)/',
+			},
+			to: {
+				path: '^node:sqlite$|^packages/store/src/sqlite\\.ts$',
+				reachable: true,
+			},
+		},
 	],
 	options: {
 		doNotFollow: { path: 'node_modules' },
