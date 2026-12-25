@@ -99,7 +99,7 @@ const UI_SOURCE_DIRS = [
 ];
 
 function treeNewerThan(path: string, builtMs: number): boolean {
-  let st;
+  let st: ReturnType<typeof statSync> | undefined;
   try {
     st = statSync(path);
   } catch {

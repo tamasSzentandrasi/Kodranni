@@ -783,7 +783,8 @@ describe('edge handler', () => {
     globalThis.fetch = async (input, init) => {
       const u = String(input instanceof Request ? input.url : input);
       expect(u).toBe('https://discord.com/api/v10/channels/123456789012345678/messages');
-      expect((init?.headers as Record<string, string>).authorization).toBe('Bot bot-secret');
+      const headers = init?.headers as Record<string, string> | undefined;
+      expect(headers?.authorization).toBe('Bot bot-secret');
       return new Response(JSON.stringify({ id: 'm1' }), {
         status: 200,
         headers: { 'content-type': 'application/json' },

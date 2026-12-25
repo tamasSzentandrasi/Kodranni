@@ -58,10 +58,6 @@ function spawnCloudflared(
   return { child, log };
 }
 
-/**
- * Free quick tunnel → random *.trycloudflare.com (Cloudflare word names).
- * --http-host-header keeps origin Host as localhost for Vite/Astro.
- */
 /** Remotely-managed tunnel: Worker minted the token; no public URL from logs. */
 export function startCloudflaredTokenTunnel(opts: {
   cloudflaredBin: string;

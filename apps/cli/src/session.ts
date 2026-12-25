@@ -1,8 +1,8 @@
-import { spawn } from 'node:child_process';
+import { type ChildProcess, spawn } from 'node:child_process';
 import { openSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { publishCampaignArchive } from '@kodranni/publish';
+import { publishCampaignArchive, type PublishResult } from '@kodranni/publish';
 import {
   campaignArchiveDir,
   campaignRuntimeLogsDir,
@@ -186,7 +186,7 @@ export async function sessionEnd(
   killPid(state?.pids?.bot);
   if (!park) killPid(state?.pids?.tunnel);
 
-  let pub;
+  let pub: PublishResult | undefined;
   try {
     pub = publishCampaignArchive({
       slug,
@@ -230,7 +230,7 @@ export async function sessionEnd(
   const logsDir = campaignRuntimeLogsDir(slug);
   const archiveDir = campaignArchiveDir(slug);
   const archiveMain = join(dirname(fileURLToPath(import.meta.url)), 'archive-serve-main.ts');
-  let archiveChild;
+  let archiveChild: ChildProcess | undefined;
   try {
     archiveChild = spawnArchiveServer({
       archiveDir,

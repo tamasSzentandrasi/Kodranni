@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 36" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 36" fill="none" aria-hidden="true">
+  <title>Button end</title>
   <g transform="scale(-1,1) translate(-24,0)">
     <g fill="#d4cfc6">
       <path d="M12 6.2 16.6 18 12 29.8 7.4 18z"/>
