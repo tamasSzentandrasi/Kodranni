@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignoreBinaries": ["esbuild", "wrangler"],
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.mjs", ".githooks/commit-msg"]
+    },
+    "apps/cli": {
+      "entry": ["src/archive-serve-main.ts"]
+    },
+    "apps/campaign-ui": {
+      "entry": ["public/**/*.js"]
+    },
+    "apps/edge": {
+      "entry": ["src/index.ts"]
+    }
+  }
+}

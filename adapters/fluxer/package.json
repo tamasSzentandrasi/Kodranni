@@ -12,5 +12,8 @@
   "dependencies": {
     "@kodranni/chat-port": "*",
     "@kodranni/chat-ui": "*"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.9"
   }
 }
