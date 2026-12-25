@@ -1,7 +1,3 @@
-/**
- * Exit 0 when a commit message matches docs/standards/commits.md.
- * Usage: node scripts/commit-subject.mjs <message-file>
- */
 import { readFileSync } from 'node:fs';
 
 const file = process.argv[2];
@@ -14,7 +10,7 @@ const types = 'feat|fix|impr|chore|docs|test|ci';
 const subjectRe = new RegExp(`^(\\d+)-(${types})-[a-z0-9]+(?:-[a-z0-9]+)*$`);
 
 const raw = readFileSync(file, 'utf8');
-const lines = raw.split(/\r?\n/).filter((line) => !line.startsWith('#'));
+const lines = raw.split(/\r?\n/);
 const subject = lines[0] ?? '';
 const match = subject.match(subjectRe);
 
@@ -35,7 +31,8 @@ if (lines.length > 1 && lines[1] !== '') {
 
 const issue = match[1];
 const body = lines.slice(2).join('\n');
-if (!body.includes(`Refs #${issue}`)) {
+const refs = new RegExp(`(?:^|\\s)Refs #${issue}(?!\\d)`);
+if (!refs.test(body)) {
 	console.error(`body must contain Refs #${issue}`);
 	process.exit(1);
 }

@@ -16,3 +16,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 |---|---|---|
 | N001 | Branch review of PR 1 | `notes/N001.md` |
 | N002 | Human review of PR 1 | `notes/N002.md` |
+| N003 | Review of `2-chore-commit-subject-format` at `11d9154` | `notes/N003.md` |
