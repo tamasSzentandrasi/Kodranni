@@ -141,7 +141,12 @@ export async function mintCampaignTunnel(
       headers,
       body: JSON.stringify({ name: `kodranni-${campaign}`, config_src: 'cloudflare' }),
     });
-    tunnelId = String(createdRes.result?.id ?? '');
+    const createdBody = createdRes.result;
+    const createdId =
+      createdBody && typeof createdBody === 'object' && !Array.isArray(createdBody)
+        ? createdBody.id
+        : undefined;
+    tunnelId = String(createdId ?? '');
     if (!tunnelId) throw new Error('tunnel create returned no id');
     created = true;
   }
@@ -204,10 +209,20 @@ async function cfJson(
   cfFetch: typeof fetch,
   url: string,
   init: RequestInit,
-): Promise<{ result?: { id?: string }; success?: boolean; errors?: { message: string }[] }> {
+): Promise<{
+  result?:
+    | string
+    | { id?: string; content?: string; proxied?: boolean }
+    | { id?: string; content?: string; proxied?: boolean }[];
+  success?: boolean;
+  errors?: { message: string }[];
+}> {
   const res = await cfFetch(url, init);
   const data = (await res.json().catch(() => ({}))) as {
-    result?: { id?: string };
+    result?:
+      | string
+      | { id?: string; content?: string; proxied?: boolean }
+      | { id?: string; content?: string; proxied?: boolean }[];
     success?: boolean;
     errors?: { message: string }[];
   };
