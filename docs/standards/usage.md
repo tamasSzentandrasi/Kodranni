@@ -42,11 +42,17 @@ Knip entries, when that config is added, are `apps/cli/src/main.ts`, `apps/bot-r
 
 ## Pull requests
 
-Branch from `main`, or from the pull request the change needs. The branch name and the commit subject follow `docs/standards/commits.md`. Run `node scripts/commit-subject.mjs <message-file>` before `git commit`. Do not push until a review of those commits has zero findings of severity `bug` and the note for that review is in `doc/arch/notes/`. One pull request is one of the rows above, one change to `/home/atari/.grok/skills/agyvihar`, or the commit-subject files. Do not put untracked art on the branch.
+Branch from `main`, or from the pull request the change needs. The branch name and the commit subject follow `docs/standards/commits.md`. Run `node scripts/commit-subject.mjs <message-file>` before `git commit`. Before `git push`, review the commits that are not yet on the remote once. Do not review each commit on its own. The note for that review may be the last commit of the push. Do not push a `bug`, a useful suggestion that is not in the commits, or any other commit the review did not see. One pull request is one of the rows above, one change to `/home/atari/.grok/skills/agyvihar`, or the commit-subject files. Do not put untracked art on the branch.
 
-`.github/workflows/test.yml` must pass before merge. After `gh auth login`, `/review --pr <number>` posts a PENDING review. You submit it on the Files tab. Do not use `/review --approve` on a pull request opened from this repository's account.
+`.github/workflows/test.yml` must pass before merge. The pre-push review is local. It does not need the `gh` command. `/review --pr <number>` posts a PENDING review on the pull request only after `gh auth login`. You submit it on the Files tab. Do not use `/review --approve` on a pull request opened from this repository's account. `git push` uses the git remote. It does not use `gh`.
 
-A reviewer finding with severity `bug` is fixed on that branch before merge. A suggestion is included on that branch before push when it shows a check accepting a case the standard forbids, or an instruction that does not name its file. Any other suggestion stays in the note until you say to include it or to leave it.
+A reviewer finding with severity `bug` is fixed on that branch before the push. A suggestion is included on that branch before the push when it shows a check accepting a case the standard forbids, or an instruction that does not name its file. Any other suggestion stays in the note until you say to include it or to leave it.
+
+## Issues
+
+A finding that the push does not fix gets a GitHub issue before the push. The title is a short description. The branch that does the work is `<issue>-<type>-<slug>` from that title. Do not open an issue for a finding the same push fixes. Do not use a note id or an ADR id as the issue number.
+
+The open issues on the repository are the progress list. A pull request names its issue. `Fixes #<issue>` in the pull request body closes it when the pull request reaches `main`.
 
 ## Replacing `docs/plans/`
 

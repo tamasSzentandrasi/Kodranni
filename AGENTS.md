@@ -1,6 +1,6 @@
 # Kodranni
 
-Read `docs/standards/usage.md` before the other standards files. That file names the commands, the workflow, and the words that also mean something else in this repository. Before `git commit`, follow `docs/standards/commits.md` and run `node scripts/commit-subject.mjs` on the message file. Do not push until a review of those commits has zero findings of severity `bug` and the note for that review is in `doc/arch/notes/`.
+Read `docs/standards/usage.md` before the other standards files. That file names the commands, the workflow, and the words that also mean something else in this repository. Before `git commit`, follow `docs/standards/commits.md` and run `node scripts/commit-subject.mjs` on the message file. Before `git push`, review the unpushed commits once. The note may be the last commit of that push. Do not push anything else the review did not see. A finding the push does not fix gets a GitHub issue first. `docs/standards/usage.md` says when.
 
 Follow `docs/standards/testing.md` when writing or judging a test.
 

@@ -44,4 +44,6 @@ The branch name is the subject of the change: the same `<issue>-<type>-<slug>`. 
 
 ## Push
 
-Do not push until a review of those commits has zero findings of severity `bug`, and `doc/arch/notes/` has the note for that review. A useful suggestion is included before that push. `docs/standards/usage.md` says which suggestions are useful.
+Review the commits that are not yet on the remote once, before `git push`. Do not review each commit on its own. A later commit that only records that review is part of the same push and does not need another review.
+
+Do not push if that review has a finding of severity `bug`, or if a useful suggestion from it is not already in the commits. Do not push any other commit the review did not see. `docs/standards/usage.md` says which suggestions are useful, and when a finding becomes a GitHub issue.
