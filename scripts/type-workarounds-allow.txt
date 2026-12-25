@@ -1,0 +1,7 @@
+# path:line pattern
+# A line stays here until the cast or the directive is removed.
+# @ts-expect-error is not listed. It is allowed only when the same line states the reason.
+apps/bot-runtime/src/runtime.ts:255 as unknown as
+apps/campaign-ui/src/data/load.ts:182 as unknown as
+apps/edge/tests/discord.test.ts:157 as any
+src/scripts/guidebook/enhance.ts:2 @ts-nocheck

@@ -394,7 +394,7 @@ export function executePlayerRoll(
   if (willSpend > 0) {
     ch.exertion.current -= willSpend;
   }
-  const diedOnRoll = ch.status !== 'dead' && Boolean(ch.dying) && ch.exertion.current <= 0;
+  const diedOnRoll = Boolean(ch.dying) && ch.exertion.current <= 0;
   if (diedOnRoll) {
     ch.status = 'dead';
     ch.dying = false;
@@ -563,7 +563,7 @@ function revertOpeningPractice(
     ts: parent.ts,
     characterId: parent.characterId,
     parentRollId: parent.parentRollId,
-    data: next,
+    data: { ...next },
   });
 }
 

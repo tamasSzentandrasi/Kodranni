@@ -32,7 +32,6 @@ function interactionAlreadyForwarded(id: string, nowMs = Date.now()): boolean {
 }
 
 const PING = 1;
-const COMMAND = 2;
 const COMPONENT = 3;
 const AUTOCOMPLETE = 4;
 const PONG = 1;

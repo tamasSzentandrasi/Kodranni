@@ -1,5 +1,5 @@
 import type { RelationMap } from '@kodranni/store/types';
-import { esc, escAttr } from './escape.js';
+import { escAttr } from './escape.js';
 
 export function mapFolioLink(): string {
   return `<p class="cmap-entry"><a class="cmap-mark cmap-mark--lg" href="/character-map/" aria-label="Character map" data-tip="Character map"><img src="/ornament/cmap-mark.jpg" alt="" width="160" height="160"/></a></p>`;

@@ -108,7 +108,7 @@ describe('mapRawDiscordInteraction', () => {
 describe('createDiscordHttpAdapter', () => {
   it('replies to commands via webhook @original and sends cards via the Worker', async () => {
     const calls: { url: string; method: string; body: string }[] = [];
-    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
       const url = String(input instanceof Request ? input.url : input);
       const body = typeof init?.body === 'string' ? init.body : '';
       calls.push({ url, method: init?.method ?? 'GET', body });
@@ -157,7 +157,7 @@ describe('createDiscordHttpAdapter', () => {
 
   it('posts Oppose as a new ephemeral and leaves the public message', async () => {
     const calls: { url: string; method: string; body: string }[] = [];
-    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
       calls.push({
         url: String(input instanceof Request ? input.url : input),
         method: init?.method ?? 'GET',

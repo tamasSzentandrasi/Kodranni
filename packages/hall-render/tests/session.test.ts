@@ -92,6 +92,7 @@ describe('send back on the sheet', () => {
       name: 'Ada',
       kind: 'pc',
       status: 'draft',
+      communityTie: '',
       foundations: {},
       foundationsEffective: {},
       skills: [],
@@ -103,6 +104,10 @@ describe('send back on the sheet', () => {
       labelIds: [],
       echoCapacity: 0,
       echoWeight: 0,
+      exertion: { current: 0, max: 0 },
+      dying: false,
+      hierarchy: [],
+      armour: { kind: 'none', donned: false },
       creation: {
         foundationPoints: 0,
         skillPoints: 0,
@@ -113,7 +118,7 @@ describe('send back on the sheet', () => {
         returned: true,
         pendingWanting: 'plus_one_foundation',
       },
-    } as CharacterRecord;
+    } satisfies CharacterRecord;
     const html = sheetInner(ch, 'Aspalath');
     expect(html).toContain('This draft is open. The edits remain.');
     expect(html).toContain('+1 to one named Foundation');

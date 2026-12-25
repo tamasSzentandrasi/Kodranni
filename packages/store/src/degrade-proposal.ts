@@ -20,11 +20,12 @@ export function parseDegradeProposals(raw: unknown): Record<string, DegradePropo
     if (!value || typeof value !== 'object') continue;
     const row = value as Partial<DegradeProposal>;
     if (row.mode !== 'standard' && row.mode !== 'short') continue;
-    if (!Number.isInteger(row.omen)) continue;
+    const omen = row.omen;
+    if (typeof omen !== 'number' || !Number.isInteger(omen)) continue;
     out[slug] = {
       slug,
       mode: row.mode,
-      omen: row.omen,
+      omen,
       pool: names(row.pool),
       picked: names(row.picked),
     };

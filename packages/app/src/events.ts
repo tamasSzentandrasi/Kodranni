@@ -166,10 +166,26 @@ export interface SetStartingFortunesCommand {
 }
 
 function requireFortuneLevel(value: unknown, key: FortuneKey): 0 | 1 | 2 | 3 {
-  if (!Number.isInteger(value) || (value as number) < 0 || (value as number) > 3) {
+  if (value !== 0 && value !== 1 && value !== 2 && value !== 3) {
     throw new Error(`${key} must be an integer 0–3`);
   }
-  return value as 0 | 1 | 2 | 3;
+  return value;
+}
+
+export function fortuneLevels(raw: {
+  vitality: number;
+  cohesion: number;
+  surplus: number;
+  standing: number;
+  tradition: number;
+}): Record<FortuneKey, 0 | 1 | 2 | 3> {
+  return {
+    vitality: requireFortuneLevel(raw.vitality, 'vitality'),
+    cohesion: requireFortuneLevel(raw.cohesion, 'cohesion'),
+    surplus: requireFortuneLevel(raw.surplus, 'surplus'),
+    standing: requireFortuneLevel(raw.standing, 'standing'),
+    tradition: requireFortuneLevel(raw.tradition, 'tradition'),
+  };
 }
 
 function parseFortuneMap(raw: Record<FortuneKey, 0 | 1 | 2 | 3>): Record<FortuneKey, 0 | 1 | 2 | 3> {

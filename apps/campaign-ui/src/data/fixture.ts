@@ -1,6 +1,6 @@
 /** Fixture when no live store is configured — Aspalath after the night the knife missed. */
 import { buildDemoHall } from '@kodranni/store';
-import type { CharacterRecord } from '@kodranni/store/types';
+import type { CharacterRecord, MythEffectKind } from '@kodranni/store/types';
 
 export interface FixtureCreation {
   foundationPoints: number;
@@ -59,7 +59,7 @@ export interface FixtureMyth {
   title: string;
   summary?: string;
   effects: {
-    kind: string;
+    kind: MythEffectKind;
     label: string;
     detail?: string;
     faces?: number[];
