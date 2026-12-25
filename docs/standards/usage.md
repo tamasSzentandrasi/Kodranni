@@ -46,7 +46,7 @@ Branch from `main`. One pull request is one of the rows above, or one change to 
 
 `.github/workflows/test.yml` must pass before merge. After `gh auth login`, `/review --pr <number>` posts a PENDING review. You submit it on the Files tab. Do not use `/review --approve` on a pull request opened from this repository's account.
 
-A reviewer finding with severity `bug` is fixed on that branch before merge. A `suggestion` stays until you say to change it or to leave it. A finding does not become an ADR and does not add a row to `doc/arch/trace.md`.
+A reviewer finding with severity `bug` is fixed on that branch before merge. A `suggestion` stays until you say to change it or to leave it.
 
 ## Replacing `docs/plans/`
 
@@ -59,3 +59,35 @@ An architecturally significant decision that today lives only in `docs/plans/` m
 A Guidebook sentence becomes a software requirement only when you give the requirement identifier and the expected value. The same change adds the test procedure and the `doc/arch/trace.md` row.
 
 Delete an old file only when you say that file is dropped. Deleting `docs/plans/` in the same change that creates the index removes the only copy of those decisions.
+
+## Notes and records from a review or an audit
+
+A review or an audit is not finished until a note exists and every finding in that note has updated the record it belongs to, or the note says which cell was left empty.
+
+The review-skill subagent does not edit the repository. The session that launched it writes the note after the review file exists. A human review is written by the session that received it.
+
+One note is `doc/arch/notes/N001.md` and upward. Numbers are not reused. The note is not an ADR. It does not use ADR Status values (`proposed`, `accepted`, `deprecated`, `superseded`).
+
+```markdown
+# N001
+
+- Date: YYYY-MM-DD
+- Kind: review
+- Source: PR number, review file path, or command
+
+## Findings
+
+- file:line — what was seen. Record: adr-NNN, a trace row, or empty cell and which identifier was missing.
+```
+
+`Kind` is `review` or `audit`. `doc/arch/README.md` gains one row: id, source, path. The index does not restate the finding.
+
+Then the finding updates exactly one of these:
+
+| What was seen | Record to write | Rule that still applies |
+|---|---|---|
+| An architecturally significant decision that has no ADR | `doc/arch/adr-NNN.md` with Status `proposed`, plus an index row | `docs/standards/records.md`. Do not set `accepted`. Do not implement the ADR |
+| A function, a test procedure, or a requirement identifier that already exists | One row in `doc/arch/trace.md`, cells filled only for those identifiers | `docs/standards/testing.md`. An empty cell stays empty. Do not invent a requirement identifier. Do not write `gap`, `none`, or `n/a` |
+| A bug or a suggestion that is neither of those | The note only | The bug is still fixed on the branch before merge. The suggestion waits for you |
+
+A pull request that is a review or an audit includes its note in that pull request. A later audit reads `doc/arch/notes/` and `doc/arch/README.md` before it reads `docs/plans/`.
