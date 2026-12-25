@@ -1667,7 +1667,7 @@ export function sessionInboxNotice(characterName: string): ChatCard {
   };
 }
 
-export interface RestoreNoticeChange {
+interface RestoreNoticeChange {
   characterSlug: string;
   name: string;
   foodDays?: number;

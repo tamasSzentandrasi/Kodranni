@@ -1,4 +1,4 @@
-export interface MintEnv {
+interface MintEnv {
   CF_API_TOKEN?: string;
   CF_ACCOUNT_ID?: string;
   CF_ZONE_ID?: string;
@@ -12,7 +12,7 @@ export interface CampaignMeta {
   lastActivity?: string;
 }
 
-export interface MintResult {
+interface MintResult {
   origin: string;
   token: string;
   tunnelId: string;
@@ -35,9 +35,9 @@ export function publicHostnameFor(campaign: string): string | null {
   return `${slug}.kodranni.com`;
 }
 
-export type HostnameAttach = 'attached' | 'skipped' | 'failed';
+type HostnameAttach = 'attached' | 'skipped' | 'failed';
 
-export interface HostnameAttachResult {
+interface HostnameAttachResult {
   result: HostnameAttach;
   /** Cloudflare's refusal, with long ids removed. Set only when result is failed. */
   detail?: string;

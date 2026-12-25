@@ -19,7 +19,7 @@ const TYPES: Record<string, string> = {
   '.ico': 'image/x-icon',
 };
 
-export function parseBind(bind: string): { host: string; port: number } {
+function parseBind(bind: string): { host: string; port: number } {
   const [host, portStr] = bind.split(':');
   return { host: host || '127.0.0.1', port: Number(portStr || 8742) };
 }

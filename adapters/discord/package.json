@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@kodranni/chat-port": "*",
-    "@kodranni/chat-ui": "*",
     "@kodranni/domain": "*",
     "discord.js": "^14.18.0"
   },

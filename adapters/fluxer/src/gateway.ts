@@ -5,7 +5,7 @@
 
 export const FLUXER_GATEWAY_URL = 'wss://gateway.fluxer.app/?v=1&encoding=json';
 
-export interface FluxerDispatch {
+interface FluxerDispatch {
   t: string;
   d: unknown;
   s: number | null;
@@ -20,7 +20,7 @@ export interface FluxerSocket {
   ): void;
 }
 
-export interface FluxerGateway {
+interface FluxerGateway {
   start(): Promise<void>;
   stop(): void;
   onDispatch(handler: (event: FluxerDispatch) => void): void;

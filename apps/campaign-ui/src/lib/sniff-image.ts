@@ -1,5 +1,5 @@
 /** Image types the desk and the sheet accept. The bytes decide, not the browser's label. */
-export type SniffedImage = '.png' | '.jpg' | '.webp' | '.gif';
+type SniffedImage = '.png' | '.jpg' | '.webp' | '.gif';
 
 /** PNG, JPEG, WEBP, or GIF. Anything else, including a renamed file, is null. */
 export function sniffImage(buf: Buffer): SniffedImage | null {

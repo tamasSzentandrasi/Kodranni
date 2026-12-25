@@ -10,7 +10,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@kodranni/chat-port": "*",
-    "@kodranni/chat-ui": "*"
+    "@kodranni/chat-port": "*"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.9"
   }
 }

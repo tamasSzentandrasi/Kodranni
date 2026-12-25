@@ -31,6 +31,7 @@ When a task uses one of these words, name which column applies.
 | Domain types | `packages/domain/tsconfig.json` extends `tsconfig.base.json` (`strict`, `noEmit`) | `npx tsc -p packages/domain/tsconfig.json --noEmit` | Not in a workflow |
 | Every workspace that has a `tsconfig.json` | `tsconfig.base.json` and `scripts/typecheck.mjs` | `npm run typecheck` | `.github/workflows/test.yml` |
 | Type workarounds | `scripts/no-type-workarounds.mjs` and `scripts/type-workarounds-allow.txt` | `node scripts/no-type-workarounds.mjs` | `.github/workflows/test.yml` |
+| Unused files and exports | `knip.json` | `npm run knip` | `.github/workflows/test.yml` |
 
 `npm test` runs `npm run test --workspaces --if-present`. `@kodranni/chat-port` and `@kodranni/design` have no `test` script. `packages/design` has no `.ts` files and no `tsconfig.json`. `scripts/typecheck.mjs` skips it. The script runs `astro sync` in the Guidebook root and in `apps/campaign-ui` before `tsc`. `.astro/` is gitignored. Without that sync, `astro:middleware` and `astro:content` have no declarations. The Guidebook `tsconfig.json` is included.
 
@@ -44,11 +45,11 @@ A type error is not fixed with `as any`, `as unknown as`, `@ts-ignore`, or `@ts-
 
 ## Commands that do not exist yet
 
-There is no `biome.json`, no `eslint` config, no `knip.json`, and no dependency-cruiser config.
+There is no `biome.json`, no `eslint` config, and no dependency-cruiser config.
 
-A later pull request adds one of those. The pull request adds the config file, the script, and one step in `.github/workflows/test.yml` only after the command exits 0 on this branch, or after you name each exception. The order is typecheck, then Knip, then Biome, then `depcruise --validate`. `npm run typecheck` exits 0 and the workflow runs it. `vitest --coverage` is a structural count. It is not a requirement identifier.
+A later pull request adds one of those. The pull request adds the config file, the script, and one step in `.github/workflows/test.yml` only after the command exits 0 on this branch, or after you name each exception. The order is Knip, then Biome, then `depcruise --validate`. `npm run typecheck` exits 0 and the workflow runs it. `vitest --coverage` is a structural count. It is not a requirement identifier.
 
-Knip entries, when that config is added, are `apps/cli/src/main.ts`, `apps/bot-runtime/src/main.ts`, `apps/edge/src/handler.ts`, the campaign-ui pages, and the Guidebook Astro config. A missing entry makes a live file look unused.
+`knip.json` names the entries Knip does not see on its own: `scripts/*.mjs`, `.githooks/commit-msg`, `apps/cli/src/archive-serve-main.ts`, `apps/campaign-ui/public/**/*.js`, and `apps/edge/src/index.ts` (`wrangler.toml` `main`). `npm run knip` exits 0. `.github/workflows/test.yml` runs it. `ensureFluxerRuntime` stays exported. The comment on that function says why. A missing entry makes a live file look unused.
 
 ## Pull requests
 

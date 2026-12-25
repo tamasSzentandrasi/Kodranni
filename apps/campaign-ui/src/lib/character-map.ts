@@ -975,4 +975,3 @@ function bootMap2d(root: HTMLElement, mount: HTMLElement, map: RelationMap): voi
   if (selected) select(selected);
 }
 
-export { isKinEdge };

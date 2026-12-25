@@ -26,4 +26,5 @@ jobs:
       - run: node scripts/guidebook-integrity.mjs
       - run: node scripts/no-type-workarounds.mjs
       - run: npm run typecheck
+      - run: npm run knip
       - run: NODE_OPTIONS='--experimental-sqlite' npm run build:campaign-ui

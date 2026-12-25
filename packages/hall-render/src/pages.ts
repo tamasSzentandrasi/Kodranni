@@ -8,7 +8,7 @@ import { sessionBetweenHtml } from './session.js';
 import { findCharacter, rosterInner } from './roster.js';
 import { sheetEchoesInner, sheetInner, sheetInventoryInner } from './sheet.js';
 
-export type ArchiveRoute =
+type ArchiveRoute =
   | { kind: 'overview' }
   | { kind: 'hierarchy' }
   | { kind: 'map'; person?: string }

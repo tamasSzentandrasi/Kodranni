@@ -1184,21 +1184,6 @@ export function demoDuje(): CharacterRecord {
   });
 }
 
-/** @deprecated use demoTomaso */
-export const demoNerio = demoTomaso;
-/** @deprecated use demoJakov */
-export const demoStana = demoJakov;
-/** @deprecated use demoTomaso */
-export const demoTorvald = demoTomaso;
-/** @deprecated use demoJakov */
-export const demoLeifr = demoJakov;
-/** @deprecated use demoTomaso */
-export const demoTomas = demoTomaso;
-/** @deprecated use demoTomaso */
-export const demoEira = demoTomaso;
-/** @deprecated use demoJakov */
-export const demoLeif = demoJakov;
-
 export const demoCapacityProfile = (name = 'Jakov Bracco') => {
   const ch = demoJakov();
   if (name !== 'Jakov Bracco' && name !== 'Stana Krstova' && name !== 'Leva of the Chain' && name !== 'Leifr Ketilsson' && name !== 'Leif') {

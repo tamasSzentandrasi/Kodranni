@@ -1,7 +1,7 @@
 /** Guidebook client enhance. Called from Head.astro with chapter icon URLs. */
 // @ts-nocheck — extracted runtime script; keep behaviour, do not retype the die tables.
 
-export type SidebarIconMap = Record<string, string>;
+type SidebarIconMap = Record<string, string>;
 
 export function boot(_sidebarIconMap?: SidebarIconMap): void {
 	const prefersReduced =
