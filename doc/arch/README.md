@@ -28,3 +28,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N012 | Review of the Astro sync typecheck | `notes/N012.md` |
 | N013 | Review of the Knip config | `notes/N013.md` |
 | N014 | Review of the Knip cleanup | `notes/N014.md` |
+| N015 | CI Knip on pull request 11 | `notes/N015.md` |
