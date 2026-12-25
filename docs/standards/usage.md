@@ -42,7 +42,7 @@ Knip entries, when that config is added, are `apps/cli/src/main.ts`, `apps/bot-r
 
 ## Pull requests
 
-Branch from `main`. One pull request is one of the rows above, or one change to `/home/atari/.grok/skills/agyvihar`. Do not put untracked art on the branch.
+Branch from `main`, or from the pull request the change needs. The branch name and the commit subject follow `docs/standards/commits.md`. Run `node scripts/commit-subject.mjs <message-file>` before `git commit`. Do not push until a review of those commits has zero findings of severity `bug` and the note for that review is in `doc/arch/notes/`. One pull request is one of the rows above, one change to `/home/atari/.grok/skills/agyvihar`, or the commit-subject files. Do not put untracked art on the branch.
 
 `.github/workflows/test.yml` must pass before merge. After `gh auth login`, `/review --pr <number>` posts a PENDING review. You submit it on the Files tab. Do not use `/review --approve` on a pull request opened from this repository's account.
 
