@@ -80,7 +80,7 @@ export function parseBind(bind: string): { host: string; port: number } {
   };
 }
 
-export function campaignUiEntry(repoRoot: string): string {
+function campaignUiEntry(repoRoot: string): string {
   return join(repoRoot, 'apps/campaign-ui/dist/server/entry.mjs');
 }
 
@@ -130,7 +130,7 @@ export function campaignUiBuildStale(repoRoot: string): boolean {
   return UI_SOURCE_DIRS.some((rel) => treeNewerThan(join(repoRoot, rel), builtMs));
 }
 
-export function ensureCampaignUiBuilt(repoRoot: string): void {
+function ensureCampaignUiBuilt(repoRoot: string): void {
   const entry = campaignUiEntry(repoRoot);
   if (existsSync(entry) && !campaignUiBuildStale(repoRoot)) return;
   const npmBin = process.platform === 'win32' ? 'npm.cmd' : 'npm';

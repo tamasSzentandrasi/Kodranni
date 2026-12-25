@@ -1,6 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "ignoreBinaries": ["esbuild", "wrangler"],
+  "ignoreUnresolved": ["tsx"],
   "workspaces": {
     ".": {
       "entry": ["scripts/*.mjs", ".githooks/commit-msg"]

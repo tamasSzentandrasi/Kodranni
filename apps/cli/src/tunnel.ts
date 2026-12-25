@@ -35,7 +35,7 @@ export async function findCloudflared(): Promise<string | undefined> {
   return undefined;
 }
 
-export interface TunnelHandle {
+interface TunnelHandle {
   child: ChildProcess;
   mode: TunnelMode;
   /** Resolves when the public URL is known (quick: parsed from logs; named: config). */
@@ -81,59 +81,6 @@ export function startCloudflaredTokenTunnel(opts: {
     log.end();
   });
   return { child, mode: 'named', url };
-}
-
-export function startCloudflaredQuickTunnel(opts: {
-  cloudflaredBin: string;
-  localUrl: string;
-  logPath: string;
-  httpHostHeader?: string;
-}): TunnelHandle {
-  const hostHeader = opts.httpHostHeader ?? 'localhost';
-  const { child, log } = spawnCloudflared(
-    opts.cloudflaredBin,
-    ['tunnel', '--url', opts.localUrl, '--http-host-header', hostHeader],
-    opts.logPath,
-  );
-
-  let settled = false;
-  let resolveUrl!: (u: string) => void;
-  let rejectUrl!: (e: Error) => void;
-  const url = new Promise<string>((resolve, reject) => {
-    resolveUrl = resolve;
-    rejectUrl = reject;
-  });
-
-  const onData = (buf: Buffer) => {
-    const text = buf.toString('utf8');
-    log.write(text);
-    if (settled) return;
-    const found = parseCloudflaredUrl(text);
-    if (found) {
-      settled = true;
-      resolveUrl(found);
-    }
-  };
-
-  child.stdout?.on('data', onData);
-  child.stderr?.on('data', onData);
-  child.on('error', (err) => {
-    log.write(`\n[error] ${err.message}\n`);
-    if (!settled) {
-      settled = true;
-      rejectUrl(err);
-    }
-  });
-  child.on('exit', (code) => {
-    log.write(`\n[exit] code=${code}\n`);
-    log.end();
-    if (!settled) {
-      settled = true;
-      rejectUrl(new Error(`cloudflared exited before publishing a URL (code ${code})`));
-    }
-  });
-
-  return { child, mode: 'quick', url };
 }
 
 /**
@@ -211,16 +158,6 @@ export function startCloudflaredNamedTunnel(opts: {
   });
 
   return { child, mode: 'named', url };
-}
-
-/** @deprecated use startCloudflaredQuickTunnel */
-export function startCloudflaredTunnel(opts: {
-  cloudflaredBin: string;
-  localUrl: string;
-  logPath: string;
-  httpHostHeader?: string;
-}): TunnelHandle {
-  return startCloudflaredQuickTunnel(opts);
 }
 
 export function localHttpUrlFromBind(liveBind: string): string {

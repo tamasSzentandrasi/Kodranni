@@ -86,29 +86,6 @@ export const chapterRoses: Record<string, string> = {
 	automation: automationRose,
 };
 
-/** path segment used in sidebar hrefs → slug */
-export const hrefSegmentToSlug: Record<string, string> = {
-	'': 'index',
-	introduction: 'introduction',
-	'dice-mechanics': 'dice-mechanics',
-	'marks-and-tiers': 'marks-and-tiers',
-	omens: 'omens',
-	tide: 'tide',
-	glossary: 'glossary',
-	'human-potential': 'human-potential',
-	foundations: 'foundations',
-	skills: 'skills',
-	traits: 'traits',
-	exertion: 'exertion',
-	harm: 'harm',
-	echoes: 'echoes',
-	hierarchies: 'hierarchies',
-	inventory: 'inventory',
-	'campaign-setup': 'campaign-setup',
-	'character-creation': 'character-creation',
-	automation: 'automation',
-};
-
 /** Sidebar group label — shown as a title kicker only when it adds wayfinding. */
 type SectionLabel = { en: string; hu: string };
 

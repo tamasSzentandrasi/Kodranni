@@ -2,7 +2,7 @@ import { verifySheetToken, type SheetTokenClaims } from '@kodranni/app';
 
 const COOKIE = 'kod_edit';
 
-export function parseCookie(header: string | null, name: string): string | undefined {
+function parseCookie(header: string | null, name: string): string | undefined {
   if (!header) return undefined;
   for (const part of header.split(';')) {
     const [k, ...rest] = part.trim().split('=');
@@ -12,7 +12,7 @@ export function parseCookie(header: string | null, name: string): string | undef
 }
 
 /** Read edit token from Authorization, cookie, or ?edit= */
-export function extractEditToken(request: Request, url: URL): string | undefined {
+function extractEditToken(request: Request, url: URL): string | undefined {
   const auth = request.headers.get('authorization');
   if (auth?.toLowerCase().startsWith('bearer ')) {
     const t = auth.slice(7).trim();
@@ -61,4 +61,3 @@ export function redirectSheetEdit(url: URL, characterSlug: string): Response | n
   });
 }
 
-export { COOKIE as EDIT_COOKIE_NAME };

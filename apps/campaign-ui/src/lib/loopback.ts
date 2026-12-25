@@ -1,8 +1,8 @@
 /** Desk routes must not be reachable via the live tunnel. */
 
-export const DESK_COOKIE = 'kod_desk';
+const DESK_COOKIE = 'kod_desk';
 
-export function isTunnelledRequest(request: Request): boolean {
+function isTunnelledRequest(request: Request): boolean {
   const h = request.headers;
   return Boolean(
     h.get('cf-connecting-ip') ||
@@ -29,7 +29,7 @@ export function isLocalDeskRequest(request: Request): boolean {
   return host === '127.0.0.1' || host === 'localhost' || host === '::1';
 }
 
-export function cookieValue(header: string | null, name: string): string | undefined {
+function cookieValue(header: string | null, name: string): string | undefined {
   if (!header) return undefined;
   for (const part of header.split(';')) {
     const [k, ...rest] = part.trim().split('=');

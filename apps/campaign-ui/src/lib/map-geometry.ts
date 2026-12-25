@@ -1,7 +1,7 @@
 /** World box: top-left origin, same space as JSON Canvas x/y. */
 export type PlateBox = { x: number; y: number; w: number; h: number };
 
-export type Pt = { x: number; y: number };
+type Pt = { x: number; y: number };
 
 export function plateCenter(b: PlateBox): Pt {
   return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
@@ -25,7 +25,7 @@ export function ellipseExit(b: PlateBox, toward: Pt, air = 8): Pt {
   return { x: c.x + nx * (t + air), y: c.y + ny * (t + air) };
 }
 
-export function quadPoint(a: Pt, ctrl: Pt, b: Pt, t: number): Pt {
+function quadPoint(a: Pt, ctrl: Pt, b: Pt, t: number): Pt {
   const u = 1 - t;
   return {
     x: u * u * a.x + 2 * u * t * ctrl.x + t * t * b.x,
@@ -33,14 +33,14 @@ export function quadPoint(a: Pt, ctrl: Pt, b: Pt, t: number): Pt {
   };
 }
 
-export function quadTangent(a: Pt, ctrl: Pt, b: Pt, t: number): Pt {
+function quadTangent(a: Pt, ctrl: Pt, b: Pt, t: number): Pt {
   const dx = 2 * (1 - t) * (ctrl.x - a.x) + 2 * t * (b.x - ctrl.x);
   const dy = 2 * (1 - t) * (ctrl.y - a.y) + 2 * t * (b.y - ctrl.y);
   const len = Math.hypot(dx, dy) || 1;
   return { x: dx / len, y: dy / len };
 }
 
-export type EdgeDraw = {
+type EdgeDraw = {
   d: string;
   start: Pt;
   end: Pt;
@@ -145,12 +145,12 @@ export function detourCtrl(
   };
 }
 
-export type HubSpec = { id: string; name: string; hue: number };
-export type SeatPerson = { id: string; hubIds: string[]; neighborIds?: string[] };
-export type SeatTie = { from: string; to: string; label?: string; directed?: boolean };
+type HubSpec = { id: string; name: string; hue: number };
+type SeatPerson = { id: string; hubIds: string[]; neighborIds?: string[] };
+type SeatTie = { from: string; to: string; label?: string; directed?: boolean };
 
-export type HubPose = HubSpec & { x: number; y: number; r: number };
-export type SeatPose = { id: string; x: number; y: number };
+type HubPose = HubSpec & { x: number; y: number; r: number };
+type SeatPose = { id: string; x: number; y: number };
 
 /** Calibrated for Bellefair nameplates ~138×32 and horizontal edge type. */
 const SIB_AIR = 36;
@@ -165,14 +165,14 @@ const LABEL_SPAN_MAX = 360;
 
 /** Radial seating: hubs on a ring, people on faction arcs, unaligned on an outer walk. */
 export const ROSE_R = 164;
-export const ROSE_CLEAR = 52;
+const ROSE_CLEAR = 52;
 
 const WELL_MIN = 280;
 const WELL_SCALE = 2.15;
 const PACK_GAP = 32;
 
 /** Circumradius of an axis-aligned plate, plus air — packing quantum. */
-export function plateClear(w: number, h: number, gap = PACK_GAP): number {
+function plateClear(w: number, h: number, gap = PACK_GAP): number {
   return Math.hypot(w, h) / 2 + gap;
 }
 
@@ -222,7 +222,7 @@ export function ellipsePush(
   return { x: (nx / d) * m * rx, y: (ny / d) * m * ry };
 }
 
-export function separateSeats(
+function separateSeats(
   seats: SeatPose[],
   plateW: number,
   plateH: number,
@@ -252,7 +252,7 @@ export function separateSeats(
 }
 
 /** Local inverse-square push so plates clear, then min chord for each label. */
-export function relaxSeats(
+function relaxSeats(
   seats: SeatPose[],
   ties: SeatTie[],
   plateW: number,

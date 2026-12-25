@@ -13,7 +13,7 @@ const DISCORD_MAX_SKEW_SEC = 5 * 60;
 
 const seenInteractionAt = new Map<string, number>();
 
-export function discordTimestampFresh(timestamp: string, nowMs = Date.now()): boolean {
+function discordTimestampFresh(timestamp: string, nowMs = Date.now()): boolean {
   if (!/^\d{1,12}$/.test(timestamp)) return false;
   const sec = Number(timestamp);
   const skew = Math.abs(nowMs / 1000 - sec);
@@ -193,7 +193,7 @@ async function forwardToHost(
   });
 }
 
-export async function verifyDiscord(
+async function verifyDiscord(
   publicKeyHex: string,
   timestamp: string,
   body: string,

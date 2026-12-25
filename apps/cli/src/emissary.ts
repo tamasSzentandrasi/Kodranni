@@ -18,7 +18,7 @@ import {
 import { probeHttp, processAlive } from './http.js';
 import { findCloudflared, localHttpUrlFromBind, tunnelCredentialsFromConfig } from './tunnel.js';
 
-export interface EmissaryReport {
+interface EmissaryReport {
   ok: boolean;
   checks: { name: string; ok: boolean; detail: string }[];
   liveUrl?: string;

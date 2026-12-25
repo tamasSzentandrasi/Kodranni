@@ -1,6 +1,6 @@
 import { esc, escAttr } from './escape.js';
 
-export type LayoutPrimary = 'overview' | 'hierarchy' | 'characters' | 'map' | 'session';
+type LayoutPrimary = 'overview' | 'hierarchy' | 'characters' | 'map' | 'session';
 
 export const HIERARCHY_TAB_TIP =
   'One crown, then parallel ladders. Same four tiers on every axis (Honoured → Outcast). Colour marks the axis; saturation falls toward Outcast. Hover a name for who they are; click to open the sheet.';
@@ -156,7 +156,7 @@ export const ORNAMENT_READY_SCRIPT = `<script>
 })();
 </script>`;
 
-export const MAP_BACK_SCRIPT = `<script>
+const MAP_BACK_SCRIPT = `<script>
 (function(){
   var href='/community/hierarchy/';
   try{
@@ -175,7 +175,7 @@ export const MAP_BACK_SCRIPT = `<script>
 </script>`;
 
 /** Rung collapse + hover tips — same behaviour as CampaignLayout. */
-export const LAYOUT_SCRIPT = `<script>
+const LAYOUT_SCRIPT = `<script>
 (function () {
   document.querySelectorAll('[data-rung-toggle]').forEach((head) => {
     head.addEventListener('click', () => {

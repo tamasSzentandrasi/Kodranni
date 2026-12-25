@@ -1,6 +1,5 @@
 import {
   FIXED_OMEN_FACES,
-  TIDE_DYES,
   type OpenTide,
   type SceneFace,
   type TableState,
@@ -76,7 +75,7 @@ function footingLabel(tide: OpenTide): string {
 }
 
 /** CSS `color-mix` share: `weight` of `hex`, the rest `toward`. */
-export function mixHex(hex: string, toward: string, weight: number): string {
+function mixHex(hex: string, toward: string, weight: number): string {
   const channels = (value: string): [number, number, number] => {
     const n = Number.parseInt(value.replace('#', ''), 16);
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -88,7 +87,7 @@ export function mixHex(hex: string, toward: string, weight: number): string {
 }
 
 /** Same dye twice: the second fill steps toward parchment, as the book describes. */
-export function lightenHex(hex: string, amount = 0.28): string {
+function lightenHex(hex: string, amount = 0.28): string {
   const n = Number.parseInt(hex.replace('#', ''), 16);
   const mix = (channel: number, toward: number) => Math.round(channel + (toward - channel) * amount);
   const r = mix((n >> 16) & 255, 0xf4);
@@ -313,7 +312,6 @@ export function sessionBetweenHtml(): string {
   </section>`;
 }
 
-export const TIDE_DYE_LIST = TIDE_DYES;
 
 const TONE_FILL: Record<string, string> = {
   positive: '#1c3a28',

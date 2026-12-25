@@ -13,8 +13,7 @@
   },
   "dependencies": {
     "@kodranni/domain": "*",
-    "@kodranni/hall-render": "*",
-    "@kodranni/store": "*"
+    "@kodranni/hall-render": "*"
   },
   "devDependencies": {
     "vitest": "^3.0.9"

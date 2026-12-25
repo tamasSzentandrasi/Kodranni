@@ -1,4 +1,4 @@
-import { type ChildProcess, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { openSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -308,4 +308,3 @@ export async function sessionEnd(
   console.log('  session start --force will replace archive with live UI again');
 }
 
-export type { ChildProcess };

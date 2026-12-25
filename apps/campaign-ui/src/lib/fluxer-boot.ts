@@ -21,6 +21,7 @@ export function fluxerRuntimeOn(): boolean {
   return Boolean(handle);
 }
 
+/** Starts the Fluxer gateway. Nothing calls this while Go live returns 409. @public */
 export async function ensureFluxerRuntime(): Promise<BotHandle> {
   if (handle) return handle;
   if (!starting) {

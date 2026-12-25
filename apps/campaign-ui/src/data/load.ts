@@ -11,7 +11,7 @@ import {
 } from '@kodranni/store';
 import { fixtureCommunity, type FixtureCommunity } from './fixture';
 
-export type ViewCommunity = FixtureCommunity & {
+type ViewCommunity = FixtureCommunity & {
   source?: 'live' | 'snapshot' | 'fixture';
   storePath?: string;
   /** Live hall only; archive/fixture/snapshot never carry a founding stamp. */
@@ -215,42 +215,3 @@ export function getCharacter(slug: string) {
   return loadCommunity().characters.find((c) => c.slug === slug);
 }
 
-export const FORTUNE_LABELS: Record<number, string> = {
-  0: 'Crisis',
-  1: 'Strained',
-  2: 'Steady',
-  3: 'Abundance',
-};
-
-export const MYTH_KIND_COLUMNS: { kind: string; header: string }[] = [
-  { kind: 'exertion_free', header: 'Exertion free' },
-  { kind: 'exertion_forced', header: 'Exertion cost' },
-  { kind: 'advantage', header: 'Advantage' },
-  { kind: 'disadvantage', header: 'Disadvantage' },
-  { kind: 'omen_faces', header: 'Omen faces' },
-  { kind: 'practice_mod', header: 'Practice' },
-  { kind: 'tide_mod', header: 'Tide' },
-  { kind: 'trait_grant', header: 'Trait grant' },
-  { kind: 'trait_deny', header: 'Trait deny' },
-];
-
-/** whoWeSee / placement note lookup for diagram tooltips */
-export function whoWeSeeMap(c: ViewCommunity): Map<string, string> {
-  const m = new Map<string, string>();
-  for (const ch of c.characters) {
-    if (ch.whoWeSee) {
-      m.set(ch.slug, ch.whoWeSee);
-      m.set(ch.name.toLowerCase(), ch.whoWeSee);
-    }
-  }
-  for (const p of c.placements ?? []) {
-    if (p.note) {
-      if (p.characterSlug) m.set(p.characterSlug, p.note);
-      m.set(p.name.toLowerCase(), p.note);
-    }
-  }
-  for (const o of c.outsiders ?? []) {
-    if (o.note) m.set(o.name.toLowerCase(), o.note);
-  }
-  return m;
-}

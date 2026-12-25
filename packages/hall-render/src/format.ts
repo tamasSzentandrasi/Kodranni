@@ -18,22 +18,6 @@ export const FORTUNE_LABELS: Record<number, string> = {
   3: 'Abundance',
 };
 
-export const FORTUNE_BLURBS: Record<string, string> = {
-  vitality: 'People and health — how many hands remain, how much loss the group can still take.',
-  cohesion: 'Trust and order within — whether the kinship still acts as one.',
-  surplus: 'Food, tools, stores — the material cushion between ordinary winter and desperation.',
-  standing: 'How outsiders see the community — treaties, fear, respect, and the weight of the name.',
-  tradition:
-    'Shared memory and self-belief — lore, custom, and what the people still know themselves to be.',
-};
-
-const AXIS_DOMAIN: Record<string, string> = {
-  Arms: 'Martial strength, protection, war, right to violence',
-  Faith: 'Ritual, sacred knowledge, moral weight',
-  Coin: 'Wealth, trade, material surplus, leverage',
-  Blood: 'Kinship, land, lineage, domestic authority',
-};
-
 const AXIS_KEY: Record<string, string> = {
   Arms: 'arms',
   Faith: 'faith',
@@ -42,10 +26,6 @@ const AXIS_KEY: Record<string, string> = {
 };
 
 const AXIS_HUE_CYCLE = ['arms', 'faith', 'coin', 'blood'] as const;
-
-export function axisDomain(axis: string): string {
-  return AXIS_DOMAIN[axis] ?? 'Standing on this axis.';
-}
 
 export function axisKey(axis: string, index = 0): string {
   if (AXIS_KEY[axis]) return AXIS_KEY[axis]!;
@@ -57,13 +37,13 @@ export function inspectId(name: string, slug?: string): string {
   return (slug || name).trim().toLowerCase();
 }
 
-export function factionHue(faction: string): number {
+function factionHue(faction: string): number {
   let h = 0;
   for (let i = 0; i < faction.length; i++) h = (h * 31 + faction.charCodeAt(i)) >>> 0;
   return h % 360;
 }
 
-export type FactionOpt = { name: string; hue: number };
+type FactionOpt = { name: string; hue: number };
 
 export function resolveFactionHue(name: string, listed?: FactionOpt[]): number {
   const n = name.trim().toLowerCase();
@@ -117,15 +97,6 @@ export function avatarUrl(slug: string, avatar?: string): string | null {
 
 export function roman(n: number): string {
   return ['∅', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] ?? String(n);
-}
-
-export function segments(filled: number, total: number): { on: boolean; over: boolean }[] {
-  const n = Math.max(0, total);
-  const f = Math.max(0, filled);
-  return Array.from({ length: Math.max(n, f) }, (_, i) => ({
-    on: i < Math.min(f, n),
-    over: i >= n && i < f,
-  }));
 }
 
 export function harmPips(n: number, max = 3): boolean[] {

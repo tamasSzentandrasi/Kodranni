@@ -9,7 +9,7 @@ import {
   type CommunityRecord,
 } from '@kodranni/store';
 
-export type HallRevCharacter = {
+type HallRevCharacter = {
   slug: string;
   name: string;
   status: CharacterRecord['status'];
@@ -18,7 +18,7 @@ export type HallRevCharacter = {
   labelIds: string[];
 };
 
-export type HallRevPayload = {
+type HallRevPayload = {
   fortunes: CommunityRecord['fortunes'];
   fortunesFoundedAt?: string;
   fortuneMeta: NonNullable<CommunityRecord['fortuneMeta']>;
