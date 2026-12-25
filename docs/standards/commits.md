@@ -32,7 +32,7 @@ The subject is at most 72 characters. It has no spaces.
 
 ## Body
 
-Leave one blank line after the subject. The body contains `Refs #<issue>` with the same number as the subject. The body does not contain a GitHub closing keyword before an issue reference. The keywords are `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, and `resolved`, in any case, with an optional colon. An issue reference is `#` plus digits, or `owner/repo#` plus digits. GitHub lists them in [Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue). The pull request that finishes the issue is the place for those keywords.
+Leave one blank line after the subject. The body contains `Refs #<issue>` with the same number as the subject, on a line that does not start with `#`. Git deletes a `#` line when the message is edited, and keeps it when the message is passed with `-F` or `-m`. A `Refs` that exists only on a `#` line is not in the edited commit. The body does not contain a GitHub closing keyword before an issue reference, on any line, including a `#` line. `-F` would store that line. The keywords are `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, and `resolved`, in any case, with an optional colon. An issue reference is `#` plus digits, or `owner/repo#` plus digits. GitHub lists them in [Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue). The pull request that finishes the issue is the place for those keywords.
 
 ## Branch
 

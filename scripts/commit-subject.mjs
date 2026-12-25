@@ -30,10 +30,12 @@ if (lines.length > 1 && lines[1] !== '') {
 }
 
 const issue = match[1];
-const body = lines.slice(2).join('\n');
+const bodyLines = lines.slice(2);
+const body = bodyLines.join('\n');
+const refsBody = bodyLines.filter((line) => !/^\s*#/.test(line)).join('\n');
 const refs = new RegExp(`(?:^|\\s)Refs #${issue}(?!\\d)`);
-if (!refs.test(body)) {
-	console.error(`body must contain Refs #${issue}`);
+if (!refs.test(refsBody)) {
+	console.error(`body must contain Refs #${issue} on a line that does not start with #`);
 	process.exit(1);
 }
 const closing =
