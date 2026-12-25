@@ -36,7 +36,11 @@ if (!refs.test(body)) {
 	console.error(`body must contain Refs #${issue}`);
 	process.exit(1);
 }
-if (/Fixes #\d+/.test(body)) {
-	console.error('put Fixes # on the pull request that finishes the issue, not on this commit');
+const closing =
+	/\b(?:closed|closes|close|fixed|fixes|fix|resolved|resolves|resolve)\b:?\s*(?:[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)?#\d+/i;
+if (closing.test(body)) {
+	console.error(
+		'put a GitHub closing keyword on the pull request that finishes the issue, not on this commit',
+	);
 	process.exit(1);
 }

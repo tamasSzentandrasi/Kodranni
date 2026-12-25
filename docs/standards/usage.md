@@ -46,7 +46,7 @@ Branch from `main`, or from the pull request the change needs. The branch name a
 
 `.github/workflows/test.yml` must pass before merge. After `gh auth login`, `/review --pr <number>` posts a PENDING review. You submit it on the Files tab. Do not use `/review --approve` on a pull request opened from this repository's account.
 
-A reviewer finding with severity `bug` is fixed on that branch before merge. A `suggestion` stays until you say to change it or to leave it.
+A reviewer finding with severity `bug` is fixed on that branch before merge. A suggestion is included on that branch before push when it shows a check accepting a case the standard forbids, or an instruction that does not name its file. Any other suggestion stays in the note until you say to include it or to leave it.
 
 ## Replacing `docs/plans/`
 
@@ -88,6 +88,6 @@ Then the finding updates exactly one of these:
 |---|---|---|
 | An architecturally significant decision that has no ADR | `doc/arch/adr-NNN.md` with Status `proposed`, plus an index row | `docs/standards/records.md`. Do not set `accepted`. Do not implement the ADR |
 | A function, a test procedure, or a requirement identifier that already exists | One row in `doc/arch/trace.md`, cells filled only for those identifiers | `docs/standards/testing.md`. An empty cell stays empty. Do not invent a requirement identifier. Do not write `gap`, `none`, or `n/a` |
-| A bug or a suggestion that is neither of those | The note only | The bug is still fixed on the branch before merge. The suggestion waits for you |
+| A bug or a suggestion that is neither of those | The note only | The bug is still fixed on the branch before merge. A useful suggestion, as defined under Pull requests, is included before push. Any other suggestion stays in the note |
 
 A pull request that is a review or an audit includes its note in that pull request. A later audit reads `doc/arch/notes/` and `doc/arch/README.md` before it reads `docs/plans/`.

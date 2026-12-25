@@ -32,7 +32,7 @@ The subject is at most 72 characters. It has no spaces.
 
 ## Body
 
-Leave one blank line after the subject. The body contains `Refs #<issue>` with the same number as the subject. The body does not contain `Fixes #`. The pull request body is the place for `Fixes #<issue>`, and only on the pull request that finishes that issue.
+Leave one blank line after the subject. The body contains `Refs #<issue>` with the same number as the subject. The body does not contain a GitHub closing keyword before an issue reference. The keywords are `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, and `resolved`, in any case, with an optional colon. An issue reference is `#` plus digits, or `owner/repo#` plus digits. GitHub lists them in [Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue). The pull request that finishes the issue is the place for those keywords.
 
 ## Branch
 
@@ -44,4 +44,4 @@ The branch name is the subject of the change: the same `<issue>-<type>-<slug>`. 
 
 ## Push
 
-Do not push until a review of those commits has zero findings of severity `bug`, and `doc/arch/notes/` has the note for that review. A `suggestion` does not block the push. The steps for the note are in `docs/standards/usage.md`.
+Do not push until a review of those commits has zero findings of severity `bug`, and `doc/arch/notes/` has the note for that review. A useful suggestion is included before that push. `docs/standards/usage.md` says which suggestions are useful.
