@@ -1,0 +1,18 @@
+# Architecture decision records
+
+ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/plans/` becomes an ADR is `docs/standards/usage.md`. The file name is `adr-NNN.md`. No ADR file exists yet.
+
+| Id | Title | Status | Path |
+|---|---|---|---|
+| | | | |
+
+`docs/plans/` is not this directory. A sentence in `docs/plans/` is not an ADR and has no ADR Status.
+
+`trace.md` in this directory is a traceability matrix. It is not an ADR.
+
+`notes/` holds one file per review or audit. A note is not an ADR and has no ADR Status.
+
+| Id | Source | Path |
+|---|---|---|
+| N001 | Branch review of PR 1 | `notes/N001.md` |
+| N002 | Human review of PR 1 | `notes/N002.md` |

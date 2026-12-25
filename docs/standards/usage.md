@@ -1,0 +1,93 @@
+# Using the standards in this repository
+
+`docs/standards/testing.md` and `docs/standards/records.md` are the rules. This file names the commands, the workflow, the words that also mean something else here, and the way `docs/plans/` is replaced. A word in this file that names a Guidebook term cites `src/content/docs/glossary.md`.
+
+## Same words
+
+| Word | In the standards | In Kodranni |
+|---|---|---|
+| software requirement | A sentence that has a requirement identifier in `doc/arch/trace.md` | A rule in `src/content/docs`. It is not a software requirement until that identifier exists |
+| test procedure | A named test in a `*.test.ts` file | Not a glossary entry. The Automation chapter's "tracks state" is not a test procedure |
+| traceability matrix | `doc/arch/trace.md`, from SWE-072 | Not the Tide. Tide is the contest tracker in `glossary.md` |
+| Consequence | The ADR section of that name | An Omen-die side-effect. `glossary.md` defines **Consequence** |
+| Context | The ADR section of that name. Value-neutral facts | A Trait is "positive or negative by context". Fortune is "ambient context". Neither is an ADR Context |
+| force | A fact in an ADR Context | Charisma is "force of personality" in `glossary.md` |
+| Status `accepted` | The stakeholders have agreed to that ADR | "Accepted claims" at The Weighing. `glossary.md` defines **Word** with that phrase |
+| record | One architecture decision record, `doc/arch/adr-NNN.md` | The Hierarchy Diagram is a "shared Hierarchy record" in `glossary.md` |
+| Decision | The ADR section. The sentences use "We will" | A ruling during play is not an ADR |
+| container | A runnable program on a C4 container page: an app under `apps/` or an adapter under `adapters/` | Not a Docker container. Not a glossary entry |
+| component | A package that one container imports, on a C4 component page | Not an Astro component under `apps/campaign-ui/src/components` |
+| state | A node on a dynamic page of a `.tldr` | "Tracks state" in the Automation glossary entry is the bot's stored table, not that page |
+
+When a task uses one of these words, name which column applies.
+
+## Commands that exist
+
+| Check | File | Command | Workflow |
+|---|---|---|---|
+| Workspace tests | each package `vitest.config.ts` | `npm test` | `.github/workflows/test.yml` |
+| Four Guidebook file searches | `scripts/guidebook-integrity.mjs` | `node scripts/guidebook-integrity.mjs` | `.github/workflows/test.yml` |
+| Domain tests, then the same script | `package.json` script `test:guidebook` | `npm run test:guidebook` | `.github/workflows/deploy.yml`, because `npm run build` starts with that script |
+| Domain types | `packages/domain/tsconfig.json` (`strict`, `noEmit`) | `npx tsc -p packages/domain/tsconfig.json --noEmit` | Not in a workflow |
+
+`npm test` runs `npm run test --workspaces --if-present`. `@kodranni/chat-port` and `@kodranni/design` have no `test` script.
+
+## Commands that do not exist yet
+
+No `package.json` script runs `tsc` for every workspace. Eleven workspaces have no `tsconfig.json`. There is no `biome.json`, no `eslint` config, no `knip.json`, and no dependency-cruiser config.
+
+A later pull request adds one of those. The pull request adds the config file, the script, and one step in `.github/workflows/test.yml` only after the command exits 0 on this branch, or after you name each exception. The order is typecheck, then Knip, then Biome, then `depcruise --validate`. `vitest --coverage` is a structural count. It is not a requirement identifier.
+
+Knip entries, when that config is added, are `apps/cli/src/main.ts`, `apps/bot-runtime/src/main.ts`, `apps/edge/src/handler.ts`, the campaign-ui pages, and the Guidebook Astro config. A missing entry makes a live file look unused.
+
+## Pull requests
+
+Branch from `main`. One pull request is one of the rows above, or one change to `/home/atari/.grok/skills/agyvihar`. Do not put untracked art on the branch.
+
+`.github/workflows/test.yml` must pass before merge. After `gh auth login`, `/review --pr <number>` posts a PENDING review. You submit it on the Files tab. Do not use `/review --approve` on a pull request opened from this repository's account.
+
+A reviewer finding with severity `bug` is fixed on that branch before merge. A `suggestion` stays until you say to change it or to leave it.
+
+## Replacing `docs/plans/`
+
+Do not add a new fact to `docs/plans/`.
+
+`doc/arch/README.md` is the index. A new ADR is a new file `doc/arch/adr-NNN.md` plus one row in that index: id, title, Status, path. The index does not restate the Decision.
+
+An architecturally significant decision that today lives only in `docs/plans/` moves in its own pull request. The pull request adds one ADR with Status `proposed` and names the old file and the sentences copied. You set Status to `accepted`. Until then the ADR is not implemented. Sentences not copied stay in the old file. One old file per pull request. The files are `overview.md`, `decisions.md`, `hosting.md`, `chat.md`, `status.md`, `review.md`, `fixes.md`, `capabilities.md`, `manual-test.md`, and `hungarian-lexicon.md`.
+
+A Guidebook sentence becomes a software requirement only when you give the requirement identifier and the expected value. The same change adds the test procedure and the `doc/arch/trace.md` row.
+
+Delete an old file only when you say that file is dropped. Deleting `docs/plans/` in the same change that creates the index removes the only copy of those decisions.
+
+## Notes and records from a review or an audit
+
+A review or an audit is not finished until a note exists and every finding in that note has updated the record it belongs to, or the note says which cell was left empty.
+
+The review-skill subagent does not edit the repository. The session that launched it writes the note after the review file exists. A human review is written by the session that received it.
+
+One note is `doc/arch/notes/N001.md` and upward. Numbers are not reused. The note is not an ADR. It does not use ADR Status values (`proposed`, `accepted`, `deprecated`, `superseded`).
+
+```markdown
+# N001
+
+- Date: YYYY-MM-DD
+- Kind: review
+- Source: PR number, review file path, or command
+
+## Findings
+
+- file:line — what was seen. Record: adr-NNN, a trace row, or empty cell and which identifier was missing.
+```
+
+`Kind` is `review` or `audit`. `doc/arch/README.md` gains one row: id, source, path. The index does not restate the finding.
+
+Then the finding updates exactly one of these:
+
+| What was seen | Record to write | Rule that still applies |
+|---|---|---|
+| An architecturally significant decision that has no ADR | `doc/arch/adr-NNN.md` with Status `proposed`, plus an index row | `docs/standards/records.md`. Do not set `accepted`. Do not implement the ADR |
+| A function, a test procedure, or a requirement identifier that already exists | One row in `doc/arch/trace.md`, cells filled only for those identifiers | `docs/standards/testing.md`. An empty cell stays empty. Do not invent a requirement identifier. Do not write `gap`, `none`, or `n/a` |
+| A bug or a suggestion that is neither of those | The note only | The bug is still fixed on the branch before merge. The suggestion waits for you |
+
+A pull request that is a review or an audit includes its note in that pull request. A later audit reads `doc/arch/notes/` and `doc/arch/README.md` before it reads `docs/plans/`.
