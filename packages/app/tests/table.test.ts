@@ -198,7 +198,8 @@ describe('tide state', () => {
       clientEventId: 'tide-oppose-roll',
     });
     expect(store.getTableState().tide?.position).toBe(7);
-    expect((store.getRoll(child.rollId)?.data as { tideStep?: { from?: number } }).tideStep?.from).toBe(8);
+    const data = store.getRoll(child.rollId)?.data as { tideStep?: { from?: number } } | undefined;
+    expect(data?.tideStep?.from).toBe(8);
     undoPlayerRoll(store, child.rollId);
     expect(store.getTableState().tide?.position).toBe(8);
     store.close();
