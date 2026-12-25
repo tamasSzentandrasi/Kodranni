@@ -21,6 +21,7 @@
     "knip": "knip",
     "lint": "biome check .",
     "audit:high": "node scripts/npm-audit-high.mjs",
+    "depcruise": "depcruise --config .dependency-cruiser.cjs --ignore-known --output-type err packages apps adapters src",
     "test:domain": "npm run test -w @kodranni/domain",
     "dev:campaign-ui": "NODE_OPTIONS='--experimental-sqlite' npm run dev -w @kodranni/campaign-ui",
     "build:campaign-ui": "NODE_OPTIONS='--experimental-sqlite' npm run build -w @kodranni/campaign-ui",
@@ -37,6 +38,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "dependency-cruiser": "^18.9.1",
     "knip": "^5.88.1"
   }
 }
