@@ -25,3 +25,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N009 | Review of unpushed `edeb9ee` | `notes/N009.md` |
 | N010 | Review of `5-ci-typecheck-every-workspace` | `notes/N010.md` |
 | N011 | Review of the strict-error fixes | `notes/N011.md` |
+| N012 | Review of the Astro sync typecheck | `notes/N012.md` |
