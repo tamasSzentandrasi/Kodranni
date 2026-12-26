@@ -31,4 +31,5 @@ jobs:
       - run: npm run lint
       - run: npm run audit:high
       - run: npm run depcruise
+      - run: npm run trace:links
       - run: NODE_OPTIONS='--experimental-sqlite' npm run build:campaign-ui
