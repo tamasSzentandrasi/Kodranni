@@ -40,3 +40,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N024 | Review of the session.js rewrite | `notes/N024.md` |
 | N025 | Selected Guidebook requirements R001–R072 | `notes/N025.md` |
 | N026 | Review of the trace matrix | `notes/N026.md` |
+| N027 | Review of the Omen face pool | `notes/N027.md` |
