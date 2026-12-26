@@ -21,12 +21,12 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | R015 | | `reputationGapToRatio` |
 | R016 | | `applyHarm` |
 | R017 | | `applyHarm` |
-| R018 | | `healHarm` |
+| R018 | | `healHarm`, `deskEditCharacter` |
 | R019 | | `deskStabilise` |
 | R020 | | `executePlayerRoll` |
 | R021 | | `executePlayerRoll` |
-| R022 | | `executePlayerRoll` |
-| R023 | | `deskEditCharacter` |
+| R022 | | `executePlayerRoll`, `deskExertion`, `setExertion`, `nudgeExertion` |
+| R023 | | `deskEditCharacter`, `applyHarm` |
 | R024 | | `resolveRoll` |
 | R025 | | `practiceGain` |
 | R026 | | `practiceGain` |
