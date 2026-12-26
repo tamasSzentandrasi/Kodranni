@@ -34,3 +34,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N018 | Review of the high npm audit check | `notes/N018.md` |
 | N019 | Review of the dependency-cruiser rules | `notes/N019.md` |
 | N020 | Review of the sqlite reach rule | `notes/N020.md` |
+| N021 | Review of astro check | `notes/N021.md` |
