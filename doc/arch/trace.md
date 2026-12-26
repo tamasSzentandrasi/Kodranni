@@ -60,7 +60,7 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | R054 | | `deskAddAxis` |
 | R055 | | `emptyCommunity` |
 | R056 | | `applyWanting` |
-| R057 | | `resolveRoll` |
+| R057 | `R057 every roll includes the Omen die` | `resolveRoll` |
 | R058 | `R058 faces 7 and 13 stay Consequences when the scene list names them` | `resolveRoll` |
 | R059 | | `completeMemberPlacements` |
 | R060 | | `practiceThreshold` |

@@ -35,6 +35,23 @@ describe('resolveRoll', () => {
     expect(r.marks + r.failures).toBe(4);
   });
 
+  it('R057 every roll includes the Omen die', () => {
+    const r = resolveRoll({
+      foundation: 1,
+      skill: 0,
+      exertionDice: 0,
+      emptyExertion: false,
+      decadence: false,
+      overCapEchoInvolved: false,
+      dieTier: 8,
+      kind: 'primitive',
+      exertionSpent: false,
+      rng: scripted([3, 9], [8, 20]),
+    });
+    expect(r.faces).toEqual([3]);
+    expect(r.omen).toBe(9);
+  });
+
   it('rating 0 still earns Practice when failures outnumber Marks', () => {
     const r = resolveRoll({
       foundation: 2,
