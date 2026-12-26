@@ -15,7 +15,9 @@ class FakeSocket implements FluxerSocket {
     type: 'open' | 'message' | 'close' | 'error',
     fn: (ev: { data?: unknown; code?: number }) => void,
   ) {
-    (this.listeners[type] ??= []).push(fn);
+    const list = this.listeners[type] ?? [];
+    this.listeners[type] = list;
+    list.push(fn);
   }
   send(data: string) {
     this.sent.push(data);

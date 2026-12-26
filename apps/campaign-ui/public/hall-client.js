@@ -608,7 +608,7 @@
     if (outsiderInput) outsiderInput.value = '';
     if (name instanceof HTMLInputElement) name.value = '';
     if (note) note.textContent = 'Kin land Outcast on every axis until the table moves them.';
-    form.querySelectorAll('[data-pick-kind]').forEach((b) => b.removeAttribute('aria-pressed'));
+    form.querySelectorAll('[data-pick-kind]').forEach((b) => { b.removeAttribute('aria-pressed'); });
   }
 
   function openRite(name) {
@@ -643,7 +643,7 @@
     });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      document.querySelectorAll('[data-rite][data-open="true"]').forEach((rite) => closeRite(rite));
+      document.querySelectorAll('[data-rite][data-open="true"]').forEach((rite) => { closeRite(rite); });
     });
 
     const figureForm = document.querySelector('[data-add-figure-form]');
@@ -744,7 +744,7 @@
     const items = [];
     const head = axis.querySelector('.kod-hier-axis__head');
     if (head) items.push(head);
-    axis.querySelectorAll('.kod-hier-rungs .member').forEach((m) => items.push(m));
+    axis.querySelectorAll('.kod-hier-rungs .member').forEach((m) => { items.push(m); });
     return items;
   }
 
@@ -760,14 +760,14 @@
   }
 
   function setRovingStop(el) {
-    allRoving().forEach((n) => n.setAttribute('tabindex', '-1'));
+    allRoving().forEach((n) => { n.setAttribute('tabindex', '-1'); });
     if (el) el.setAttribute('tabindex', '0');
   }
 
   function initRoving() {
     const cols = axisColumns();
     cols.forEach((axis, i) => {
-      itemsInAxis(axis).forEach((n) => n.setAttribute('tabindex', '-1'));
+      itemsInAxis(axis).forEach((n) => { n.setAttribute('tabindex', '-1'); });
       const head = axis.querySelector('.kod-hier-axis__head');
       if (head) head.setAttribute('tabindex', i === 0 ? '0' : '-1');
     });
@@ -928,7 +928,7 @@
     fitSlides();
     if (typeof ResizeObserver === 'function') {
       const ro = new ResizeObserver(() => fitSlides());
-      document.querySelectorAll('.kod-rail .kod-slide__panel').forEach((p) => ro.observe(p));
+      document.querySelectorAll('.kod-rail .kod-slide__panel').forEach((p) => { ro.observe(p); });
     }
     window.addEventListener('resize', fitSlides);
   }

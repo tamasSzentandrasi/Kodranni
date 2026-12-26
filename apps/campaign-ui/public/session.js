@@ -1,13 +1,13 @@
 (function () {
-  var FOOTINGS = [
+  const FOOTINGS = [
     { id: 'severeA', a: 6, b: 12 },
     { id: 'slightA', a: 6, b: 8 },
     { id: 'equal', a: 8, b: 8 },
     { id: 'slightB', a: 8, b: 6 },
     { id: 'severeB', a: 12, b: 6 },
   ];
-  var MARKS = { small: '1 mark a step', skirmish: '2 marks a step', battle: '3 marks a step' };
-  var sceneTimer = 0;
+  const MARKS = { small: '1 mark a step', skirmish: '2 marks a step', battle: '3 marks a step' };
+  let sceneTimer = 0;
 
   function esc(value) {
     return String(value ?? '')
@@ -22,20 +22,20 @@
   }
 
   function note(text) {
-    var el = document.querySelector('[data-session-note]');
+    const el = document.querySelector('[data-session-note]');
     if (!el) return;
     el.hidden = !text;
     el.textContent = text || '';
   }
 
   function lighten(hex) {
-    var n = parseInt(String(hex).replace('#', ''), 16);
+    const n = parseInt(String(hex).replace('#', ''), 16);
     function mix(channel, toward) {
       return Math.round(channel + (toward - channel) * 0.28);
     }
-    var r = mix((n >> 16) & 255, 0xf4);
-    var g = mix((n >> 8) & 255, 0xef);
-    var b = mix(n & 255, 0xe6);
+    const r = mix((n >> 16) & 255, 0xf4);
+    const g = mix((n >> 8) & 255, 0xef);
+    const b = mix(n & 255, 0xe6);
     return '#' + [r, g, b].map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
   }
 
@@ -51,10 +51,10 @@
   }
 
   function barHtml(tide) {
-    var length = tide.length || 0;
-    var at = length > 0 ? (tide.position / length) * 100 : 0;
-    var fill = fills(tide.dyeA, tide.dyeB);
-    var marker = tide.marker || markerWords(tide.sideA, tide.sideB, tide.position, length);
+    const length = tide.length || 0;
+    const at = length > 0 ? (tide.position / length) * 100 : 0;
+    const fill = fills(tide.dyeA, tide.dyeB);
+    const marker = tide.marker || markerWords(tide.sideA, tide.sideB, tide.position, length);
     return (
       '<div class="kod-tide" style="--tide-at: ' + at.toFixed(1) + '%; --tide-a: ' + esc(fill.a) + '; --tide-b: ' + esc(fill.b) + '" aria-label="' + esc(marker) + '">' +
       '<div class="kod-tide__labels">' +
@@ -72,7 +72,7 @@
   }
 
   // Keep in step with OMEN_NET in packages/hall-render/src/session.ts.
-  var NET = [
+  const NET = [
     null,
     [1, 0, 'up'],
     [0.5, 1, 'up'],
@@ -97,13 +97,13 @@
   ];
 
   function dieHtml(die) {
-    var cells = (die || []).map(function (face) {
-      var seat = NET[face.face] || NET[1];
-      var cls = 'omen-face';
+    const cells = (die || []).map(function (face) {
+      const seat = NET[face.face] || NET[1];
+      let cls = 'omen-face';
       if (face.tone) cls += ' omen-face--' + face.tone;
       if (face.fixed) cls += ' is-locked';
-      var line = face.effect ? '<span class="omen-face__line">' + esc(face.effect) + '</span>' : '';
-      var title = face.effect ? ' title="' + esc(face.effect) + '"' : '';
+      const line = face.effect ? '<span class="omen-face__line">' + esc(face.effect) + '</span>' : '';
+      const title = face.effect ? ' title="' + esc(face.effect) + '"' : '';
       return '<li class="' + cls + '" data-face="' + esc(face.face) + '" data-tone="' + esc(face.tone || '') + '" data-point="' + seat[2] + '" style="--x:' + seat[0] + ';--y:' + seat[1] + '"' + title + '><span class="omen-face__n">' + esc(face.face) + '</span>' + line + '</li>';
     }).join('');
     return '<ol class="omen-die">' + cells + '</ol>';
@@ -111,8 +111,8 @@
 
   function paint(reading) {
     if (!reading || deskOn()) return;
-    var scene = document.querySelector('[data-session-scene]');
-    var tide = document.querySelector('[data-session-tide]');
+    const scene = document.querySelector('[data-session-scene]');
+    const tide = document.querySelector('[data-session-tide]');
     if (scene && reading.die) scene.innerHTML = dieHtml(reading.die);
     if (tide) tide.innerHTML = reading.tide ? barHtml(reading.tide) : '<p data-session-tide-empty>No Tide is open.</p>';
   }
@@ -140,19 +140,19 @@
   }
 
   function restAward(kind, food, water) {
-    var n = kind === 'short' ? 1 : 2;
+    let n = kind === 'short' ? 1 : 2;
     if (food) n += 1;
     if (!food || !water) n -= 1;
     return Math.max(0, n);
   }
 
   function paintAwards(band) {
-    var food = band.querySelector('[data-ample="food"]');
-    var water = band.querySelector('[data-ample="water"]');
-    var ampleFood = food instanceof HTMLInputElement && food.checked;
-    var ampleWater = water instanceof HTMLInputElement && water.checked;
-    var shortBtn = band.querySelector('[data-rest-kind="short"]');
-    var longBtn = band.querySelector('[data-rest-kind="long"]');
+    const food = band.querySelector('[data-ample="food"]');
+    const water = band.querySelector('[data-ample="water"]');
+    const ampleFood = food instanceof HTMLInputElement && food.checked;
+    const ampleWater = water instanceof HTMLInputElement && water.checked;
+    const shortBtn = band.querySelector('[data-rest-kind="short"]');
+    const longBtn = band.querySelector('[data-rest-kind="long"]');
     if (shortBtn) shortBtn.textContent = 'Short rest +' + restAward('short', ampleFood, ampleWater);
     if (longBtn) longBtn.textContent = 'Long rest +' + restAward('long', ampleFood, ampleWater);
   }
@@ -160,11 +160,11 @@
   function readFaces() {
     return Array.from(document.querySelectorAll('.omen-die [data-face]')).map(function (li) {
       if (li.classList.contains('is-locked')) return null;
-      var text = '';
-      var line = li.querySelector('.omen-face__line');
+      let text = '';
+      const line = li.querySelector('.omen-face__line');
       text = line ? line.textContent.trim() : '';
       if (!text) return null;
-      var tone = li.getAttribute('data-tone') || 'mixed';
+      let tone = li.getAttribute('data-tone') || 'mixed';
       if (tone !== 'positive' && tone !== 'negative' && tone !== 'mixed') tone = 'mixed';
       return {
         face: Number(li.getAttribute('data-face')),
@@ -186,17 +186,17 @@
     li.setAttribute('data-tone', tone);
     li.classList.remove('omen-face--positive', 'omen-face--negative', 'omen-face--mixed');
     if (tone) li.classList.add('omen-face--' + tone);
-    var box = lectern();
-    var root = box && box.getAttribute('data-face') === li.getAttribute('data-face') ? box : li;
+    const box = lectern();
+    const root = box && box.getAttribute('data-face') === li.getAttribute('data-face') ? box : li;
     root.querySelectorAll('[data-tone-pick]').forEach(function (btn) {
       btn.setAttribute('aria-pressed', btn.getAttribute('data-tone-pick') === tone ? 'true' : 'false');
     });
   }
 
   function syncLine(li, text) {
-    var hit = li.querySelector('.omen-face__hit');
+    const hit = li.querySelector('.omen-face__hit');
     if (!hit) return;
-    var line = hit.querySelector('.omen-face__line');
+    let line = hit.querySelector('.omen-face__line');
     if (!text) {
       if (line) line.remove();
       return;
@@ -210,9 +210,9 @@
   }
 
   function syncVeil(li, on) {
-    var hit = li.querySelector('.omen-face__hit');
+    const hit = li.querySelector('.omen-face__hit');
     if (!hit) return;
-    var veil = hit.querySelector('.omen-face__veil');
+    let veil = hit.querySelector('.omen-face__veil');
     if (on && !veil) {
       veil = document.createElement('span');
       veil.className = 'omen-face__veil';
@@ -231,21 +231,21 @@
   }
 
   function restLectern() {
-    var box = lectern();
+    const box = lectern();
     if (!box || selectedFace()) return;
     box.removeAttribute('data-face');
-    var idle = box.querySelector('.omen-lectern__idle');
-    var work = box.querySelector('.omen-lectern__work');
+    const idle = box.querySelector('.omen-lectern__idle');
+    const work = box.querySelector('.omen-lectern__work');
     if (idle) idle.hidden = false;
     if (work) work.hidden = true;
   }
 
   function closeFace(li, keep) {
     if (!li) return;
-    var box = lectern();
+    const box = lectern();
     if (box && box.getAttribute('data-face') === li.getAttribute('data-face')) {
-      var area = box.querySelector('[data-omen-line]');
-      var text = area instanceof HTMLTextAreaElement ? area.value.trim() : '';
+      const area = box.querySelector('[data-omen-line]');
+      const text = area instanceof HTMLTextAreaElement ? area.value.trim() : '';
       syncLine(li, text);
       if (!text) {
         setTone(li, '');
@@ -265,25 +265,25 @@
       scheduleScene();
       return;
     }
-    var previous = selectedFace();
+    const previous = selectedFace();
     if (previous) closeFace(previous, true);
-    var box = lectern();
+    const box = lectern();
     if (!box) return;
-    var hit = li.querySelector('.omen-face__hit');
-    var line = hit ? hit.querySelector('.omen-face__line') : null;
-    var area = box.querySelector('[data-omen-line]');
-    var whisper = box.querySelector('[data-omen-whisper]');
-    var numeral = box.querySelector('[data-omen-n]');
+    const hit = li.querySelector('.omen-face__hit');
+    const line = hit ? hit.querySelector('.omen-face__line') : null;
+    const area = box.querySelector('[data-omen-line]');
+    const whisper = box.querySelector('[data-omen-whisper]');
+    const numeral = box.querySelector('[data-omen-n]');
     if (!(area instanceof HTMLTextAreaElement) || !(whisper instanceof HTMLInputElement)) return;
     area.value = line ? line.textContent : '';
     box.setAttribute('data-face', li.getAttribute('data-face') || '');
-    var tone = li.getAttribute('data-tone') || 'mixed';
+    const tone = li.getAttribute('data-tone') || 'mixed';
     if (!li.getAttribute('data-tone')) setTone(li, 'mixed');
     else setTone(li, tone);
     whisper.checked = li.getAttribute('data-whisper') === '1';
     if (numeral) numeral.textContent = li.getAttribute('data-face') || '';
-    var idle = box.querySelector('.omen-lectern__idle');
-    var work = box.querySelector('.omen-lectern__work');
+    const idle = box.querySelector('.omen-lectern__idle');
+    const work = box.querySelector('.omen-lectern__work');
     if (idle) idle.hidden = true;
     if (work) work.hidden = false;
     li.classList.add('is-selected');
@@ -292,7 +292,7 @@
 
   function readGroups() {
     return Array.from(document.querySelectorAll('[data-rest-group]')).map(function (band) {
-      var name = band.querySelector('[data-group-name]');
+      const name = band.querySelector('[data-group-name]');
       return {
         id: band.getAttribute('data-group-id'),
         name: name instanceof HTMLInputElement && name.value.trim() ? name.value.trim() : 'Group',
@@ -309,7 +309,7 @@
 
   function ensureOut(row) {
     if (row.querySelector('[data-rest-out]')) return;
-    var btn = document.createElement('button');
+    const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'rest-out';
     btn.setAttribute('data-rest-out', '');
@@ -328,7 +328,7 @@
 
   function readLeapGroups() {
     return Array.from(document.querySelectorAll('[data-leap-group]')).map(function (group) {
-      var name = group.querySelector('[data-leap-name]');
+      const name = group.querySelector('[data-leap-name]');
       return {
         id: group.getAttribute('data-group-id'),
         name: name instanceof HTMLInputElement ? name.value.trim() : '',
@@ -345,20 +345,20 @@
 
   function fillLeapAdds() {
     document.querySelectorAll('[data-leap-group]').forEach(function (group) {
-      var select = group.querySelector('[data-leap-add]');
+      const select = group.querySelector('[data-leap-add]');
       if (!(select instanceof HTMLSelectElement)) return;
-      var here = {};
+      const here = {};
       group.querySelectorAll('[data-leap-people] [data-leap-person]').forEach(function (row) {
         here[row.getAttribute('data-slug')] = true;
       });
-      var html = '<option value="">Someone</option>';
+      let html = '<option value="">Someone</option>';
       document.querySelectorAll('[data-leap-band="players"] [data-leap-person]').forEach(function (row) {
-        var slug = row.getAttribute('data-slug');
+        const slug = row.getAttribute('data-slug');
         if (!slug || here[slug]) return;
         html += '<option value="' + esc(slug) + '">' + esc(row.getAttribute('data-name')) + '</option>';
       });
       document.querySelectorAll('[data-leap-pool] [data-leap-person]').forEach(function (row) {
-        var slug = row.getAttribute('data-slug');
+        const slug = row.getAttribute('data-slug');
         if (!slug) return;
         html += '<option value="' + esc(slug) + '">' + esc(row.getAttribute('data-name')) + '</option>';
       });
@@ -367,26 +367,26 @@
   }
 
   function dropOut(row) {
-    var btn = row.querySelector('[data-rest-out]');
+    const btn = row.querySelector('[data-rest-out]');
     if (btn) btn.remove();
   }
 
   function fillAdds() {
     document.querySelectorAll('[data-rest-group]').forEach(function (group) {
-      var select = group.querySelector('[data-rest-add]');
+      const select = group.querySelector('[data-rest-add]');
       if (!(select instanceof HTMLSelectElement)) return;
-      var here = {};
+      const here = {};
       group.querySelectorAll('[data-rest-people] [data-rest-person]').forEach(function (row) {
         here[row.getAttribute('data-slug')] = true;
       });
-      var html = '<option value="">Someone</option>';
+      let html = '<option value="">Someone</option>';
       document.querySelectorAll('[data-rest-person][data-kind="pc"]').forEach(function (row) {
-        var slug = row.getAttribute('data-slug');
+        const slug = row.getAttribute('data-slug');
         if (!slug || here[slug]) return;
         html += '<option value="' + esc(slug) + '">' + esc(row.getAttribute('data-name')) + '</option>';
       });
       document.querySelectorAll('[data-npc-pool] [data-rest-person]').forEach(function (row) {
-        var slug = row.getAttribute('data-slug');
+        const slug = row.getAttribute('data-slug');
         if (!slug) return;
         html += '<option value="' + esc(slug) + '">' + esc(row.getAttribute('data-name')) + '</option>';
       });
@@ -395,9 +395,9 @@
   }
 
   function paintInbox(rows) {
-    var body = document.querySelector('[data-inbox-body]');
+    const body = document.querySelector('[data-inbox-body]');
     if (!body || !Array.isArray(rows)) return;
-    var key = rows
+    const key = rows
       .map(function (row) {
         return String(row.slug) + '\n' + String(row.name) + '\n' + String(row.sentBy);
       })
@@ -408,7 +408,7 @@
       body.innerHTML = '<p data-inbox-empty>No one is waiting.</p>';
       return;
     }
-    var html = '<div class="inbox-cards">';
+    let html = '<div class="inbox-cards">';
     rows.forEach(function (row) {
       html +=
         '<article class="inbox-card" data-inbox-row data-slug="' + esc(row.slug) + '">' +
@@ -425,14 +425,14 @@
   }
 
   function paintBadge(count) {
-    var n = Number(count) || 0;
+    const n = Number(count) || 0;
     document.querySelectorAll('[data-inbox-count], [data-inbox-badge]').forEach(function (badge) {
       badge.hidden = n < 1;
       badge.textContent = n > 0 ? String(n) : '';
     });
-    var link = document.querySelector('a[href="/session/"]');
+    const link = document.querySelector('a[href="/session/"]');
     if (link && n > 0 && !link.querySelector('[data-inbox-badge]')) {
-      var span = document.createElement('span');
+      const span = document.createElement('span');
       span.className = 'tab-count';
       span.setAttribute('data-inbox-badge', '');
       span.textContent = String(n);
@@ -441,10 +441,10 @@
   }
 
   function paintWhispers(rows) {
-    var host = document.querySelector('[data-omen-whispers]');
-    var list = document.querySelector('[data-whisper-list]');
+    const host = document.querySelector('[data-omen-whispers]');
+    const list = document.querySelector('[data-whisper-list]');
     if (!host || !list) return;
-    var items = rows || [];
+    const items = rows || [];
     host.hidden = items.length === 0;
     list.innerHTML = items.map(function (row) {
       return '<li>Face ' + esc(row.face) + '. ' + esc(row.effect) + '</li>';
@@ -452,7 +452,7 @@
   }
 
   function footingWords(stop, sideA, sideB) {
-    var id = (FOOTINGS[stop] || FOOTINGS[2]).id;
+    const id = (FOOTINGS[stop] || FOOTINGS[2]).id;
     if (id === 'slightA') return (sideA || 'Side A') + ' at a slight disadvantage';
     if (id === 'severeA') return (sideA || 'Side A') + ' at a severe disadvantage';
     if (id === 'slightB') return (sideB || 'Side B') + ' at a slight disadvantage';
@@ -461,29 +461,29 @@
   }
 
   function tideSize() {
-    var pressed = document.querySelector('[data-tide-size][aria-pressed="true"]');
+    const pressed = document.querySelector('[data-tide-size][aria-pressed="true"]');
     return pressed ? pressed.getAttribute('data-tide-size') : 'skirmish';
   }
 
   function tideHex(side) {
-    var pressed = document.querySelector('[data-tide-dye="' + side + '"][aria-pressed="true"]');
+    const pressed = document.querySelector('[data-tide-dye="' + side + '"][aria-pressed="true"]');
     return pressed ? pressed.getAttribute('data-hex') : side === 'a' ? '#a01818' : '#3a5c6c';
   }
 
   function paintTide() {
-    var host = document.querySelector('[data-tide-preview]');
-    var studio = document.querySelector('[data-session-tide-open]');
+    const host = document.querySelector('[data-tide-preview]');
+    const studio = document.querySelector('[data-session-tide-open]');
     if (!host || !studio || studio.getAttribute('data-tide-locked') === '1') return;
-    var sideA = document.querySelector('[data-tide-a]');
-    var sideB = document.querySelector('[data-tide-b]');
-    var range = document.querySelector('[data-tide-footing]');
-    var nameA = sideA instanceof HTMLInputElement && sideA.value.trim() ? sideA.value.trim() : 'Side A';
-    var nameB = sideB instanceof HTMLInputElement && sideB.value.trim() ? sideB.value.trim() : 'Side B';
-    var stop = range instanceof HTMLInputElement ? Number(range.value) : 2;
-    var weights = FOOTINGS[stop] || FOOTINGS[2];
-    var length = weights.a + weights.b - 1;
-    var dyeA = tideHex('a');
-    var dyeB = tideHex('b');
+    const sideA = document.querySelector('[data-tide-a]');
+    const sideB = document.querySelector('[data-tide-b]');
+    const range = document.querySelector('[data-tide-footing]');
+    const nameA = sideA instanceof HTMLInputElement && sideA.value.trim() ? sideA.value.trim() : 'Side A';
+    const nameB = sideB instanceof HTMLInputElement && sideB.value.trim() ? sideB.value.trim() : 'Side B';
+    const stop = range instanceof HTMLInputElement ? Number(range.value) : 2;
+    const weights = FOOTINGS[stop] || FOOTINGS[2];
+    const length = weights.a + weights.b - 1;
+    const dyeA = tideHex('a');
+    const dyeB = tideHex('b');
     studio.style.setProperty('--tide-a', dyeA);
     studio.style.setProperty('--tide-b', dyeB);
     host.innerHTML = barHtml({
@@ -494,21 +494,21 @@
       dyeA: dyeA,
       dyeB: dyeB,
     });
-    var label = document.querySelector('[data-tide-footing-label]');
+    const label = document.querySelector('[data-tide-footing-label]');
     if (label) {
       label.textContent = footingWords(stop, sideA instanceof HTMLInputElement ? sideA.value.trim() : '', sideB instanceof HTMLInputElement ? sideB.value.trim() : '');
     }
-    var scale = document.querySelector('[data-tide-scale]');
+    const scale = document.querySelector('[data-tide-scale]');
     if (scale) scale.textContent = MARKS[tideSize()] || MARKS.skirmish;
-    var open = document.querySelector('[data-tide-open]');
+    const open = document.querySelector('[data-tide-open]');
     if (open instanceof HTMLButtonElement) {
-      var ready = sideA instanceof HTMLInputElement && sideB instanceof HTMLInputElement && sideA.value.trim() && sideB.value.trim();
+      const ready = sideA instanceof HTMLInputElement && sideB instanceof HTMLInputElement && sideA.value.trim() && sideB.value.trim();
       open.disabled = !ready;
     }
   }
 
   function lockTide(tide, note) {
-    var studio = document.querySelector('[data-session-tide-open]');
+    const studio = document.querySelector('[data-session-tide-open]');
     if (!studio) return;
     studio.setAttribute('data-tide-locked', '1');
     studio.querySelectorAll('input, button').forEach(function (el) {
@@ -524,16 +524,16 @@
     });
     if (tide && tide.dyeA) studio.style.setProperty('--tide-a', tide.dyeA);
     if (tide && tide.dyeB) studio.style.setProperty('--tide-b', tide.dyeB);
-    var preview = document.querySelector('[data-tide-preview]');
+    const preview = document.querySelector('[data-tide-preview]');
     if (preview && tide) preview.innerHTML = barHtml(tide);
-    var actions = studio.querySelector('.tide-studio__actions');
+    let actions = studio.querySelector('.tide-studio__actions');
     if (!actions) {
       actions = document.createElement('div');
       actions.className = 'tide-studio__actions';
       studio.appendChild(actions);
     }
     if (!studio.querySelector('[data-tide-close]')) {
-      var close = document.createElement('button');
+      const close = document.createElement('button');
       close.type = 'button';
       close.className = 'session-quiet';
       close.setAttribute('data-tide-close', '');
@@ -541,14 +541,14 @@
       actions.appendChild(close);
     }
     if (!studio.querySelector('[data-tide-rule]')) {
-      var rule = document.createElement('p');
+      const rule = document.createElement('p');
       rule.className = 'tide-studio__note';
       rule.setAttribute('data-tide-rule', '');
       rule.textContent = 'One Tide at a time. Close it to post the next.';
       actions.appendChild(rule);
     }
     if (note) {
-      var status = studio.querySelector('[data-tide-post-note]');
+      let status = studio.querySelector('[data-tide-post-note]');
       if (!status) {
         status = document.createElement('p');
         status.className = 'tide-studio__note';
@@ -560,7 +560,7 @@
   }
 
   function personRow(person) {
-    var row = document.createElement('article');
+    const row = document.createElement('article');
     row.className = 'rest-soul';
     row.setAttribute('data-rest-person', '');
     row.setAttribute('data-slug', person.slug);
@@ -589,27 +589,27 @@
   }
 
   function exertionShown(row) {
-    var read = row.querySelector('[data-exertion-read]');
+    const read = row.querySelector('[data-exertion-read]');
     if (!read) return null;
-    var n = Number(String(read.textContent).split('/')[0]);
+    const n = Number(String(read.textContent).split('/')[0]);
     return Number.isFinite(n) ? n : null;
   }
 
   function applyPeople(people, highlightGain) {
     (people || []).forEach(function (person) {
-      var row = document.querySelector('[data-rest-person][data-slug="' + CSS.escape(person.slug) + '"]');
+      const row = document.querySelector('[data-rest-person][data-slug="' + CSS.escape(person.slug) + '"]');
       if (!row) return;
-      var before = exertionShown(row);
+      const before = exertionShown(row);
       row.setAttribute('data-max', String(person.exertionMax));
-      var read = row.querySelector('[data-exertion-read]');
+      const read = row.querySelector('[data-exertion-read]');
       if (read) read.textContent = person.exertion + ' / ' + person.exertionMax;
       if (highlightGain && before != null && Number(person.exertion) > before) {
         row.classList.remove('rest-soul--returned');
         void row.offsetWidth;
         row.classList.add('rest-soul--returned');
       }
-      var food = row.querySelector('[data-supply-value="food"]');
-      var water = row.querySelector('[data-supply-value="water"]');
+      const food = row.querySelector('[data-supply-value="food"]');
+      const water = row.querySelector('[data-supply-value="water"]');
       if (food) food.textContent = String(person.foodDays);
       if (water) water.textContent = String(person.waterDays);
     });
@@ -617,23 +617,23 @@
 
   function syncRoster(people) {
     if (!Array.isArray(people)) return;
-    var known = {};
+    const known = {};
     people.forEach(function (person) { known[person.slug] = person; });
-    var removedFromGroup = false;
+    let removedFromGroup = false;
     document.querySelectorAll('[data-rest-person]').forEach(function (row) {
-      var slug = row.getAttribute('data-slug');
+      const slug = row.getAttribute('data-slug');
       if (!slug || known[slug]) return;
       if (row.closest('[data-rest-group]')) removedFromGroup = true;
       row.remove();
     });
     people.forEach(function (person) {
       if (document.querySelector('[data-rest-person][data-slug="' + CSS.escape(person.slug) + '"]')) return;
-      var row = personRow(person);
+      const row = personRow(person);
       if (person.kind === 'pc') {
-        var home = playersHome();
+        const home = playersHome();
         if (home) home.appendChild(row);
       } else {
-        var pool = document.querySelector('[data-npc-pool]');
+        const pool = document.querySelector('[data-npc-pool]');
         if (pool) pool.appendChild(row);
       }
     });
@@ -642,7 +642,7 @@
     if (removedFromGroup) void saveGroups();
   }
 
-  var board = document.querySelector('[data-session-poll]');
+  const board = document.querySelector('[data-session-poll]');
   if (board) {
     window.setInterval(function () {
       fetch('/api/session', { credentials: 'same-origin', headers: { accept: 'application/json' } })
@@ -654,7 +654,7 @@
 
   if (deskOn()) {
     try {
-      var heldTideNote = sessionStorage.getItem('kod-tide-note') || '';
+      const heldTideNote = sessionStorage.getItem('kod-tide-note') || '';
       if (heldTideNote) {
         sessionStorage.removeItem('kod-tide-note');
         note(heldTideNote);
@@ -671,8 +671,8 @@
           paintWhispers(data.whispers);
           paintBadge(data.pending);
           paintInbox(data.inbox);
-          var studio = document.querySelector('[data-session-tide-open]');
-          var preview = document.querySelector('[data-tide-preview]');
+          const studio = document.querySelector('[data-session-tide-open]');
+          const preview = document.querySelector('[data-tide-preview]');
           if (data.tide && studio && studio.getAttribute('data-tide-locked') === '1' && preview) {
             preview.innerHTML = barHtml(data.tide);
           }
@@ -683,107 +683,128 @@
   }
 
   function setApprovals(open) {
-    var slide = document.querySelector('[data-slide="approvals"]');
+    const slide = document.querySelector('[data-slide="approvals"]');
     if (!slide) return;
     slide.setAttribute('data-open', open ? 'true' : 'false');
-    var tab = slide.querySelector('[data-slide-toggle]');
+    const tab = slide.querySelector('[data-slide-toggle]');
     if (tab) tab.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
-  document.addEventListener('click', function (ev) {
-    var t = ev.target;
-    if (!(t instanceof Element)) return;
-
-    var chatBtn = t.closest('[data-chat-platform]');
+  function clickChat(t) {
+    const chatBtn = t.closest('[data-chat-platform]');
     if (chatBtn instanceof HTMLButtonElement) {
-      var platform = chatBtn.getAttribute('data-chat-platform');
-      var chatOp = chatBtn.getAttribute('data-chat-op');
+      const platform = chatBtn.getAttribute('data-chat-platform');
+      const chatOp = chatBtn.getAttribute('data-chat-op');
       chatBtn.disabled = true;
       void post('/api/desk/chat', { platform: platform, op: chatOp }).then(function (data) {
         chatBtn.disabled = false;
         if (!data) return;
         location.reload();
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickApprovals(t) {
     if (t.closest('[data-slide-toggle="approvals"]')) {
-      var slide = document.querySelector('[data-slide="approvals"]');
+      const slide = document.querySelector('[data-slide="approvals"]');
       setApprovals(!(slide && slide.getAttribute('data-open') === 'true'));
-      return;
+      return true;
     }
+    return false;
+  }
+
+  function clickOutsideApprovals(t) {
     if (deskOn() && !t.closest('.session-approvals')) setApprovals(false);
+  }
+
+  function clickOutsideFace(t) {
     if (deskOn() && selectedFace() && !t.closest('[data-omen-lectern]') && !t.closest('[data-omen-open]')) {
       document.querySelectorAll('.omen-face.is-selected').forEach(function (open) { closeFace(open); });
       scheduleScene();
     }
+  }
 
+  function clickOmenFace(t) {
     if (t.closest('[data-omen-open]')) {
-      var li = t.closest('.omen-face');
+      const li = t.closest('.omen-face');
       if (li && !li.classList.contains('is-locked')) openFace(li);
-      return;
+      return true;
     }
+    return false;
+  }
 
-    var tonePick = t.getAttribute('data-tone-pick');
+  function clickTone(t) {
+    const tonePick = t.getAttribute('data-tone-pick');
     if (tonePick) {
-      var face = selectedFace();
+      const face = selectedFace();
       if (face) {
         setTone(face, tonePick);
         scheduleScene();
       }
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickWhisperClear(t) {
     if (t.hasAttribute('data-whisper-clear')) {
       void post('/api/desk/table', { op: 'whisperClear' }).then(function (data) {
         if (data) paintWhispers([]);
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
-    var review = t.getAttribute('data-review');
+  function clickReview(t) {
+    const review = t.getAttribute('data-review');
     if (review) {
-      var card = t.closest('[data-inbox-row]');
-      if (!card) return;
+      const card = t.closest('[data-inbox-row]');
+      if (!card) return true;
       void post('/api/desk/table', { op: 'review', slug: card.getAttribute('data-slug'), decision: review }).then(function (data) {
         if (!data) return;
         card.remove();
-        var inbox = document.querySelector('[data-session-inbox]');
-        var host = (inbox && inbox.querySelector('[data-inbox-body]')) || inbox;
-        var left = document.querySelectorAll('[data-inbox-row]').length;
+        const inbox = document.querySelector('[data-session-inbox]');
+        const host = (inbox && inbox.querySelector('[data-inbox-body]')) || inbox;
+        const left = document.querySelectorAll('[data-inbox-row]').length;
         paintBadge(left);
         if (host && left === 0 && !host.querySelector('[data-inbox-empty]')) {
-          var empty = document.createElement('p');
+          const empty = document.createElement('p');
           empty.setAttribute('data-inbox-empty', '');
           empty.textContent = 'No one is waiting.';
-          var cards = host.querySelector('.inbox-cards');
+          const cards = host.querySelector('.inbox-cards');
           if (cards) cards.replaceWith(empty);
           host.setAttribute('data-inbox-key', '');
         }
         if (data.person && !document.querySelector('[data-rest-person][data-slug="' + CSS.escape(data.person.slug) + '"]')) {
-          var arrived = personRow(data.person);
+          const arrived = personRow(data.person);
           if (data.person.kind === 'pc') {
-            var home = playersHome();
+            const home = playersHome();
             if (home) home.appendChild(arrived);
           } else {
-            var pool = document.querySelector('[data-npc-pool]');
+            const pool = document.querySelector('[data-npc-pool]');
             if (pool) pool.appendChild(arrived);
           }
           fillAdds();
         }
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickStep(t) {
     if (t.hasAttribute('data-step')) {
-      var row = t.closest('[data-rest-person]');
-      if (!row) return;
+      const row = t.closest('[data-rest-person]');
+      if (!row) return true;
       if (t.hasAttribute('data-exertion')) {
-        var read = row.querySelector('[data-exertion-read]');
-        var max = Number(row.getAttribute('data-max'));
-        var current = read ? Number(String(read.textContent).split('/')[0]) : 0;
-        var nextEx = current + Number(t.getAttribute('data-step'));
-        if (!Number.isFinite(nextEx) || nextEx < 0 || nextEx > max) return;
+        const read = row.querySelector('[data-exertion-read]');
+        const max = Number(row.getAttribute('data-max'));
+        const current = read ? Number(String(read.textContent).split('/')[0]) : 0;
+        const nextEx = current + Number(t.getAttribute('data-step'));
+        if (!Number.isFinite(nextEx) || nextEx < 0 || nextEx > max) return true;
         if (read) read.textContent = nextEx + ' / ' + max;
         void post('/api/desk/table', {
           op: 'exertion',
@@ -796,16 +817,16 @@
           }
           if (data.person) applyPeople([data.person]);
         });
-        return;
+        return true;
       }
-      var kind = t.getAttribute('data-supply');
-      var node = row.querySelector('[data-supply-value="' + kind + '"]');
-      if (!node) return;
-      var next = Number(node.textContent) + Number(t.getAttribute('data-step'));
-      if (next < 0 || next > 99) return;
-      var prev = node.textContent;
+      const kind = t.getAttribute('data-supply');
+      const node = row.querySelector('[data-supply-value="' + kind + '"]');
+      if (!node) return true;
+      const next = Number(node.textContent) + Number(t.getAttribute('data-step'));
+      if (next < 0 || next > 99) return true;
+      const prev = node.textContent;
       node.textContent = String(next);
-      var body = { op: 'supplies', characterSlug: row.getAttribute('data-slug') };
+      const body = { op: 'supplies', characterSlug: row.getAttribute('data-slug') };
       body[kind === 'food' ? 'foodDays' : 'waterDays'] = next;
       void post('/api/desk/table', body).then(function (data) {
         if (!data) {
@@ -814,28 +835,31 @@
         }
         if (data.person) applyPeople([data.person]);
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
-    var bump = t.getAttribute('data-group-exertion');
+  function clickGroupExertion(t) {
+    const bump = t.getAttribute('data-group-exertion');
     if (bump) {
-      var company = t.closest('[data-rest-band]');
-      if (!company) return;
-      var members = Array.from(company.querySelectorAll('[data-rest-people] [data-rest-person]'));
+      const company = t.closest('[data-rest-band]');
+      if (!company) return true;
+      const members = Array.from(company.querySelectorAll('[data-rest-people] [data-rest-person]'));
       if (!members.length) {
         note('No one is in this rest.');
-        return;
+        return true;
       }
-      var delta = Number(bump);
-      var before = members.map(function (member) {
-        var shown = member.querySelector('[data-exertion-read]');
+      const delta = Number(bump);
+      const before = members.map(function (member) {
+        const shown = member.querySelector('[data-exertion-read]');
         return shown ? shown.textContent : '';
       });
       members.forEach(function (member) {
-        var shown = member.querySelector('[data-exertion-read]');
-        var cap = Number(member.getAttribute('data-max'));
-        var now = shown ? Number(String(shown.textContent).split('/')[0]) : 0;
-        var stepped = Math.max(0, Math.min(cap, now + delta));
+        const shown = member.querySelector('[data-exertion-read]');
+        const cap = Number(member.getAttribute('data-max'));
+        const now = shown ? Number(String(shown.textContent).split('/')[0]) : 0;
+        const stepped = Math.max(0, Math.min(cap, now + delta));
         if (shown) shown.textContent = stepped + ' / ' + cap;
       });
       void post('/api/desk/table', {
@@ -845,29 +869,32 @@
       }).then(function (data) {
         if (!data) {
           members.forEach(function (member, index) {
-            var shown = member.querySelector('[data-exertion-read]');
+            const shown = member.querySelector('[data-exertion-read]');
             if (shown) shown.textContent = before[index];
           });
           return;
         }
         if (data.people) applyPeople(data.people);
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
-    var restKind = t.getAttribute('data-rest-kind');
+  function clickRest(t) {
+    const restKind = t.getAttribute('data-rest-kind');
     if (restKind) {
-      var band = t.closest('[data-rest-band]');
-      if (!band) return;
-      var slugs = Array.from(band.querySelectorAll('[data-rest-people] [data-rest-person]')).map(function (person) {
+      const band = t.closest('[data-rest-band]');
+      if (!band) return true;
+      const slugs = Array.from(band.querySelectorAll('[data-rest-people] [data-rest-person]')).map(function (person) {
         return person.getAttribute('data-slug');
       });
       if (!slugs.length) {
         note('No one is in this rest.');
-        return;
+        return true;
       }
-      var foodBox = band.querySelector('[data-ample="food"]');
-      var waterBox = band.querySelector('[data-ample="water"]');
+      const foodBox = band.querySelector('[data-ample="food"]');
+      const waterBox = band.querySelector('[data-ample="water"]');
       void post('/api/desk/table', {
         op: 'rest',
         slugs: slugs,
@@ -877,31 +904,37 @@
       }).then(function (data) {
         if (data && data.people) applyPeople(data.people, true);
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickRestOut(t) {
     if (t.hasAttribute('data-rest-out')) {
-      var member = t.closest('[data-rest-person]');
-      if (!member) return;
+      const member = t.closest('[data-rest-person]');
+      if (!member) return true;
       dropOut(member);
       if (member.getAttribute('data-kind') === 'pc') {
-        var home = playersHome();
+        const home = playersHome();
         if (home) home.appendChild(member);
       } else {
-        var pool = document.querySelector('[data-npc-pool]');
+        const pool = document.querySelector('[data-npc-pool]');
         if (pool) pool.appendChild(member);
       }
       fillAdds();
       void saveGroups();
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickDissolveGroup(t) {
     if (t.hasAttribute('data-group-dissolve')) {
-      var group = t.closest('[data-rest-group]');
-      if (!group) return;
+      const group = t.closest('[data-rest-group]');
+      if (!group) return true;
       group.querySelectorAll('[data-rest-people] [data-rest-person]').forEach(function (member) {
         dropOut(member);
-        var dest = member.getAttribute('data-kind') === 'pc'
+        const dest = member.getAttribute('data-kind') === 'pc'
           ? playersHome()
           : document.querySelector('[data-npc-pool]');
         if (dest) dest.appendChild(member);
@@ -909,14 +942,17 @@
       group.remove();
       fillAdds();
       void saveGroups();
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickNewGroup(t) {
     if (t.hasAttribute('data-group-new')) {
-      var host = document.querySelector('[data-rest-groups]');
-      if (!host) return;
-      var id = 'g' + Math.random().toString(36).slice(2, 8);
-      var bandEl = document.createElement('section');
+      const host = document.querySelector('[data-rest-groups]');
+      if (!host) return true;
+      const id = 'g' + Math.random().toString(36).slice(2, 8);
+      const bandEl = document.createElement('section');
       bandEl.className = 'rest-company';
       bandEl.setAttribute('data-rest-band', '');
       bandEl.setAttribute('data-rest-group', '');
@@ -939,32 +975,41 @@
       host.appendChild(bandEl);
       paintAwards(bandEl);
       fillAdds();
-      var nameInput = bandEl.querySelector('[data-group-name]');
+      const nameInput = bandEl.querySelector('[data-group-name]');
       if (nameInput instanceof HTMLInputElement) nameInput.focus();
       void saveGroups();
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickTideDye(t) {
     if (t.hasAttribute('data-tide-dye')) {
-      var side = t.getAttribute('data-tide-dye');
+      const side = t.getAttribute('data-tide-dye');
       document.querySelectorAll('[data-tide-dye="' + side + '"]').forEach(function (swatch) {
         swatch.setAttribute('aria-pressed', swatch === t ? 'true' : 'false');
       });
       paintTide();
-      return;
+      return true;
     }
+    return false;
+  }
 
-    var size = t.getAttribute('data-tide-size');
+  function clickTideSize(t) {
+    const size = t.getAttribute('data-tide-size');
     if (size) {
       document.querySelectorAll('[data-tide-size]').forEach(function (chip) {
         chip.setAttribute('aria-pressed', chip === t ? 'true' : 'false');
       });
       paintTide();
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickTideClose(t) {
     if (t.hasAttribute('data-tide-close')) {
-      if (t instanceof HTMLButtonElement && t.disabled) return;
+      if (t instanceof HTMLButtonElement && t.disabled) return true;
       if (t instanceof HTMLButtonElement) t.disabled = true;
       void post('/api/desk/table', { op: 'tideClose' }).then(function (data) {
         if (!data) {
@@ -976,69 +1021,81 @@
         }
         location.reload();
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickLeap(t) {
     if (t.hasAttribute('data-leap-kind')) {
-      var leapBand = t.closest('[data-leap-band]');
-      var leapMode = t.getAttribute('data-leap-kind');
-      var leapSlugs = leapBand
+      const leapBand = t.closest('[data-leap-band]');
+      const leapMode = t.getAttribute('data-leap-kind');
+      const leapSlugs = leapBand
         ? Array.from(leapBand.querySelectorAll('[data-leap-people] [data-leap-person]')).map(function (row) {
             return row.getAttribute('data-slug');
           })
         : [];
-      var leapNote = document.querySelector('[data-session-leap] [data-leap-note]');
+      const leapNote = document.querySelector('[data-session-leap] [data-leap-note]');
       if (!leapSlugs.length) {
         if (leapNote) leapNote.textContent = 'No one is in this leap.';
-        return;
+        return true;
       }
       void post('/api/desk/table', { op: 'leapBand', mode: leapMode, slugs: leapSlugs }).then(function (data) {
-        var text = data && data.posted
+        let text = data && data.posted
           ? 'Posted to the play channel.'
           : ((data && (data.postError || data.error)) || 'The throw waits for the table.');
         if (data && data.simulated && data.simulated.length) text += ' Someone without a player was simulated.';
         if (leapNote) leapNote.textContent = text;
         if (data && data.simulated && data.simulated.length) location.reload();
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickLeapOut(t) {
     if (t.hasAttribute('data-leap-out')) {
-      var leapMember = t.closest('[data-leap-person]');
-      if (!leapMember) return;
+      const leapMember = t.closest('[data-leap-person]');
+      if (!leapMember) return true;
       t.remove();
       if (leapMember.getAttribute('data-kind') === 'pc') {
-        var leapPlayers = leapHome();
+        const leapPlayers = leapHome();
         if (leapPlayers) leapPlayers.appendChild(leapMember);
       } else {
-        var leapPool = document.querySelector('[data-leap-pool]');
+        const leapPool = document.querySelector('[data-leap-pool]');
         if (leapPool) leapPool.appendChild(leapMember);
       }
       fillLeapAdds();
       void saveLeapGroups();
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickDissolveLeap(t) {
     if (t.hasAttribute('data-leap-dissolve')) {
-      var leapGroup = t.closest('[data-leap-group]');
-      if (!leapGroup) return;
+      const leapGroup = t.closest('[data-leap-group]');
+      if (!leapGroup) return true;
       leapGroup.querySelectorAll('[data-leap-people] [data-leap-person]').forEach(function (member) {
-        var mark = member.querySelector('[data-leap-out]');
+        const mark = member.querySelector('[data-leap-out]');
         if (mark) mark.remove();
-        var dest = member.getAttribute('data-kind') === 'pc' ? leapHome() : document.querySelector('[data-leap-pool]');
+        const dest = member.getAttribute('data-kind') === 'pc' ? leapHome() : document.querySelector('[data-leap-pool]');
         if (dest) dest.appendChild(member);
       });
       leapGroup.remove();
       fillLeapAdds();
       void saveLeapGroups();
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickNewLeap(t) {
     if (t.hasAttribute('data-leap-new')) {
-      var leapHost = document.querySelector('[data-leap-groups]');
-      if (!leapHost) return;
-      var leapId = 'g' + Math.random().toString(36).slice(2, 8);
-      var leapEl = document.createElement('section');
+      const leapHost = document.querySelector('[data-leap-groups]');
+      if (!leapHost) return true;
+      const leapId = 'g' + Math.random().toString(36).slice(2, 8);
+      const leapEl = document.createElement('section');
       leapEl.className = 'rest-company';
       leapEl.setAttribute('data-leap-band', '');
       leapEl.setAttribute('data-leap-group', '');
@@ -1053,31 +1110,37 @@
         '<label class="rest-add">Add <select class="rest-add__pick" data-leap-add aria-label="Add someone to this leap"><option value="">Someone</option></select></label>';
       leapHost.appendChild(leapEl);
       fillLeapAdds();
-      var leapName = leapEl.querySelector('[data-leap-name]');
+      const leapName = leapEl.querySelector('[data-leap-name]');
       if (leapName instanceof HTMLInputElement) leapName.focus();
       void saveLeapGroups();
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickLeapNotice(t) {
     if (t.hasAttribute('data-leap-confirm') || t.hasAttribute('data-leap-dismiss')) {
-      var leapSlug = t.getAttribute('data-leap-confirm') || t.getAttribute('data-leap-dismiss');
+      const leapSlug = t.getAttribute('data-leap-confirm') || t.getAttribute('data-leap-dismiss');
       void post('/api/desk/edit', {
         op: t.hasAttribute('data-leap-confirm') ? 'degrade-confirm' : 'degrade-dismiss',
         slug: leapSlug,
       }).then(function (data) {
         if (data && data.ok) location.reload();
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickStabilisePost(t) {
     if (t.hasAttribute('data-stab-post')) {
-      var stabRow = t.closest('[data-stab-row]');
-      var healerEl = stabRow ? stabRow.querySelector('[data-stab-healer]') : null;
-      var stabNote = stabRow ? stabRow.querySelector('[data-stab-note]') : null;
-      var healer = healerEl instanceof HTMLSelectElement ? healerEl.value : '';
+      const stabRow = t.closest('[data-stab-row]');
+      const healerEl = stabRow ? stabRow.querySelector('[data-stab-healer]') : null;
+      const stabNote = stabRow ? stabRow.querySelector('[data-stab-note]') : null;
+      const healer = healerEl instanceof HTMLSelectElement ? healerEl.value : '';
       if (!healer) {
         if (stabNote) stabNote.textContent = 'Someone else has to roll.';
-        return;
+        return true;
       }
       void post('/api/desk/table', {
         op: 'stabilisePost',
@@ -1090,13 +1153,16 @@
             : ((data && (data.postError || data.error)) || 'The roll waits for the table.');
         }
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickStabiliseRecord(t) {
     if (t.hasAttribute('data-stab-record')) {
-      var recordRow = t.closest('[data-stab-row]');
-      var traitName = recordRow ? recordRow.querySelector('[data-stab-name]') : null;
-      var traitNote = recordRow ? recordRow.querySelector('[data-stab-note-field]') : null;
+      const recordRow = t.closest('[data-stab-row]');
+      const traitName = recordRow ? recordRow.querySelector('[data-stab-name]') : null;
+      const traitNote = recordRow ? recordRow.querySelector('[data-stab-note-field]') : null;
       void post('/api/desk/edit', {
         op: 'stabilise',
         slug: t.getAttribute('data-stab-record'),
@@ -1105,16 +1171,19 @@
       }).then(function (data) {
         if (data && data.ok) location.reload();
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickTideOpen(t) {
     if (t.hasAttribute('data-tide-open')) {
-      if (t instanceof HTMLButtonElement && t.disabled) return;
+      if (t instanceof HTMLButtonElement && t.disabled) return true;
       if (t instanceof HTMLButtonElement) t.disabled = true;
-      var sideA = document.querySelector('[data-tide-a]');
-      var sideB = document.querySelector('[data-tide-b]');
-      var range = document.querySelector('[data-tide-footing]');
-      var stop = range instanceof HTMLInputElement ? Number(range.value) : 2;
+      const sideA = document.querySelector('[data-tide-a]');
+      const sideB = document.querySelector('[data-tide-b]');
+      const range = document.querySelector('[data-tide-footing]');
+      const stop = range instanceof HTMLInputElement ? Number(range.value) : 2;
       void post('/api/desk/table', {
         op: 'tideOpen',
         post: true,
@@ -1129,40 +1198,76 @@
           if (t instanceof HTMLButtonElement) t.disabled = false;
           return;
         }
-        var postedNote = data.posted
+        const postedNote = data.posted
           ? 'Posted to the play channel.'
           : (data.postError || 'The Tide is open on this table. It posts to the play channel when the table is live.');
         lockTide(data.reading.tide, postedNote);
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
+  function clickOmenPost(t) {
     if (t.hasAttribute('data-omen-post')) {
       if (t instanceof HTMLButtonElement) t.disabled = true;
       void post('/api/desk/table', { op: 'scenePost' }).then(function (data) {
-        var note = document.querySelector('[data-omen-post-note]');
-        var text = data && data.posted
+        const note = document.querySelector('[data-omen-post-note]');
+        const text = data && data.posted
           ? 'Posted to the play channel.'
           : ((data && data.postError) || 'The omens are on this table. They post to the play channel when the table is live.');
         if (note) note.textContent = text;
         if (t instanceof HTMLButtonElement) t.disabled = false;
       });
-      return;
+      return true;
     }
+    return false;
+  }
 
-  });
+  function onSessionClick(ev) {
+    const t = ev.target;
+    if (!(t instanceof Element)) return;
+    if (clickChat(t)) return;
+    if (clickApprovals(t)) return;
+    clickOutsideApprovals(t);
+    clickOutsideFace(t);
+    if (clickOmenFace(t)) return;
+    if (clickTone(t)) return;
+    if (clickWhisperClear(t)) return;
+    if (clickReview(t)) return;
+    if (clickStep(t)) return;
+    if (clickGroupExertion(t)) return;
+    if (clickRest(t)) return;
+    if (clickRestOut(t)) return;
+    if (clickDissolveGroup(t)) return;
+    if (clickNewGroup(t)) return;
+    if (clickTideDye(t)) return;
+    if (clickTideSize(t)) return;
+    if (clickTideClose(t)) return;
+    if (clickLeap(t)) return;
+    if (clickLeapOut(t)) return;
+    if (clickDissolveLeap(t)) return;
+    if (clickNewLeap(t)) return;
+    if (clickLeapNotice(t)) return;
+    if (clickStabilisePost(t)) return;
+    if (clickStabiliseRecord(t)) return;
+    if (clickTideOpen(t)) return;
+    if (clickOmenPost(t)) return;
+  }
 
-  document.addEventListener('input', function (ev) {
-    var t = ev.target;
+  document.addEventListener('click', onSessionClick);
+
+  function onSessionInput(ev) {
+    const t = ev.target;
     if (!(t instanceof Element)) return;
     if (t.hasAttribute('data-omen-line')) {
-      var li = selectedFace();
+      const li = selectedFace();
       if (li && t instanceof HTMLTextAreaElement) syncLine(li, t.value.trim());
       scheduleScene();
       return;
     }
     if (t.hasAttribute('data-omen-whisper') && t instanceof HTMLInputElement) {
-      var face = selectedFace();
+      const face = selectedFace();
       if (!face) return;
       if (t.checked) face.setAttribute('data-whisper', '1');
       else face.removeAttribute('data-whisper');
@@ -1172,25 +1277,27 @@
       return;
     }
     if (t.hasAttribute('data-ample')) {
-      var band = t.closest('[data-rest-band]');
+      const band = t.closest('[data-rest-band]');
       if (band) paintAwards(band);
       return;
     }
     if (t.hasAttribute('data-tide-a') || t.hasAttribute('data-tide-b') || t.hasAttribute('data-tide-footing')) {
       paintTide();
     }
-  });
+  }
 
-  document.addEventListener('change', function (ev) {
-    var t = ev.target;
+  document.addEventListener('input', onSessionInput);
+
+  function onSessionChange(ev) {
+    const t = ev.target;
     if (!(t instanceof Element)) return;
     if (t.hasAttribute('data-rest-add') && t instanceof HTMLSelectElement) {
-      var slug = t.value;
+      const slug = t.value;
       t.value = '';
       if (!slug) return;
-      var group = t.closest('[data-rest-group]');
-      var row = document.querySelector('[data-rest-person][data-slug="' + CSS.escape(slug) + '"]');
-      var people = group && group.querySelector('[data-rest-people]');
+      const group = t.closest('[data-rest-group]');
+      const row = document.querySelector('[data-rest-person][data-slug="' + CSS.escape(slug) + '"]');
+      const people = group && group.querySelector('[data-rest-people]');
       if (!group || !row || !people) return;
       ensureOut(row);
       people.appendChild(row);
@@ -1200,15 +1307,15 @@
     }
     if (t.hasAttribute('data-group-name')) void saveGroups();
     if (t.hasAttribute('data-leap-add') && t instanceof HTMLSelectElement) {
-      var leapSlug = t.value;
+      const leapSlug = t.value;
       t.value = '';
       if (!leapSlug) return;
-      var leapGroup = t.closest('[data-leap-group]');
-      var leapRow = document.querySelector('[data-leap-person][data-slug="' + CSS.escape(leapSlug) + '"]');
-      var leapPeople = leapGroup && leapGroup.querySelector('[data-leap-people]');
+      const leapGroup = t.closest('[data-leap-group]');
+      const leapRow = document.querySelector('[data-leap-person][data-slug="' + CSS.escape(leapSlug) + '"]');
+      const leapPeople = leapGroup && leapGroup.querySelector('[data-leap-people]');
       if (!leapGroup || !leapRow || !leapPeople) return;
       if (!leapRow.querySelector('[data-leap-out]')) {
-        var leapOut = document.createElement('button');
+        const leapOut = document.createElement('button');
         leapOut.type = 'button';
         leapOut.className = 'rest-out';
         leapOut.setAttribute('data-leap-out', '');
@@ -1224,9 +1331,9 @@
     if (t.hasAttribute('data-leap-name')) void saveLeapGroups();
     if (t.hasAttribute('data-discord-guild') || t.hasAttribute('data-discord-channel') || t.hasAttribute('data-discord-role')) {
       if (!(t instanceof HTMLInputElement) || t.value.trim() === t.defaultValue.trim()) return;
-      var guild = document.querySelector('[data-discord-guild]');
-      var channel = document.querySelector('[data-discord-channel]');
-      var role = document.querySelector('[data-discord-role]');
+      const guild = document.querySelector('[data-discord-guild]');
+      const channel = document.querySelector('[data-discord-channel]');
+      const role = document.querySelector('[data-discord-role]');
       void post('/api/desk/discord', {
         guildId: guild instanceof HTMLInputElement ? guild.value.trim() : '',
         channelId: channel instanceof HTMLInputElement ? channel.value.trim() : '',
@@ -1241,9 +1348,9 @@
     }
     if (t.hasAttribute('data-fluxer-guild') || t.hasAttribute('data-fluxer-channel') || t.hasAttribute('data-fluxer-role')) {
       if (!(t instanceof HTMLInputElement) || t.value.trim() === t.defaultValue.trim()) return;
-      var fluxGuild = document.querySelector('[data-fluxer-guild]');
-      var fluxChannel = document.querySelector('[data-fluxer-channel]');
-      var fluxRole = document.querySelector('[data-fluxer-role]');
+      const fluxGuild = document.querySelector('[data-fluxer-guild]');
+      const fluxChannel = document.querySelector('[data-fluxer-channel]');
+      const fluxRole = document.querySelector('[data-fluxer-role]');
       void post('/api/desk/fluxer', {
         guildId: fluxGuild instanceof HTMLInputElement ? fluxGuild.value.trim() : '',
         channelId: fluxChannel instanceof HTMLInputElement ? fluxChannel.value.trim() : '',
@@ -1255,14 +1362,18 @@
         });
       });
     }
-  });
+  }
+
+  document.addEventListener('change', onSessionChange);
 
   fillLeapAdds();
 
-  document.addEventListener('keydown', function (ev) {
+  function onSessionKey(ev) {
     if (ev.key !== 'Escape') return;
     document.querySelectorAll('.omen-face.is-selected').forEach(function (open) { closeFace(open); });
     setApprovals(false);
     scheduleScene();
-  });
+  }
+
+  document.addEventListener('keydown', onSessionKey);
 })();
