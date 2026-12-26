@@ -43,7 +43,7 @@ When a task uses one of these words, name which column applies.
 
 `skipLibCheck` stays true. It skips `.d.ts` files in dependencies. It does not skip a file in this repository.
 
-These flags are not turned on. `exactOptionalPropertyTypes` makes `prop?: T` reject an explicit `undefined`. `verbatimModuleSyntax` requires `import type` for a type-only import. `noPropertyAccessFromIndexSignature` forces bracket access on an index signature. Each is a later issue after `npm run typecheck` exits 0.
+`verbatimModuleSyntax` is on in `tsconfig.base.json`, in the Guidebook `tsconfig.json`, and in `apps/campaign-ui/tsconfig.json`. A type-only import is written `import type`. `exactOptionalPropertyTypes` is off. `concept?: string` on `CharacterRecord` means the key may be absent. Reading that property has type `string | undefined`, and writing it back into `concept?: string` is an error under the flag. `packages/app/src/creation.ts` does that with `concept: partial.concept`. The later change omits the property when the value is `undefined`. `noPropertyAccessFromIndexSignature` stays off.
 
 A type error is not fixed with `as any`, `as unknown as`, `@ts-ignore`, or `@ts-nocheck`. `@ts-expect-error` is allowed only when the same line states the reason. `scripts/no-type-workarounds.mjs` fails on any other occurrence. The two lines in `scripts/type-workarounds-allow.txt` are the current exceptions. Remove a line from that file when the cast or the directive is removed. Do not add a line to make `npm run typecheck` exit 0.
 
