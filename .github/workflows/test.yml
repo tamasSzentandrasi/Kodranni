@@ -26,6 +26,7 @@ jobs:
       - run: node scripts/guidebook-integrity.mjs
       - run: node scripts/no-type-workarounds.mjs
       - run: npm run typecheck
+      - run: npm run check:astro
       - run: npm run knip
       - run: npm run lint
       - run: npm run audit:high

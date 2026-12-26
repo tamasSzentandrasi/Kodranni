@@ -28,9 +28,10 @@ function characterToView(ch: CharacterRecord): FixtureCommunity['characters'][nu
           ? 'pending_review'
           : 'active';
   return {
+    id: ch.id,
     slug: ch.slug,
     name: ch.name,
-    kind: ch.kind ?? 'pc',
+    kind: ch.kind,
     status,
     communityTie: ch.communityTie,
     concept: ch.concept,
@@ -55,7 +56,7 @@ function characterToView(ch: CharacterRecord): FixtureCommunity['characters'][nu
     skills: ch.skills,
     traits: ch.traits,
     exertion: ch.exertion,
-    echoes: ch.echoes as FixtureCommunity['characters'][number]['echoes'],
+    echoes: ch.echoes,
     echoCapacity: ch.echoCapacity,
     echoWeight: ch.echoWeight,
     harm: ch.harm,
@@ -175,23 +176,18 @@ export function loadCommunity(): ViewCommunity {
   }
 
   // Fixture: complete placements for all axes
-  const fixtureChars = fixtureCommunity.characters.map((ch) => ({
-    ...ch,
-    id: ch.slug,
-    kind: ch.kind ?? 'pc',
-  })) as unknown as CharacterRecord[];
   const placements = completeMemberPlacements(
     {
       slug: fixtureCommunity.slug,
       name: fixtureCommunity.name,
-      fortunes: fixtureCommunity.fortunes as CommunityFortunes,
+      fortunes: fixtureCommunity.fortunes,
       myths: fixtureCommunity.myths,
       hierarchyAxes: fixtureCommunity.hierarchyAxes,
       ruler: fixtureCommunity.ruler,
       placements: fixtureCommunity.placements,
       outsiders: fixtureCommunity.outsiders,
     },
-    fixtureChars,
+    fixtureCommunity.characters,
   );
 
   return {
@@ -202,14 +198,6 @@ export function loadCommunity(): ViewCommunity {
     source: 'fixture',
   };
 }
-
-type CommunityFortunes = {
-  vitality: number;
-  cohesion: number;
-  surplus: number;
-  standing: number;
-  tradition: number;
-};
 
 export function getCharacter(slug: string) {
   return loadCommunity().characters.find((c) => c.slug === slug);
