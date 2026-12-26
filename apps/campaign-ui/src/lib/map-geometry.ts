@@ -362,7 +362,7 @@ function leftContour(n: Tidy): number[] {
   const out: number[] = [];
   const walk = (v: Tidy, d: number) => {
     out[d] = out[d] == null ? v.x : Math.min(out[d]!, v.x);
-    v.children.forEach((c) => walk(c, d + 1));
+    v.children.forEach((c) => { walk(c, d + 1); });
   };
   walk(n, 0);
   return out;
@@ -372,7 +372,7 @@ function rightContour(n: Tidy): number[] {
   const out: number[] = [];
   const walk = (v: Tidy, d: number) => {
     out[d] = out[d] == null ? v.x : Math.max(out[d]!, v.x);
-    v.children.forEach((c) => walk(c, d + 1));
+    v.children.forEach((c) => { walk(c, d + 1); });
   };
   walk(n, 0);
   return out;
@@ -382,14 +382,14 @@ function shiftTree(n: Tidy, dx: number) {
   n.x += dx;
   n.minX += dx;
   n.maxX += dx;
-  n.children.forEach((c) => shiftTree(c, dx));
+  n.children.forEach((c) => { shiftTree(c, dx); });
 }
 
 /** Walker / Buchheim n-ary tidy: siblings along x, generations along depth. */
 function tidyLayout(root: Tidy, sibGap: number) {
   const rec = (n: Tidy, depth: number) => {
     n.depth = depth;
-    n.children.forEach((c) => rec(c, depth + 1));
+    n.children.forEach((c) => { rec(c, depth + 1); });
     if (!n.children.length) {
       n.x = 0;
       n.minX = 0;
@@ -489,7 +489,7 @@ function spanningChildren(
     parent.set(id, root);
     kids.get(root)!.push(id);
   }
-  kids.forEach((list) => list.sort((a, b) => a.localeCompare(b)));
+  kids.forEach((list) => { list.sort((a, b) => a.localeCompare(b)); });
   return kids;
 }
 
@@ -745,7 +745,7 @@ export function layoutRose(
     if (!ids?.length) continue;
     makeCluster(h.id, h, ids, coresOf.get(h.id) ?? []);
   }
-  islands.forEach((ids, i) => makeCluster(`island-${i}`, null, ids, []));
+  islands.forEach((ids, i) => { makeCluster(`island-${i}`, null, ids, []); });
 
   const layerGap = (cl: Cluster): number => {
     let extra = 0;
@@ -815,7 +815,7 @@ export function layoutRose(
   for (const h of hubs) {
     const cl = clusters.find((c) => c.hub?.id === h.id);
     const coreIds = new Set(cl?.cores ?? []);
-    coreIds.forEach((id) => coreAll.add(id));
+    coreIds.forEach((id) => { coreAll.add(id); });
     const coreSeats = separated.filter((s) => coreIds.has(s.id));
     const well = wellFromSeats(coreSeats, 0, 0, plateW, plateH);
     posed.push({ ...h, x: well.cx, y: well.cy, r: well.r });

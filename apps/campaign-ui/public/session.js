@@ -1,4 +1,6 @@
 (function () {
+  var heldTideNote;
+
   var FOOTINGS = [
     { id: 'severeA', a: 6, b: 12 },
     { id: 'slightA', a: 6, b: 8 },
@@ -241,11 +243,14 @@
   }
 
   function closeFace(li, keep) {
+    var area;
+    var text;
+
     if (!li) return;
     var box = lectern();
     if (box && box.getAttribute('data-face') === li.getAttribute('data-face')) {
-      var area = box.querySelector('[data-omen-line]');
-      var text = area instanceof HTMLTextAreaElement ? area.value.trim() : '';
+      area = box.querySelector('[data-omen-line]');
+      text = area instanceof HTMLTextAreaElement ? area.value.trim() : '';
       syncLine(li, text);
       if (!text) {
         setTone(li, '');
@@ -425,6 +430,8 @@
   }
 
   function paintBadge(count) {
+    var span;
+
     var n = Number(count) || 0;
     document.querySelectorAll('[data-inbox-count], [data-inbox-badge]').forEach(function (badge) {
       badge.hidden = n < 1;
@@ -432,7 +439,7 @@
     });
     var link = document.querySelector('a[href="/session/"]');
     if (link && n > 0 && !link.querySelector('[data-inbox-badge]')) {
-      var span = document.createElement('span');
+      span = document.createElement('span');
       span.className = 'tab-count';
       span.setAttribute('data-inbox-badge', '');
       span.textContent = String(n);
@@ -471,6 +478,8 @@
   }
 
   function paintTide() {
+    var ready;
+
     var host = document.querySelector('[data-tide-preview]');
     var studio = document.querySelector('[data-session-tide-open]');
     if (!host || !studio || studio.getAttribute('data-tide-locked') === '1') return;
@@ -502,12 +511,16 @@
     if (scale) scale.textContent = MARKS[tideSize()] || MARKS.skirmish;
     var open = document.querySelector('[data-tide-open]');
     if (open instanceof HTMLButtonElement) {
-      var ready = sideA instanceof HTMLInputElement && sideB instanceof HTMLInputElement && sideA.value.trim() && sideB.value.trim();
+      ready = sideA instanceof HTMLInputElement && sideB instanceof HTMLInputElement && sideA.value.trim() && sideB.value.trim();
       open.disabled = !ready;
     }
   }
 
   function lockTide(tide, note) {
+    var close;
+    var rule;
+    var status;
+
     var studio = document.querySelector('[data-session-tide-open]');
     if (!studio) return;
     studio.setAttribute('data-tide-locked', '1');
@@ -533,7 +546,7 @@
       studio.appendChild(actions);
     }
     if (!studio.querySelector('[data-tide-close]')) {
-      var close = document.createElement('button');
+      close = document.createElement('button');
       close.type = 'button';
       close.className = 'session-quiet';
       close.setAttribute('data-tide-close', '');
@@ -541,14 +554,14 @@
       actions.appendChild(close);
     }
     if (!studio.querySelector('[data-tide-rule]')) {
-      var rule = document.createElement('p');
+      rule = document.createElement('p');
       rule.className = 'tide-studio__note';
       rule.setAttribute('data-tide-rule', '');
       rule.textContent = 'One Tide at a time. Close it to post the next.';
       actions.appendChild(rule);
     }
     if (note) {
-      var status = studio.querySelector('[data-tide-post-note]');
+      status = studio.querySelector('[data-tide-post-note]');
       if (!status) {
         status = document.createElement('p');
         status.className = 'tide-studio__note';
@@ -627,13 +640,16 @@
       row.remove();
     });
     people.forEach(function (person) {
+      var home;
+      var pool;
+
       if (document.querySelector('[data-rest-person][data-slug="' + CSS.escape(person.slug) + '"]')) return;
       var row = personRow(person);
       if (person.kind === 'pc') {
-        var home = playersHome();
+        home = playersHome();
         if (home) home.appendChild(row);
       } else {
-        var pool = document.querySelector('[data-npc-pool]');
+        pool = document.querySelector('[data-npc-pool]');
         if (pool) pool.appendChild(row);
       }
     });
@@ -654,7 +670,7 @@
 
   if (deskOn()) {
     try {
-      var heldTideNote = sessionStorage.getItem('kod-tide-note') || '';
+      heldTideNote = sessionStorage.getItem('kod-tide-note') || '';
       if (heldTideNote) {
         sessionStorage.removeItem('kod-tide-note');
         note(heldTideNote);
@@ -691,13 +707,71 @@
   }
 
   document.addEventListener('click', function (ev) {
+    var platform;
+    var chatOp;
+    var slide;
+    var li;
+    var face;
+    var card;
+    var row;
+    var read;
+    var max;
+    var current;
+    var nextEx;
+    var kind;
+    var node;
+    var next;
+    var prev;
+    var body;
+    var company;
+    var members;
+    var delta;
+    var before;
+    var band;
+    var slugs;
+    var foodBox;
+    var waterBox;
+    var member;
+    var home;
+    var pool;
+    var group;
+    var host;
+    var id;
+    var bandEl;
+    var nameInput;
+    var side;
+    var leapBand;
+    var leapMode;
+    var leapSlugs;
+    var leapNote;
+    var leapMember;
+    var leapPlayers;
+    var leapPool;
+    var leapGroup;
+    var leapHost;
+    var leapId;
+    var leapEl;
+    var leapName;
+    var leapSlug;
+    var stabRow;
+    var healerEl;
+    var stabNote;
+    var healer;
+    var recordRow;
+    var traitName;
+    var traitNote;
+    var sideA;
+    var sideB;
+    var range;
+    var stop;
+
     var t = ev.target;
     if (!(t instanceof Element)) return;
 
     var chatBtn = t.closest('[data-chat-platform]');
     if (chatBtn instanceof HTMLButtonElement) {
-      var platform = chatBtn.getAttribute('data-chat-platform');
-      var chatOp = chatBtn.getAttribute('data-chat-op');
+      platform = chatBtn.getAttribute('data-chat-platform');
+      chatOp = chatBtn.getAttribute('data-chat-op');
       chatBtn.disabled = true;
       void post('/api/desk/chat', { platform: platform, op: chatOp }).then(function (data) {
         chatBtn.disabled = false;
@@ -708,7 +782,7 @@
     }
 
     if (t.closest('[data-slide-toggle="approvals"]')) {
-      var slide = document.querySelector('[data-slide="approvals"]');
+      slide = document.querySelector('[data-slide="approvals"]');
       setApprovals(!(slide && slide.getAttribute('data-open') === 'true'));
       return;
     }
@@ -719,14 +793,14 @@
     }
 
     if (t.closest('[data-omen-open]')) {
-      var li = t.closest('.omen-face');
+      li = t.closest('.omen-face');
       if (li && !li.classList.contains('is-locked')) openFace(li);
       return;
     }
 
     var tonePick = t.getAttribute('data-tone-pick');
     if (tonePick) {
-      var face = selectedFace();
+      face = selectedFace();
       if (face) {
         setTone(face, tonePick);
         scheduleScene();
@@ -743,9 +817,15 @@
 
     var review = t.getAttribute('data-review');
     if (review) {
-      var card = t.closest('[data-inbox-row]');
+      card = t.closest('[data-inbox-row]');
       if (!card) return;
       void post('/api/desk/table', { op: 'review', slug: card.getAttribute('data-slug'), decision: review }).then(function (data) {
+        var empty;
+        var cards;
+        var arrived;
+        var home;
+        var pool;
+
         if (!data) return;
         card.remove();
         var inbox = document.querySelector('[data-session-inbox]');
@@ -753,20 +833,20 @@
         var left = document.querySelectorAll('[data-inbox-row]').length;
         paintBadge(left);
         if (host && left === 0 && !host.querySelector('[data-inbox-empty]')) {
-          var empty = document.createElement('p');
+          empty = document.createElement('p');
           empty.setAttribute('data-inbox-empty', '');
           empty.textContent = 'No one is waiting.';
-          var cards = host.querySelector('.inbox-cards');
+          cards = host.querySelector('.inbox-cards');
           if (cards) cards.replaceWith(empty);
           host.setAttribute('data-inbox-key', '');
         }
         if (data.person && !document.querySelector('[data-rest-person][data-slug="' + CSS.escape(data.person.slug) + '"]')) {
-          var arrived = personRow(data.person);
+          arrived = personRow(data.person);
           if (data.person.kind === 'pc') {
-            var home = playersHome();
+            home = playersHome();
             if (home) home.appendChild(arrived);
           } else {
-            var pool = document.querySelector('[data-npc-pool]');
+            pool = document.querySelector('[data-npc-pool]');
             if (pool) pool.appendChild(arrived);
           }
           fillAdds();
@@ -776,13 +856,13 @@
     }
 
     if (t.hasAttribute('data-step')) {
-      var row = t.closest('[data-rest-person]');
+      row = t.closest('[data-rest-person]');
       if (!row) return;
       if (t.hasAttribute('data-exertion')) {
-        var read = row.querySelector('[data-exertion-read]');
-        var max = Number(row.getAttribute('data-max'));
-        var current = read ? Number(String(read.textContent).split('/')[0]) : 0;
-        var nextEx = current + Number(t.getAttribute('data-step'));
+        read = row.querySelector('[data-exertion-read]');
+        max = Number(row.getAttribute('data-max'));
+        current = read ? Number(String(read.textContent).split('/')[0]) : 0;
+        nextEx = current + Number(t.getAttribute('data-step'));
         if (!Number.isFinite(nextEx) || nextEx < 0 || nextEx > max) return;
         if (read) read.textContent = nextEx + ' / ' + max;
         void post('/api/desk/table', {
@@ -798,14 +878,14 @@
         });
         return;
       }
-      var kind = t.getAttribute('data-supply');
-      var node = row.querySelector('[data-supply-value="' + kind + '"]');
+      kind = t.getAttribute('data-supply');
+      node = row.querySelector('[data-supply-value="' + kind + '"]');
       if (!node) return;
-      var next = Number(node.textContent) + Number(t.getAttribute('data-step'));
+      next = Number(node.textContent) + Number(t.getAttribute('data-step'));
       if (next < 0 || next > 99) return;
-      var prev = node.textContent;
+      prev = node.textContent;
       node.textContent = String(next);
-      var body = { op: 'supplies', characterSlug: row.getAttribute('data-slug') };
+      body = { op: 'supplies', characterSlug: row.getAttribute('data-slug') };
       body[kind === 'food' ? 'foodDays' : 'waterDays'] = next;
       void post('/api/desk/table', body).then(function (data) {
         if (!data) {
@@ -819,15 +899,15 @@
 
     var bump = t.getAttribute('data-group-exertion');
     if (bump) {
-      var company = t.closest('[data-rest-band]');
+      company = t.closest('[data-rest-band]');
       if (!company) return;
-      var members = Array.from(company.querySelectorAll('[data-rest-people] [data-rest-person]'));
+      members = Array.from(company.querySelectorAll('[data-rest-people] [data-rest-person]'));
       if (!members.length) {
         note('No one is in this rest.');
         return;
       }
-      var delta = Number(bump);
-      var before = members.map(function (member) {
+      delta = Number(bump);
+      before = members.map(function (member) {
         var shown = member.querySelector('[data-exertion-read]');
         return shown ? shown.textContent : '';
       });
@@ -857,17 +937,17 @@
 
     var restKind = t.getAttribute('data-rest-kind');
     if (restKind) {
-      var band = t.closest('[data-rest-band]');
+      band = t.closest('[data-rest-band]');
       if (!band) return;
-      var slugs = Array.from(band.querySelectorAll('[data-rest-people] [data-rest-person]')).map(function (person) {
+      slugs = Array.from(band.querySelectorAll('[data-rest-people] [data-rest-person]')).map(function (person) {
         return person.getAttribute('data-slug');
       });
       if (!slugs.length) {
         note('No one is in this rest.');
         return;
       }
-      var foodBox = band.querySelector('[data-ample="food"]');
-      var waterBox = band.querySelector('[data-ample="water"]');
+      foodBox = band.querySelector('[data-ample="food"]');
+      waterBox = band.querySelector('[data-ample="water"]');
       void post('/api/desk/table', {
         op: 'rest',
         slugs: slugs,
@@ -881,14 +961,14 @@
     }
 
     if (t.hasAttribute('data-rest-out')) {
-      var member = t.closest('[data-rest-person]');
+      member = t.closest('[data-rest-person]');
       if (!member) return;
       dropOut(member);
       if (member.getAttribute('data-kind') === 'pc') {
-        var home = playersHome();
+        home = playersHome();
         if (home) home.appendChild(member);
       } else {
-        var pool = document.querySelector('[data-npc-pool]');
+        pool = document.querySelector('[data-npc-pool]');
         if (pool) pool.appendChild(member);
       }
       fillAdds();
@@ -897,7 +977,7 @@
     }
 
     if (t.hasAttribute('data-group-dissolve')) {
-      var group = t.closest('[data-rest-group]');
+      group = t.closest('[data-rest-group]');
       if (!group) return;
       group.querySelectorAll('[data-rest-people] [data-rest-person]').forEach(function (member) {
         dropOut(member);
@@ -913,10 +993,10 @@
     }
 
     if (t.hasAttribute('data-group-new')) {
-      var host = document.querySelector('[data-rest-groups]');
+      host = document.querySelector('[data-rest-groups]');
       if (!host) return;
-      var id = 'g' + Math.random().toString(36).slice(2, 8);
-      var bandEl = document.createElement('section');
+      id = 'g' + Math.random().toString(36).slice(2, 8);
+      bandEl = document.createElement('section');
       bandEl.className = 'rest-company';
       bandEl.setAttribute('data-rest-band', '');
       bandEl.setAttribute('data-rest-group', '');
@@ -939,14 +1019,14 @@
       host.appendChild(bandEl);
       paintAwards(bandEl);
       fillAdds();
-      var nameInput = bandEl.querySelector('[data-group-name]');
+      nameInput = bandEl.querySelector('[data-group-name]');
       if (nameInput instanceof HTMLInputElement) nameInput.focus();
       void saveGroups();
       return;
     }
 
     if (t.hasAttribute('data-tide-dye')) {
-      var side = t.getAttribute('data-tide-dye');
+      side = t.getAttribute('data-tide-dye');
       document.querySelectorAll('[data-tide-dye="' + side + '"]').forEach(function (swatch) {
         swatch.setAttribute('aria-pressed', swatch === t ? 'true' : 'false');
       });
@@ -980,14 +1060,14 @@
     }
 
     if (t.hasAttribute('data-leap-kind')) {
-      var leapBand = t.closest('[data-leap-band]');
-      var leapMode = t.getAttribute('data-leap-kind');
-      var leapSlugs = leapBand
+      leapBand = t.closest('[data-leap-band]');
+      leapMode = t.getAttribute('data-leap-kind');
+      leapSlugs = leapBand
         ? Array.from(leapBand.querySelectorAll('[data-leap-people] [data-leap-person]')).map(function (row) {
             return row.getAttribute('data-slug');
           })
         : [];
-      var leapNote = document.querySelector('[data-session-leap] [data-leap-note]');
+      leapNote = document.querySelector('[data-session-leap] [data-leap-note]');
       if (!leapSlugs.length) {
         if (leapNote) leapNote.textContent = 'No one is in this leap.';
         return;
@@ -1004,14 +1084,14 @@
     }
 
     if (t.hasAttribute('data-leap-out')) {
-      var leapMember = t.closest('[data-leap-person]');
+      leapMember = t.closest('[data-leap-person]');
       if (!leapMember) return;
       t.remove();
       if (leapMember.getAttribute('data-kind') === 'pc') {
-        var leapPlayers = leapHome();
+        leapPlayers = leapHome();
         if (leapPlayers) leapPlayers.appendChild(leapMember);
       } else {
-        var leapPool = document.querySelector('[data-leap-pool]');
+        leapPool = document.querySelector('[data-leap-pool]');
         if (leapPool) leapPool.appendChild(leapMember);
       }
       fillLeapAdds();
@@ -1020,7 +1100,7 @@
     }
 
     if (t.hasAttribute('data-leap-dissolve')) {
-      var leapGroup = t.closest('[data-leap-group]');
+      leapGroup = t.closest('[data-leap-group]');
       if (!leapGroup) return;
       leapGroup.querySelectorAll('[data-leap-people] [data-leap-person]').forEach(function (member) {
         var mark = member.querySelector('[data-leap-out]');
@@ -1035,10 +1115,10 @@
     }
 
     if (t.hasAttribute('data-leap-new')) {
-      var leapHost = document.querySelector('[data-leap-groups]');
+      leapHost = document.querySelector('[data-leap-groups]');
       if (!leapHost) return;
-      var leapId = 'g' + Math.random().toString(36).slice(2, 8);
-      var leapEl = document.createElement('section');
+      leapId = 'g' + Math.random().toString(36).slice(2, 8);
+      leapEl = document.createElement('section');
       leapEl.className = 'rest-company';
       leapEl.setAttribute('data-leap-band', '');
       leapEl.setAttribute('data-leap-group', '');
@@ -1053,14 +1133,14 @@
         '<label class="rest-add">Add <select class="rest-add__pick" data-leap-add aria-label="Add someone to this leap"><option value="">Someone</option></select></label>';
       leapHost.appendChild(leapEl);
       fillLeapAdds();
-      var leapName = leapEl.querySelector('[data-leap-name]');
+      leapName = leapEl.querySelector('[data-leap-name]');
       if (leapName instanceof HTMLInputElement) leapName.focus();
       void saveLeapGroups();
       return;
     }
 
     if (t.hasAttribute('data-leap-confirm') || t.hasAttribute('data-leap-dismiss')) {
-      var leapSlug = t.getAttribute('data-leap-confirm') || t.getAttribute('data-leap-dismiss');
+      leapSlug = t.getAttribute('data-leap-confirm') || t.getAttribute('data-leap-dismiss');
       void post('/api/desk/edit', {
         op: t.hasAttribute('data-leap-confirm') ? 'degrade-confirm' : 'degrade-dismiss',
         slug: leapSlug,
@@ -1071,10 +1151,10 @@
     }
 
     if (t.hasAttribute('data-stab-post')) {
-      var stabRow = t.closest('[data-stab-row]');
-      var healerEl = stabRow ? stabRow.querySelector('[data-stab-healer]') : null;
-      var stabNote = stabRow ? stabRow.querySelector('[data-stab-note]') : null;
-      var healer = healerEl instanceof HTMLSelectElement ? healerEl.value : '';
+      stabRow = t.closest('[data-stab-row]');
+      healerEl = stabRow ? stabRow.querySelector('[data-stab-healer]') : null;
+      stabNote = stabRow ? stabRow.querySelector('[data-stab-note]') : null;
+      healer = healerEl instanceof HTMLSelectElement ? healerEl.value : '';
       if (!healer) {
         if (stabNote) stabNote.textContent = 'Someone else has to roll.';
         return;
@@ -1094,9 +1174,9 @@
     }
 
     if (t.hasAttribute('data-stab-record')) {
-      var recordRow = t.closest('[data-stab-row]');
-      var traitName = recordRow ? recordRow.querySelector('[data-stab-name]') : null;
-      var traitNote = recordRow ? recordRow.querySelector('[data-stab-note-field]') : null;
+      recordRow = t.closest('[data-stab-row]');
+      traitName = recordRow ? recordRow.querySelector('[data-stab-name]') : null;
+      traitNote = recordRow ? recordRow.querySelector('[data-stab-note-field]') : null;
       void post('/api/desk/edit', {
         op: 'stabilise',
         slug: t.getAttribute('data-stab-record'),
@@ -1111,10 +1191,10 @@
     if (t.hasAttribute('data-tide-open')) {
       if (t instanceof HTMLButtonElement && t.disabled) return;
       if (t instanceof HTMLButtonElement) t.disabled = true;
-      var sideA = document.querySelector('[data-tide-a]');
-      var sideB = document.querySelector('[data-tide-b]');
-      var range = document.querySelector('[data-tide-footing]');
-      var stop = range instanceof HTMLInputElement ? Number(range.value) : 2;
+      sideA = document.querySelector('[data-tide-a]');
+      sideB = document.querySelector('[data-tide-b]');
+      range = document.querySelector('[data-tide-footing]');
+      stop = range instanceof HTMLInputElement ? Number(range.value) : 2;
       void post('/api/desk/table', {
         op: 'tideOpen',
         post: true,
@@ -1153,16 +1233,20 @@
   });
 
   document.addEventListener('input', function (ev) {
+    var li;
+    var face;
+    var band;
+
     var t = ev.target;
     if (!(t instanceof Element)) return;
     if (t.hasAttribute('data-omen-line')) {
-      var li = selectedFace();
+      li = selectedFace();
       if (li && t instanceof HTMLTextAreaElement) syncLine(li, t.value.trim());
       scheduleScene();
       return;
     }
     if (t.hasAttribute('data-omen-whisper') && t instanceof HTMLInputElement) {
-      var face = selectedFace();
+      face = selectedFace();
       if (!face) return;
       if (t.checked) face.setAttribute('data-whisper', '1');
       else face.removeAttribute('data-whisper');
@@ -1172,7 +1256,7 @@
       return;
     }
     if (t.hasAttribute('data-ample')) {
-      var band = t.closest('[data-rest-band]');
+      band = t.closest('[data-rest-band]');
       if (band) paintAwards(band);
       return;
     }
@@ -1182,15 +1266,31 @@
   });
 
   document.addEventListener('change', function (ev) {
+    var slug;
+    var group;
+    var row;
+    var people;
+    var leapSlug;
+    var leapGroup;
+    var leapRow;
+    var leapPeople;
+    var leapOut;
+    var guild;
+    var channel;
+    var role;
+    var fluxGuild;
+    var fluxChannel;
+    var fluxRole;
+
     var t = ev.target;
     if (!(t instanceof Element)) return;
     if (t.hasAttribute('data-rest-add') && t instanceof HTMLSelectElement) {
-      var slug = t.value;
+      slug = t.value;
       t.value = '';
       if (!slug) return;
-      var group = t.closest('[data-rest-group]');
-      var row = document.querySelector('[data-rest-person][data-slug="' + CSS.escape(slug) + '"]');
-      var people = group && group.querySelector('[data-rest-people]');
+      group = t.closest('[data-rest-group]');
+      row = document.querySelector('[data-rest-person][data-slug="' + CSS.escape(slug) + '"]');
+      people = group && group.querySelector('[data-rest-people]');
       if (!group || !row || !people) return;
       ensureOut(row);
       people.appendChild(row);
@@ -1200,15 +1300,15 @@
     }
     if (t.hasAttribute('data-group-name')) void saveGroups();
     if (t.hasAttribute('data-leap-add') && t instanceof HTMLSelectElement) {
-      var leapSlug = t.value;
+      leapSlug = t.value;
       t.value = '';
       if (!leapSlug) return;
-      var leapGroup = t.closest('[data-leap-group]');
-      var leapRow = document.querySelector('[data-leap-person][data-slug="' + CSS.escape(leapSlug) + '"]');
-      var leapPeople = leapGroup && leapGroup.querySelector('[data-leap-people]');
+      leapGroup = t.closest('[data-leap-group]');
+      leapRow = document.querySelector('[data-leap-person][data-slug="' + CSS.escape(leapSlug) + '"]');
+      leapPeople = leapGroup && leapGroup.querySelector('[data-leap-people]');
       if (!leapGroup || !leapRow || !leapPeople) return;
       if (!leapRow.querySelector('[data-leap-out]')) {
-        var leapOut = document.createElement('button');
+        leapOut = document.createElement('button');
         leapOut.type = 'button';
         leapOut.className = 'rest-out';
         leapOut.setAttribute('data-leap-out', '');
@@ -1224,9 +1324,9 @@
     if (t.hasAttribute('data-leap-name')) void saveLeapGroups();
     if (t.hasAttribute('data-discord-guild') || t.hasAttribute('data-discord-channel') || t.hasAttribute('data-discord-role')) {
       if (!(t instanceof HTMLInputElement) || t.value.trim() === t.defaultValue.trim()) return;
-      var guild = document.querySelector('[data-discord-guild]');
-      var channel = document.querySelector('[data-discord-channel]');
-      var role = document.querySelector('[data-discord-role]');
+      guild = document.querySelector('[data-discord-guild]');
+      channel = document.querySelector('[data-discord-channel]');
+      role = document.querySelector('[data-discord-role]');
       void post('/api/desk/discord', {
         guildId: guild instanceof HTMLInputElement ? guild.value.trim() : '',
         channelId: channel instanceof HTMLInputElement ? channel.value.trim() : '',
@@ -1241,9 +1341,9 @@
     }
     if (t.hasAttribute('data-fluxer-guild') || t.hasAttribute('data-fluxer-channel') || t.hasAttribute('data-fluxer-role')) {
       if (!(t instanceof HTMLInputElement) || t.value.trim() === t.defaultValue.trim()) return;
-      var fluxGuild = document.querySelector('[data-fluxer-guild]');
-      var fluxChannel = document.querySelector('[data-fluxer-channel]');
-      var fluxRole = document.querySelector('[data-fluxer-role]');
+      fluxGuild = document.querySelector('[data-fluxer-guild]');
+      fluxChannel = document.querySelector('[data-fluxer-channel]');
+      fluxRole = document.querySelector('[data-fluxer-role]');
       void post('/api/desk/fluxer', {
         guildId: fluxGuild instanceof HTMLInputElement ? fluxGuild.value.trim() : '',
         channelId: fluxChannel instanceof HTMLInputElement ? fluxChannel.value.trim() : '',

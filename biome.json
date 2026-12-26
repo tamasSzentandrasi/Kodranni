@@ -6,7 +6,8 @@
     "useIgnoreFile": true
   },
   "files": {
-    "ignoreUnknown": true
+    "ignoreUnknown": true,
+    "includes": ["**", "!apps/campaign-ui/public/map-client.js"]
   },
   "formatter": {
     "enabled": false
@@ -19,11 +20,11 @@
     "rules": {
       "preset": "recommended",
       "correctness": {
-        "noInnerDeclarations": "warn"
+        "noInnerDeclarations": "error"
       },
       "suspicious": {
-        "noAssignInExpressions": "warn",
-        "useIterableCallbackReturn": "warn",
+        "noAssignInExpressions": "error",
+        "useIterableCallbackReturn": "error",
         "noExplicitAny": "error"
       },
       "nursery": {

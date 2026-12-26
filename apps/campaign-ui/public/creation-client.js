@@ -28,10 +28,10 @@
 
   function msg(key, text, ok) {
     const nodes = [];
-    if (draft) draft.querySelectorAll('[data-msg="' + key + '"]').forEach((n) => nodes.push(n));
+    if (draft) draft.querySelectorAll('[data-msg="' + key + '"]').forEach((n) => { nodes.push(n); });
     const confirmDockEl = document.getElementById('draft-confirm');
     if (confirmDockEl && (key === 'confirm' || key === 'spend')) {
-      confirmDockEl.querySelectorAll('[data-msg="' + key + '"]').forEach((n) => nodes.push(n));
+      confirmDockEl.querySelectorAll('[data-msg="' + key + '"]').forEach((n) => { nodes.push(n); });
     }
     if (dock && key === 'spend') {
       const d = dock.querySelector('[data-msg="spend"]');

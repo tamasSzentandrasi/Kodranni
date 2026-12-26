@@ -37,7 +37,7 @@
   function paintWeight(el, w) {
     el.setAttribute('data-weight', String(w));
     const segs = el.querySelectorAll('.weight-segs i');
-    segs.forEach((i, idx) => i.classList.toggle('on', idx < w));
+    segs.forEach((i, idx) => { i.classList.toggle('on', idx < w); });
     const band = el.querySelector('.weight-band');
     if (band) band.textContent = BAND[w] || String(w);
     const art = el.closest('[data-echo-idx]');
@@ -536,7 +536,7 @@
     saveSoon();
   });
 
-  panel.querySelectorAll('[data-echo-idx]').forEach((art) => refreshPicks(art));
+  panel.querySelectorAll('[data-echo-idx]').forEach((art) => { refreshPicks(art); });
 
   document.addEventListener('click', (ev) => {
     const t = ev.target;

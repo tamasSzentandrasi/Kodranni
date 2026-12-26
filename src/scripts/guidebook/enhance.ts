@@ -121,17 +121,17 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 			: { example: 'Example', note: 'Note', counsel: 'Counsel' };
 		document.querySelectorAll('aside.kod-example').forEach((el) => {
 			if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', labels.example);
-			el.querySelectorAll('.kod-example__label').forEach((n) => n.remove());
+			el.querySelectorAll('.kod-example__label').forEach((n) => { n.remove(); });
 			mountCartouche(el);
 		});
 		document.querySelectorAll('aside.kod-note').forEach((el) => {
 			if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', labels.note);
-			el.querySelectorAll('.kod-note__label').forEach((n) => n.remove());
+			el.querySelectorAll('.kod-note__label').forEach((n) => { n.remove(); });
 			mountCartouche(el);
 		});
 		document.querySelectorAll('aside.kod-counsel').forEach((el) => {
 			if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', labels.counsel);
-			el.querySelectorAll('.kod-counsel__label').forEach((n) => n.remove());
+			el.querySelectorAll('.kod-counsel__label').forEach((n) => { n.remove(); });
 			mountCartouche(el);
 		});
 		document.querySelectorAll('.sl-markdown-content blockquote:not(.kod-epigraph)').forEach((el) => {
@@ -189,7 +189,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 		const stage = document.createElement('div');
 		stage.className = 'kod-widget__stage';
 		panels[0].parentNode.insertBefore(stage, panels[0]);
-		panels.forEach((p) => stage.appendChild(p));
+		panels.forEach((p) => { stage.appendChild(p); });
 	}
 
 	/** Exclusive archetype focus: hide siblings, full row, small ← back */
@@ -361,7 +361,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 			function set(n) {
 				const id = String(n);
 				buttons.forEach((b) =>
-					b.setAttribute('aria-pressed', b.dataset.marks === id ? 'true' : 'false'),
+					{ b.setAttribute('aria-pressed', b.dataset.marks === id ? 'true' : 'false'); },
 				);
 				panels.forEach((p) => {
 					const show = p.getAttribute('data-panel-id') === id;
@@ -374,7 +374,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 					}
 				});
 			}
-			buttons.forEach((b) => b.addEventListener('click', () => set(b.dataset.marks)));
+			buttons.forEach((b) => { b.addEventListener('click', () => set(b.dataset.marks)); });
 			const initial =
 				buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.marks || '2';
 			set(initial);
@@ -417,7 +417,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 			function set(t) {
 				const tier = t || 'd8';
 				buttons.forEach((b) =>
-					b.setAttribute('aria-pressed', b.dataset.tier === tier ? 'true' : 'false'),
+					{ b.setAttribute('aria-pressed', b.dataset.tier === tier ? 'true' : 'false'); },
 				);
 				if (ladder) ladder.setAttribute('data-active', tier);
 				panels.forEach((p) => {
@@ -432,7 +432,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 				});
 				fillDieHosts(root);
 			}
-			buttons.forEach((b) => b.addEventListener('click', () => set(b.dataset.tier)));
+			buttons.forEach((b) => { b.addEventListener('click', () => set(b.dataset.tier)); });
 			const initial =
 				buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.tier || 'd8';
 			set(initial);
@@ -464,7 +464,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 
 			function paint() {
 				kindBtns.forEach((b) =>
-					b.setAttribute('aria-pressed', b.dataset.practiceKind === kind ? 'true' : 'false'),
+					{ b.setAttribute('aria-pressed', b.dataset.practiceKind === kind ? 'true' : 'false'); },
 				);
 				resultGroups.forEach((g) => {
 					const show = g.getAttribute('data-practice-results') === kind;
@@ -472,13 +472,13 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 					else g.setAttribute('hidden', '');
 				});
 				resultBtns().forEach((b) =>
-					b.setAttribute(
+					{ b.setAttribute(
 						'aria-pressed',
 						b.dataset.practiceResult === result[kind] ? 'true' : 'false',
-					),
+					); },
 				);
 				exertBtns.forEach((b) =>
-					b.setAttribute('aria-pressed', b.dataset.practiceExert === exert ? 'true' : 'false'),
+					{ b.setAttribute('aria-pressed', b.dataset.practiceExert === exert ? 'true' : 'false'); },
 				);
 				const id = kind + '-' + result[kind] + '-' + exert;
 				panels.forEach((p) => {
@@ -494,10 +494,10 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 			}
 
 			kindBtns.forEach((b) =>
-				b.addEventListener('click', () => {
+				{ b.addEventListener('click', () => {
 					kind = b.dataset.practiceKind || 'opposed';
 					paint();
-				}),
+				}); },
 			);
 			resultGroups.forEach((g) => {
 				g.querySelectorAll('[data-practice-result]').forEach((b) => {
@@ -509,10 +509,10 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 				});
 			});
 			exertBtns.forEach((b) =>
-				b.addEventListener('click', () => {
+				{ b.addEventListener('click', () => {
 					exert = b.dataset.practiceExert || 'no';
 					paint();
-				}),
+				}); },
 			);
 			paint();
 		});
@@ -528,7 +528,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 			if (!buttons.length || !panels.length) return;
 			function set(id) {
 				buttons.forEach((b) =>
-					b.setAttribute('aria-pressed', b.dataset.tab === id ? 'true' : 'false'),
+					{ b.setAttribute('aria-pressed', b.dataset.tab === id ? 'true' : 'false'); },
 				);
 				panels.forEach((p) => {
 					const show = p.getAttribute('data-panel-id') === id;
@@ -541,7 +541,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 					}
 				});
 			}
-			buttons.forEach((b) => b.addEventListener('click', () => set(b.dataset.tab)));
+			buttons.forEach((b) => { b.addEventListener('click', () => set(b.dataset.tab)); });
 			const initial =
 				buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.tab ||
 				buttons[0].dataset.tab;
@@ -571,7 +571,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 			stage.className = 'kod-chronicle-stage';
 			const bookSlot = document.createElement('div');
 			bookSlot.className = 'kod-chronicle-stage__book';
-			books.forEach((b) => bookSlot.appendChild(b));
+			books.forEach((b) => { bookSlot.appendChild(b); });
 			const prevBtn = document.createElement('button');
 			prevBtn.type = 'button';
 			prevBtn.setAttribute('rel', 'prev');
@@ -816,7 +816,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 				const source = document.createElement('div');
 				source.className = 'kod-folio__source';
 				source.hidden = true;
-				seeds.forEach((s) => source.appendChild(s));
+				seeds.forEach((s) => { source.appendChild(s); });
 				book.appendChild(source);
 				states.set(book, {
 					seeds,
@@ -829,7 +829,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 
 			function showShelf() {
 				root.removeAttribute('data-open');
-				spines.forEach((s) => s.setAttribute('aria-pressed', 'false'));
+				spines.forEach((s) => { s.setAttribute('aria-pressed', 'false'); });
 				books.forEach((b) => {
 					b.setAttribute('hidden', '');
 					b.classList.remove('is-in');
@@ -846,7 +846,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 					if (fromShelf) fadeIn(ladder, 80);
 				}
 				spines.forEach((s) =>
-					s.setAttribute('aria-pressed', s.dataset.chronicle === id ? 'true' : 'false'),
+					{ s.setAttribute('aria-pressed', s.dataset.chronicle === id ? 'true' : 'false'); },
 				);
 				let shown = null;
 				books.forEach((b) => {
@@ -891,11 +891,11 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 			});
 
 			spines.forEach((s) =>
-				s.addEventListener('click', () => {
+				{ s.addEventListener('click', () => {
 					const id = s.dataset.chronicle;
 					if (root.getAttribute('data-open') === id) showShelf();
 					else openBook(id);
-				}),
+				}); },
 			);
 			window.addEventListener('resize', () => {
 				const id = root.getAttribute('data-open');
@@ -962,7 +962,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 				if (next) next.disabled = index === ids.length - 1;
 			}
 
-			buttons.forEach((b, bi) => b.addEventListener('click', () => setIndex(bi)));
+			buttons.forEach((b, bi) => { b.addEventListener('click', () => setIndex(bi)); });
 			if (prev) prev.addEventListener('click', () => setIndex(index - 1));
 			if (next) next.addEventListener('click', () => setIndex(index + 1));
 			root.addEventListener('keydown', (e) => {
@@ -1060,7 +1060,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 				if (next) next.disabled = index === ids.length - 1;
 			}
 
-			buttons.forEach((b, bi) => b.addEventListener('click', () => setIndex(bi)));
+			buttons.forEach((b, bi) => { b.addEventListener('click', () => setIndex(bi)); });
 			if (prev) prev.addEventListener('click', () => setIndex(index - 1));
 			if (next) next.addEventListener('click', () => setIndex(index + 1));
 			root.addEventListener('keydown', (e) => {
@@ -1099,7 +1099,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 		if (!targets.length) return;
 
 		if (prefersReduced) {
-			targets.forEach((el) => el.classList.add('is-in'));
+			targets.forEach((el) => { el.classList.add('is-in'); });
 			return;
 		}
 
@@ -1114,7 +1114,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 			},
 			{ rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
 		);
-		targets.forEach((el) => io.observe(el));
+		targets.forEach((el) => { io.observe(el); });
 	}
 
 	function isMarksPage() {
@@ -1275,7 +1275,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 			if (frame && diagram && frame.nextElementSibling !== diagram) diagram.before(frame);
 			const axes = root.querySelector('.kod-hier-axes');
 			root.querySelector('.kod-hier-row-rail')?.remove();
-			axes?.querySelectorAll(':scope > .kod-hier-row-mark').forEach((m) => m.remove());
+			axes?.querySelectorAll(':scope > .kod-hier-row-mark').forEach((m) => { m.remove(); });
 			root.querySelectorAll('.kod-hier-axis').forEach((ax) => {
 				const domain = ax.querySelector('.kod-hier-axis__domain');
 				ax.querySelectorAll('.kod-hier-rungs li > strong').forEach((st) => {
@@ -1324,7 +1324,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 			function setMode(mode) {
 				root.setAttribute('data-mode', mode);
 				modeBtns.forEach((b) =>
-					b.setAttribute('aria-pressed', b.dataset.hierMode === mode ? 'true' : 'false'),
+					{ b.setAttribute('aria-pressed', b.dataset.hierMode === mode ? 'true' : 'false'); },
 				);
 				if (mode === 'setup') setPerson(null);
 			}
@@ -1364,7 +1364,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 				});
 			}
 
-			modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.hierMode)));
+			modeBtns.forEach((b) => { b.addEventListener('click', () => setMode(b.dataset.hierMode)); });
 			personNodes().forEach((chip) => {
 				chip.addEventListener('click', () => {
 					if (root.getAttribute('data-mode') === 'setup') return;
@@ -1392,7 +1392,7 @@ export function boot(_sidebarIconMap?: SidebarIconMap): void {
 		const jobs = [];
 		document
 			.querySelectorAll('.kod-page-title__rose img, img[fetchpriority="high"]')
-			.forEach((img) => jobs.push(decodeImg(img)));
+			.forEach((img) => { jobs.push(decodeImg(img)); });
 		const cap = new Promise((res) => setTimeout(res, 800));
 		if (!jobs.length) return Promise.resolve();
 		return Promise.race([Promise.all(jobs), cap]);
