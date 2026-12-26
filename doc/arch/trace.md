@@ -61,7 +61,7 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | R055 | | `emptyCommunity` |
 | R056 | | `applyWanting` |
 | R057 | | `resolveRoll` |
-| R058 | | `resolveRoll` |
+| R058 | `R058 faces 7 and 13 stay Consequences when the scene list names them` | `resolveRoll` |
 | R059 | | `completeMemberPlacements` |
 | R060 | | `practiceThreshold` |
 | R061 | | `spendFoundation` |

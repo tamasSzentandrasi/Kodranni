@@ -32,6 +32,21 @@ export interface ResolveRollResult {
 const DEFAULT_POSITIVE_OMEN = 7;
 const DEFAULT_NEGATIVE_OMEN = 13;
 
+/** One pool. Faces 7 and 13 are Consequences. Other listed faces are the session. */
+function omenHitFor(
+  face: number,
+  sceneFaces: readonly number[],
+): ResolveRollResult['omenHit'] {
+  const pool = new Map<number, NonNullable<ResolveRollResult['omenHit']>>();
+  for (const sceneFace of sceneFaces) {
+    if (sceneFace === DEFAULT_POSITIVE_OMEN || sceneFace === DEFAULT_NEGATIVE_OMEN) continue;
+    pool.set(sceneFace, 'scene');
+  }
+  pool.set(DEFAULT_POSITIVE_OMEN, 'positive');
+  pool.set(DEFAULT_NEGATIVE_OMEN, 'negative');
+  return pool.get(face) ?? null;
+}
+
 export function resolveRoll(input: ResolveRollInput): ResolveRollResult {
   const poolSize = computePoolSize(input);
   const faces = rollDice(poolSize, input.dieTier, input.rng);
@@ -42,10 +57,7 @@ export function resolveRoll(input: ResolveRollInput): ResolveRollResult {
   let omenHit: ResolveRollResult['omenHit'] = null;
   if (input.includeOmen !== false) {
     omen = rollDice(1, 20, input.rng)[0]!;
-    const scene = input.sceneOmenFaces ?? [];
-    if (scene.includes(omen)) omenHit = 'scene';
-    else if (omen === DEFAULT_POSITIVE_OMEN) omenHit = 'positive';
-    else if (omen === DEFAULT_NEGATIVE_OMEN) omenHit = 'negative';
+    omenHit = omenHitFor(omen, input.sceneOmenFaces ?? []);
   }
 
   // Rating 0 is still a named Skill. Only Primitive omits Practice.
