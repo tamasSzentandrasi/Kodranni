@@ -5,8 +5,6 @@ import { rollDice, type Rng } from './rng.js';
 
 export interface ResolveRollInput extends PoolInput {
   dieTier: DieTier;
-  /** Include Omen d20 (always true in Kodranni; kept explicit). */
-  includeOmen?: boolean;
   kind: PracticeRollKind | 'primitive';
   exertionSpent: boolean;
   /** Opposed margin for practice (this side marks − other). */
@@ -23,7 +21,7 @@ export interface ResolveRollResult {
   faces: number[];
   marks: number;
   failures: number;
-  omen: number | null;
+  omen: number;
   omenHit: 'positive' | 'negative' | 'scene' | null;
   practiceGained: number;
   practiceReasons: string[];
@@ -53,12 +51,8 @@ export function resolveRoll(input: ResolveRollInput): ResolveRollResult {
   const marks = countMarks(faces);
   const failures = countFailures(faces);
 
-  let omen: number | null = null;
-  let omenHit: ResolveRollResult['omenHit'] = null;
-  if (input.includeOmen !== false) {
-    omen = rollDice(1, 20, input.rng)[0]!;
-    omenHit = omenHitFor(omen, input.sceneOmenFaces ?? []);
-  }
+  const omen = rollDice(1, 20, input.rng)[0]!;
+  const omenHit = omenHitFor(omen, input.sceneOmenFaces ?? []);
 
   // Rating 0 is still a named Skill. Only Primitive omits Practice.
   const practice =
