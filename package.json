@@ -18,6 +18,7 @@
     "astro": "astro",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "node scripts/typecheck.mjs",
+    "check:astro": "node scripts/astro-check.mjs",
     "knip": "knip",
     "lint": "biome check .",
     "audit:high": "node scripts/npm-audit-high.mjs",
@@ -37,6 +38,7 @@
     "esbuild@0.28.2": true
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@biomejs/biome": "^2.6.12",
     "dependency-cruiser": "^18.9.1",
     "knip": "^5.88.1"

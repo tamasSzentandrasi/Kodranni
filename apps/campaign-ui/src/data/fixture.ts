@@ -1,6 +1,6 @@
 /** Fixture when no live store is configured — Aspalath after the night the knife missed. */
 import { buildDemoHall } from '@kodranni/store';
-import type { CharacterRecord, MythEffectKind } from '@kodranni/store/types';
+import type { CharacterRecord, CommunityRecord, MythEffectKind } from '@kodranni/store/types';
 
 export interface FixtureCreation {
   foundationPoints: number;
@@ -14,9 +14,10 @@ export interface FixtureCreation {
 }
 
 export interface FixtureCharacter {
+  id: string;
   slug: string;
   name: string;
-  kind?: 'pc' | 'npc' | 'notable';
+  kind: 'pc' | 'npc' | 'notable';
   status: 'active' | 'dead' | 'draft' | 'pending_review';
   communityTie: string;
   concept?: string;
@@ -30,16 +31,7 @@ export interface FixtureCharacter {
   skills: { name: string; rating: number; practice: number; threshold: number; foundation?: string }[];
   traits: { name: string; note?: string }[];
   exertion: { current: number; max: number };
-  echoes: {
-    title: string;
-    weight: number;
-    invokeWhen?: string;
-    note?: string;
-    group?: { name: string; characterSlug?: string; note?: string }[];
-    groupLabel?: string;
-    resolved?: { narrative: string; at?: string };
-    effects?: { kind: string; phase?: string; label: string; detail?: string }[];
-  }[];
+  echoes: CharacterRecord['echoes'];
   echoCapacity: number;
   echoWeight: number;
   harm: Record<string, number>;
@@ -71,7 +63,7 @@ export interface FixtureCommunity {
   slug: string;
   name: string;
   generatedAt: string;
-  fortunes: Record<string, number>;
+  fortunes: CommunityRecord['fortunes'];
   myths: FixtureMyth[];
   hierarchyAxes: string[];
   ruler: string | null;
@@ -110,6 +102,7 @@ export interface FixtureCommunity {
 
 function toFixtureCharacter(ch: CharacterRecord): FixtureCharacter {
   return {
+    id: ch.id,
     slug: ch.slug,
     name: ch.name,
     kind: ch.kind,
