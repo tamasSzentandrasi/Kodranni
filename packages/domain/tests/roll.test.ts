@@ -98,4 +98,30 @@ describe('resolveRoll', () => {
     const blank = resolveRoll({ ...base, rng: scripted([1, 9], [8, 20]) });
     expect(blank.omenHit).toBeNull();
   });
+
+  it('R058 faces 7 and 13 stay Consequences when the scene list names them', () => {
+    const base = {
+      foundation: 1,
+      skill: 0,
+      exertionDice: 0,
+      emptyExertion: false,
+      decadence: false,
+      overCapEchoInvolved: false,
+      dieTier: 8 as const,
+      kind: 'primitive' as const,
+      exertionSpent: false,
+      sceneOmenFaces: [7, 13, 4],
+    };
+    const positive = resolveRoll({ ...base, rng: scripted([1, 7], [8, 20]) });
+    expect(positive.omen).toBe(7);
+    expect(positive.omenHit).toBe('positive');
+
+    const negative = resolveRoll({ ...base, rng: scripted([1, 13], [8, 20]) });
+    expect(negative.omen).toBe(13);
+    expect(negative.omenHit).toBe('negative');
+
+    const scene = resolveRoll({ ...base, rng: scripted([1, 4], [8, 20]) });
+    expect(scene.omen).toBe(4);
+    expect(scene.omenHit).toBe('scene');
+  });
 });
