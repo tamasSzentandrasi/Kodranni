@@ -38,3 +38,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N022 | Review of verbatimModuleSyntax | `notes/N022.md` |
 | N023 | Review of the three Biome rules | `notes/N023.md` |
 | N024 | Review of the session.js rewrite | `notes/N024.md` |
+| N025 | Selected Guidebook requirements R001–R072 | `notes/N025.md` |
