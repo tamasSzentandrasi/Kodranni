@@ -1,6 +1,78 @@
 # Traceability matrix
 
-This file is the traceability matrix defined in `docs/standards/testing.md`. It is not an ADR. No requirement identifier has been assigned.
+This file is the traceability matrix defined in `docs/standards/testing.md`. It is not an ADR. The sentences are in `doc/arch/notes/N025.md`. An empty test cell has no test yet.
 
 | Requirement identifier | Test procedure identifier | Function identifier |
 |---|---|---|
+| R001 | | `tideScale` |
+| R002 | | `equalOmenBand` |
+| R003 | | `omenBandForFooting` |
+| R004 | | `isMark` |
+| R005 | | `computePoolSize` |
+| R006 | | `computePoolSize` |
+| R007 | | `executePlayerRoll` |
+| R008 | | `executePlayerRoll` |
+| R009 | | `refreshCharacterDerived` |
+| R010 | | `deskEditCharacter` |
+| R011 | | `effectiveFoundation` |
+| R012 | | `harmFromOpposed` |
+| R013 | | `harmFromUnopposed` |
+| R014 | | `armourToRatio` |
+| R015 | | `reputationGapToRatio` |
+| R016 | | `applyHarm` |
+| R017 | | `applyHarm` |
+| R018 | | `healHarm`, `deskEditCharacter` |
+| R019 | | `deskStabilise` |
+| R020 | | `executePlayerRoll` |
+| R021 | | `executePlayerRoll` |
+| R022 | | `executePlayerRoll`, `deskExertion`, `setExertion`, `nudgeExertion` |
+| R023 | | `deskEditCharacter`, `applyHarm` |
+| R024 | | `resolveRoll` |
+| R025 | | `practiceGain` |
+| R026 | | `practiceGain` |
+| R027 | | `practiceGain` |
+| R028 | | `practiceGain` |
+| R029 | | `practiceGain` |
+| R030 | | `practiceGain` |
+| R031 | | `practiceGain` |
+| R032 | | `practiceGain` |
+| R033 | | `practiceGain` |
+| R034 | | `basePracticeThreshold` |
+| R035 | | `practiceThreshold` |
+| R036 | | `absorbPractice` |
+| R037 | | `deskSkillStep` |
+| R038 | | `deskProposeDegrade` |
+| R039 | | `degradePool` |
+| R040 | | `degradeCountFromOmen` |
+| R041 | | `degradeCountFromOmen` |
+| R042 | | `emptyDraft` |
+| R043 | | `startCreateFromBot` |
+| R044 | | `startCreateFromBot` |
+| R045 | | `foundationStepCost` |
+| R046 | | `skillStepCost` |
+| R047 | | `cumulativeStepCost` |
+| R048 | | `birthOmenPoints` |
+| R049 | | `guidingHandPoints` |
+| R050 | | `exertionMax` |
+| R051 | | `echoCapacity` |
+| R052 | | `showConfirmCard` |
+| R053 | | `restoreRest` |
+| R054 | | `deskAddAxis` |
+| R055 | | `emptyCommunity` |
+| R056 | | `applyWanting` |
+| R057 | | `resolveRoll` |
+| R058 | | `resolveRoll` |
+| R059 | | `completeMemberPlacements` |
+| R060 | | `practiceThreshold` |
+| R061 | | `spendFoundation` |
+| R062 | | `absorbPractice` |
+| R063 | | `countFailures` |
+| R064 | | `degradePool` |
+| R065 | | `reputationGapToRatio` |
+| R066 | | `handleCommand` |
+| R067 | | `refusedCampaignSlug` |
+| R068 | | `executePlayerRoll` |
+| R069 | | `computePoolSize` |
+| R070 | | `emptyCommunity` |
+| R071 | | `deskRemoveAxis` |
+| R072 | | `deskStabilise` |
