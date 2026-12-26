@@ -37,3 +37,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N021 | Review of astro check | `notes/N021.md` |
 | N022 | Review of verbatimModuleSyntax | `notes/N022.md` |
 | N023 | Review of the three Biome rules | `notes/N023.md` |
+| N024 | Review of the session.js rewrite | `notes/N024.md` |
