@@ -23,15 +23,28 @@
       note.textContent = text || '';
     }
 
-    try {
-      const prior = sessionStorage.getItem('kod-desk-note');
-      if (prior) {
-        sessionStorage.removeItem('kod-desk-note');
-        say(prior);
+    function noteFromHash() {
+      const prefix = '#desk-note=';
+      if (!location.hash.startsWith(prefix)) return '';
+      let text = '';
+      try {
+        text = decodeURIComponent(location.hash.slice(prefix.length));
+      } catch {
+        text = '';
       }
-    } catch {
-      /* private mode has no storage */
+      history.replaceState(null, '', location.pathname + location.search);
+      return text;
     }
+
+    let prior = '';
+    try {
+      prior = sessionStorage.getItem('kod-desk-note') || '';
+      if (prior) sessionStorage.removeItem('kod-desk-note');
+    } catch {
+      prior = '';
+    }
+    if (!prior) prior = noteFromHash();
+    if (prior) say(prior);
 
     let chain = Promise.resolve();
     let seq = 0;
@@ -206,11 +219,14 @@
         if (!res || res.mine !== seq) return res;
         if (!res.ok) {
           const text = (res.data && res.data.error) || 'Could not save';
+          let kept = false;
           try {
             sessionStorage.setItem('kod-desk-note', text);
+            kept = true;
           } catch {
-            /* private mode has no storage */
+            kept = false;
           }
+          if (!kept) location.hash = 'desk-note=' + encodeURIComponent(text);
           location.reload();
           return res;
         }
