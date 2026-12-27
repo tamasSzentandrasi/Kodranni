@@ -287,7 +287,7 @@ describe('campaign.toml', () => {
     expect(cfg.cloudflareTunnelToken).toBe('tok');
   });
 
-  it('keeps a Trait the seed does not name, and restores a list that only rearranges the seed', () => {
+  it('keeps a stored Trait list on the next read', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kodranni-store-'));
     dirs.push(dir);
     const store = openSqliteStore(join(dir, 'community.sqlite'));
@@ -305,8 +305,16 @@ describe('campaign.toml', () => {
       traits: [{ name: 'Literate', note: 'a note the seed does not carry' }],
     });
     const restored = store.getCharacterBySlug('orsa')!;
-    expect(restored.traits.map((t) => t.name)).toEqual(['Literate']);
-    expect(restored.traits[0]?.note).toBeUndefined();
+    expect(restored.traits).toEqual([
+      { name: 'Literate', note: 'a note the seed does not carry' },
+    ]);
+    const tomaso = store.getCharacterBySlug('tomaso');
+    if (!tomaso) throw new Error('tomaso missing');
+    store.putCharacter({
+      ...tomaso,
+      traits: [{ name: 'Millwright' }],
+    });
+    expect(store.getCharacterBySlug('tomaso')?.traits).toEqual([{ name: 'Millwright' }]);
     store.close();
   });
 
