@@ -36,7 +36,9 @@ export async function foundCampaign(opts: {
   const publish = opts.publish ?? publishSnapshotToEdge;
   const tomlPath = defaultCampaignTomlPath(slug);
   const existed = existsSync(tomlPath);
-  const used = (opts.usedSlugs ?? listCampaignSlugs()).filter((name) => name !== slug || !existed);
+  const used = (opts.usedSlugs ?? listCampaignSlugs()).filter(
+    (name) => !(existed && name.trim().toLowerCase() === slug),
+  );
   if (refusedCampaignSlug(slug)) {
     throw new Error(
       `“${slug}” is reserved. www, demo, and play stay on the product, and a name cannot start with origin-.`,

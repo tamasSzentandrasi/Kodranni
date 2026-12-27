@@ -133,7 +133,7 @@ describe('foundCampaign', () => {
     );
     writeFileSync(toml, marked);
 
-    await foundCampaign({ name: 'Lantern Watch', publish });
+    await foundCampaign({ name: 'Lantern Watch', publish, usedSlugs: [' Lantern-Watch '] });
 
     expect(publish).toHaveBeenCalledOnce();
     expect(readFileSync(toml, 'utf8')).toBe(marked);
