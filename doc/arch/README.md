@@ -50,3 +50,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N034 | Review of the Healing accept | `notes/N034.md` |
 | N035 | Review of the care-roll button | `notes/N035.md` |
 | N037 | Review of the care-roll wording | `notes/N037.md` |
+| N039 | Review of the Fluxer Ready card reactions | `notes/N039.md` |
