@@ -54,3 +54,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N038 | Review of the type-workaround check | `notes/N038.md` |
 | N040 | Review of the desk showing Dying | `notes/N040.md` |
 | N041 | Review of the desk error without storage | `notes/N041.md` |
+| N043 | Review of the type-workaround merge with dev | `notes/N043.md` |
