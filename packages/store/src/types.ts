@@ -197,10 +197,12 @@ export type WantingChoice =
 /** A spoken “who do we see?” claim on one person. */
 export interface SeenClaim {
   id: string;
+  speakerPlatform?: string;
   speakerAccountId: string;
   speakerSlug: string;
   speakerName: string;
   line: string;
+  secondPlatform?: string;
   secondAccountId?: string;
   accepted?: boolean;
   refusedByStoryteller?: boolean;

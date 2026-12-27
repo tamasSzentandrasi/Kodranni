@@ -693,6 +693,22 @@ describe('lock / unlock / multi focus', () => {
     stReviewCharacter(store, { characterSlug: other.slug, decision: 'approve' });
     expect(store.getCharacterBySlug(other.slug)?.player?.accountId).toBe('other');
     expect(store.getCharacterBySlug(guest.slug)?.player?.accountId).toBe('solo');
+
+    expect(() =>
+      startClaimFromBot(store, {
+        platform: 'fluxer',
+        accountId: 'solo',
+        displayName: 'Solo',
+        characterSlug: guest.slug,
+      }),
+    ).toThrow(/another player/);
+    expect(() =>
+      setFocusedCharacter(store, {
+        platform: 'fluxer',
+        accountId: 'solo',
+        characterSlug: guest.slug,
+      }),
+    ).toThrow(/not bound/);
     store.close();
   });
 });
@@ -715,6 +731,7 @@ describe('seen claims and Wanting', () => {
     const claim = offerSeenClaim(store, {
       targetSlug: target.slug,
       speakerSlug: speaker.slug,
+      speakerPlatform: 'discord',
       speakerAccountId: 'speaker',
       speakerName: 'Speaker',
       line: 'We see her at the mill.',
@@ -723,18 +740,35 @@ describe('seen claims and Wanting', () => {
       offerSeenClaim(store, {
         targetSlug: target.slug,
         speakerSlug: speaker.slug,
-        speakerAccountId: 'speaker',
+        speakerPlatform: 'discord',
+      speakerAccountId: 'speaker',
         speakerName: 'Speaker',
         line: 'Again.',
       }),
     ).toThrow(/already claimed/);
     expect(() =>
-      secondSeenClaim(store, { targetSlug: target.slug, claimId: claim.id, accountId: 'speaker' }),
+      secondSeenClaim(store, {
+        targetSlug: target.slug,
+        claimId: claim.id,
+        platform: 'discord',
+        accountId: 'speaker',
+      }),
     ).toThrow(/cannot second/);
     expect(() => acceptSeenClaim(store, { targetSlug: target.slug, claimId: claim.id })).toThrow(
       /second/,
     );
-    secondSeenClaim(store, { targetSlug: target.slug, claimId: claim.id, accountId: 'other' });
+    secondSeenClaim(store, {
+      targetSlug: target.slug,
+      claimId: claim.id,
+      platform: 'fluxer',
+      accountId: 'speaker',
+    });
+    secondSeenClaim(store, {
+      targetSlug: target.slug,
+      claimId: claim.id,
+      platform: 'discord',
+      accountId: 'other',
+    });
     acceptSeenClaim(store, { targetSlug: target.slug, claimId: claim.id });
     expect(store.getCharacterBySlug(speaker.slug)?.creation?.words).toBe(1);
     const foundations = { ...store.getCharacterBySlug(speaker.slug)!.foundations };
@@ -763,11 +797,17 @@ describe('seen claims and Wanting', () => {
     const claim = offerSeenClaim(store, {
       targetSlug: target.slug,
       speakerSlug: speaker.slug,
+      speakerPlatform: 'discord',
       speakerAccountId: 'speaker-2',
       speakerName: 'Speaker',
       line: 'We see her on the stair.',
     });
-    secondSeenClaim(store, { targetSlug: target.slug, claimId: claim.id, accountId: 'other' });
+    secondSeenClaim(store, {
+      targetSlug: target.slug,
+      claimId: claim.id,
+      platform: 'discord',
+      accountId: 'other',
+    });
     refuseSeenClaim(store, { targetSlug: target.slug, claimId: claim.id, by: 'storyteller' });
     refuseSeenClaim(store, { targetSlug: target.slug, claimId: claim.id, by: 'target' });
     expect(() => acceptSeenClaim(store, { targetSlug: target.slug, claimId: claim.id })).toThrow(
@@ -776,6 +816,7 @@ describe('seen claims and Wanting', () => {
     const later = offerSeenClaim(store, {
       targetSlug: target.slug,
       speakerSlug: speaker.slug,
+      speakerPlatform: 'discord',
       speakerAccountId: 'speaker-2',
       speakerName: 'Speaker',
       line: 'Once more, after the refusal.',

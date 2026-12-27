@@ -296,7 +296,10 @@ export function startClaimFromBot(
   if (!creation.claimable) {
     throw new Error('character is not claimable');
   }
-  if (ch.player?.accountId && ch.player.accountId !== cmd.accountId) {
+  if (
+    ch.player?.accountId &&
+    (ch.player.platform !== cmd.platform || ch.player.accountId !== cmd.accountId)
+  ) {
     throw new Error('character already claimed by another player');
   }
   releaseOtherCharacters(store, cmd.platform, cmd.accountId, ch.slug);
@@ -815,6 +818,7 @@ export function offerSeenClaim(
   cmd: {
     targetSlug: string;
     speakerSlug: string;
+    speakerPlatform: string;
     speakerAccountId: string;
     speakerName: string;
     line: string;
@@ -829,13 +833,17 @@ export function offerSeenClaim(
   if (!line) throw new Error('the claim needs a line');
   const creation = ensureCreation(target);
   const prior = claimsOf(target).filter(
-    (claim) => claim.speakerSlug === speaker.slug || claim.speakerAccountId === cmd.speakerAccountId,
+    (claim) =>
+      claim.speakerSlug === speaker.slug ||
+      (claim.speakerPlatform === cmd.speakerPlatform &&
+        claim.speakerAccountId === cmd.speakerAccountId),
   );
   if (prior.some((claim) => !claimSettled(claim) || claim.accepted)) {
     throw new Error('already claimed this person');
   }
   const claim: SeenClaim = {
     id: randomUUID().slice(0, 8),
+    speakerPlatform: cmd.speakerPlatform,
     speakerAccountId: cmd.speakerAccountId,
     speakerSlug: speaker.slug,
     speakerName: cmd.speakerName.trim().slice(0, 80) || speaker.name,
@@ -865,14 +873,21 @@ function findClaim(store: CommunityStorePort, targetSlug: string, claimId: strin
 /** A second is someone other than the speaker. */
 export function secondSeenClaim(
   store: CommunityStorePort,
-  cmd: { targetSlug: string; claimId: string; accountId: string; actor?: string },
+  cmd: {
+    targetSlug: string;
+    claimId: string;
+    platform: string;
+    accountId: string;
+    actor?: string;
+  },
 ): SeenClaim {
   const { target, claim } = findClaim(store, cmd.targetSlug, cmd.claimId);
   if (claim.accepted) throw new Error('that claim is already accepted');
   if (claim.refusedByStoryteller && claim.refusedByTarget) throw new Error('that claim is refused');
-  if (cmd.accountId === claim.speakerAccountId) {
+  if (cmd.platform === claim.speakerPlatform && cmd.accountId === claim.speakerAccountId) {
     throw new Error('the speaker cannot second their own claim');
   }
+  claim.secondPlatform = cmd.platform;
   claim.secondAccountId = cmd.accountId;
   store.putCharacter(target);
   return claim;
@@ -1312,7 +1327,12 @@ export function setFocusedCharacter(
 ): CharacterRecord {
   const ch = store.getCharacterBySlug(cmd.characterSlug);
   if (!ch) throw new Error(`unknown character: ${cmd.characterSlug}`);
-  if (ch.player?.accountId !== cmd.accountId && ch.initiator?.accountId !== cmd.accountId) {
+  const sameLogin = (platform?: string, accountId?: string) =>
+    platform === cmd.platform && accountId === cmd.accountId;
+  if (
+    !sameLogin(ch.player?.platform, ch.player?.accountId) &&
+    !sameLogin(ch.initiator?.platform, ch.initiator?.accountId)
+  ) {
     throw new Error('character not bound to this account');
   }
   const existing = store.listMembers().find(

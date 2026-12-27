@@ -1,10 +1,10 @@
 # Architecture decision records
 
-ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/plans/` becomes an ADR is `docs/standards/usage.md`. The file name is `adr-NNN.md`. No ADR file exists yet.
+ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/plans/` becomes an ADR is `docs/standards/usage.md`. The file name is `adr-NNN.md`.
 
 | Id | Title | Status | Path |
 |---|---|---|---|
-| | | | |
+| adr-001 | Two logins on one character | proposed | `adr-001.md` |
 
 `docs/plans/` is not this directory. A sentence in `docs/plans/` is not an ADR and has no ADR Status.
 
@@ -42,3 +42,5 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N026 | Review of the trace matrix | `notes/N026.md` |
 | N027 | Review of the Omen face pool | `notes/N027.md` |
 | N028 | Review of the always-on Omen die | `notes/N028.md` |
+| N029 | Review of the speaker platform | `notes/N029.md` |
+| N030 | Review of the login-pair gates | `notes/N030.md` |

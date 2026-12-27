@@ -448,6 +448,157 @@ describe('bot router', () => {
     store.close();
   });
 
+  it('select on Fluxer uses the Fluxer login and ignores the same Discord id', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
+    dirs.push(dir);
+    const store = openSqliteStore(join(dir, 'c.sqlite'));
+    seedDemoCampaign(store);
+    mapMember(store, {
+      platform: 'fluxer',
+      accountId: 'user-1',
+      characterSlug: 'jakov',
+      role: 'player',
+    });
+    const port = mockPort();
+    const ctx: BotContext = {
+      store,
+      port,
+      liveBaseUrl: 'http://127.0.0.1:8742',
+      prompts: new Map(),
+      log: () => {},
+    };
+    await handleInteraction(ctx, {
+      type: 'command',
+      id: 'sel-fluxer',
+      clientEventId: 'sel-fluxer',
+      user: { platform: 'fluxer', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      name: 'select',
+      options: {},
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/Rolls use \*\*Jakov Bracco\*\*/);
+    port.ephemerals.length = 0;
+    await handleInteraction(ctx, {
+      type: 'command',
+      id: 'sel-discord',
+      clientEventId: 'sel-discord',
+      user: { platform: 'discord', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      name: 'select',
+      options: {},
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/No active character/);
+    store.close();
+  });
+
+  it('an Intent button rejects the same account id on the other platform', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
+    dirs.push(dir);
+    const store = openSqliteStore(join(dir, 'c.sqlite'));
+    seedDemoCampaign(store);
+    mapMember(store, {
+      platform: 'discord',
+      accountId: 'user-1',
+      characterSlug: 'jakov',
+      role: 'player',
+    });
+    const port = mockPort();
+    const ctx: BotContext = {
+      store,
+      port,
+      liveBaseUrl: 'http://127.0.0.1:8742',
+      prompts: new Map(),
+      log: () => {},
+    };
+    await handleInteraction(ctx, {
+      type: 'command',
+      id: 'intent-1',
+      clientEventId: 'intent-1',
+      user: { platform: 'discord', accountId: 'st-1', displayName: 'ST' },
+      channelId: 'ch',
+      name: 'intent',
+      options: { player: 'user-1', character: 'jakov' },
+    });
+    const promptCard = port.cards.find((card) => card.buttons?.some((b) => b.id.startsWith('prompt-roll:')));
+    const buttonId = promptCard?.buttons?.[0]?.id ?? '';
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'btn-fluxer',
+      clientEventId: 'btn-fluxer',
+      user: { platform: 'fluxer', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      customId: buttonId,
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/another player/);
+    store.close();
+  });
+
+  it('a Wanting button and a confirm button reject the same account id on the other platform', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
+    dirs.push(dir);
+    const store = openSqliteStore(join(dir, 'c.sqlite'));
+    seedDemoCampaign(store);
+    const draft = startCreateFromBot(store, {
+      platform: 'discord',
+      accountId: 'user-1',
+      displayName: 'P',
+      name: 'Ada Quinn',
+    }).character;
+    mapMember(store, {
+      platform: 'discord',
+      accountId: 'user-1',
+      characterSlug: 'jakov',
+      role: 'player',
+    });
+    const port = mockPort();
+    const ctx: BotContext = {
+      store,
+      port,
+      liveBaseUrl: 'http://127.0.0.1:8742',
+      prompts: new Map(),
+      log: () => {},
+    };
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'want-fluxer',
+      clientEventId: 'want-fluxer',
+      user: { platform: 'fluxer', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      customId: `wanting:${draft.slug}`,
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/opened this draft/);
+    await handleInteraction(ctx, {
+      type: 'command',
+      id: 'roll-own',
+      clientEventId: 'roll-own',
+      user: { platform: 'discord', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      name: 'roll',
+      options: { foundation: 'Authority', skill: 'Command', tier: 8, exertion: 0 },
+    });
+    const castId = port.replies.at(-1)?.buttons?.find((b) => b.id.startsWith('roll-cast:'))?.id;
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'cast-fluxer',
+      clientEventId: 'cast-fluxer',
+      user: { platform: 'fluxer', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      customId: castId ?? '',
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/not yours/);
+    const cancelId = port.replies.at(-1)?.buttons?.find((b) => b.id.startsWith('roll-cancel:'))?.id;
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'cancel-fluxer',
+      clientEventId: 'cancel-fluxer',
+      user: { platform: 'fluxer', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      customId: cancelId ?? '',
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/not yours/);
+    store.close();
+  });
+
   it('/npc-roll names the Omen and writes no harm track', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
     dirs.push(dir);
