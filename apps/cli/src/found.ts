@@ -11,6 +11,7 @@ import {
   parsePublicSnapshot,
   readCampaignConfig,
   refusedCampaignSlug,
+  listCampaignSlugs,
   slugFromCampaignName,
   type CampaignConfig,
 } from '@kodranni/store';
@@ -28,16 +29,22 @@ export async function foundCampaign(opts: {
   name: string;
   snapshotPath?: string;
   publish?: FoundPublish;
+  /** Slugs already taken. Defaults to the campaigns on this machine. */
+  usedSlugs?: readonly string[];
 }): Promise<string> {
   const slug = slugFromCampaignName(opts.name);
+  const publish = opts.publish ?? publishSnapshotToEdge;
+  const tomlPath = defaultCampaignTomlPath(slug);
+  const existed = existsSync(tomlPath);
+  const used = (opts.usedSlugs ?? listCampaignSlugs()).filter((name) => name !== slug || !existed);
   if (refusedCampaignSlug(slug)) {
     throw new Error(
       `“${slug}” is reserved. www, demo, and play stay on the product, and a name cannot start with origin-.`,
     );
   }
-  const publish = opts.publish ?? publishSnapshotToEdge;
-  const tomlPath = defaultCampaignTomlPath(slug);
-  const existed = existsSync(tomlPath);
+  if (refusedCampaignSlug(slug, used)) {
+    throw new Error(`“${slug}” is already used.`);
+  }
   const cfg = existed
     ? applyMachineDefaults(await readCampaignConfig(tomlPath))
     : await ensureCampaignLayout(slug, opts.name);

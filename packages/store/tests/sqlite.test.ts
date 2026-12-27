@@ -236,6 +236,17 @@ describe('slugFromCampaignName', () => {
     expect(refusedCampaignSlug('origin-aspalath')).toBe(true);
     expect(refusedCampaignSlug('aspalath')).toBe(false);
   });
+
+  it('R067 refuses a reserved slug and a slug that is already used', () => {
+    expect(refusedCampaignSlug('www')).toBe(true);
+    expect(refusedCampaignSlug('demo')).toBe(true);
+    expect(refusedCampaignSlug('play')).toBe(true);
+    expect(refusedCampaignSlug('origin-harbor')).toBe(true);
+    expect(refusedCampaignSlug('harbor-bell', ['harbor-bell'])).toBe(true);
+    expect(refusedCampaignSlug('harbor-bell', ['Harbor-Bell'])).toBe(true);
+    expect(refusedCampaignSlug('harbor-bell', ['other'])).toBe(false);
+    expect(refusedCampaignSlug('harbor-bell')).toBe(false);
+  });
 });
 
 describe('campaign.toml', () => {
