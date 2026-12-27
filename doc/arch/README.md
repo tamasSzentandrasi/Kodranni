@@ -47,3 +47,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N031 | Review of the used campaign slug | `notes/N031.md` |
 | N032 | Review of the Echo die cost | `notes/N032.md` |
 | N033 | Review of the Ready card stagger | `notes/N033.md` |
+| N034 | Review of the Healing accept | `notes/N034.md` |
