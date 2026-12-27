@@ -76,6 +76,44 @@ describe('harm', () => {
     store.close();
   });
 
+  it('returns to Dying when a new track reaches 3 or the stabilised track is struck again', () => {
+    const store = demoStore();
+    const ch = store.getCharacterBySlug('jakov')!;
+    ch.dying = false;
+    ch.harm.Fever = 3;
+    ch.harm.Bleeding = 0;
+    store.putCharacter(ch);
+    const other = applyHarm(store, {
+      characterSlug: 'jakov',
+      family: 'physical',
+      availablePoints: 1,
+      allocations: [{ track: 'Bleeding', points: 1 }],
+    });
+    expect(other.dying).toBe(false);
+    expect(other.character.harm.Fever).toBe(3);
+    const struck = applyHarm(store, {
+      characterSlug: 'jakov',
+      family: 'physical',
+      availablePoints: 1,
+      allocations: [{ track: 'Fever', points: 1 }],
+    });
+    expect(struck.dying).toBe(true);
+    expect(struck.character.harm.Fever).toBe(3);
+    const again = store.getCharacterBySlug('jakov')!;
+    again.dying = false;
+    again.harm.Fever = 2;
+    store.putCharacter(again);
+    const rose = applyHarm(store, {
+      characterSlug: 'jakov',
+      family: 'physical',
+      availablePoints: 1,
+      allocations: [{ track: 'Fever', points: 1 }],
+    });
+    expect(rose.dying).toBe(true);
+    expect(rose.character.harm.Fever).toBe(3);
+    store.close();
+  });
+
   it('rejects social track on physical infliction', () => {
     const store = demoStore();
     expect(() =>

@@ -49,4 +49,7 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N033 | Review of the Ready card stagger | `notes/N033.md` |
 | N034 | Review of the Healing accept | `notes/N034.md` |
 | N035 | Review of the care-roll button | `notes/N035.md` |
+| N036 | Review of Dying returning | `notes/N036.md` |
 | N037 | Review of the care-roll wording | `notes/N037.md` |
+| N040 | Review of the desk showing Dying | `notes/N040.md` |
+| N041 | Review of the desk error without storage | `notes/N041.md` |

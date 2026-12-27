@@ -467,6 +467,29 @@ describe('POST /api/desk/table', () => {
     );
   });
 
+  it('tells the Dying desk that the care roll waits until the night is live', async () => {
+    const path = liveStore();
+    const store = openSqliteStore(path);
+    const luca = store.getCharacterBySlug('luca');
+    if (!luca) throw new Error('luca missing');
+    luca.dying = true;
+    store.putCharacter(luca);
+    store.close();
+    const posted = await tablePost({
+      request: deskRequest('http://127.0.0.1:8742/api/desk/table', {
+        op: 'stabilisePost',
+        patient: 'luca',
+        healer: 'tomaso',
+      }),
+    });
+    expect(posted.status).toBe(200);
+    const body = (await posted.json()) as { posted?: boolean; postError?: string };
+    expect(body.posted).toBe(false);
+    expect(body.postError).toBe(
+      'The care roll waits for the table. It posts when the night is live.',
+    );
+  });
+
   it('keeps the omens on the table when the play channel is not live', async () => {
     const path = liveStore();
     process.env.KODRANNI_HOME = dirname(path);

@@ -158,20 +158,21 @@ export function applyHarm(
   }
 
   const applied: HarmAllocation[] = [];
+  let enterDying = false;
   for (const a of cmd.allocations) {
     if (a.points <= 0) continue;
     const before = ch.harm[a.track] ?? 0;
     // Cap track at 3 (Dying threshold)
     const next = Math.min(3, before + a.points);
+    if (before >= 3) enterDying = true;
     const gained = next - before;
     if (gained <= 0) continue;
     ch.harm[a.track] = next;
     applied.push({ track: a.track, points: gained });
+    if (before < 3 && next >= 3) enterDying = true;
   }
 
-  if (Object.values(ch.harm).some((p) => p >= 3)) {
-    ch.dying = true;
-  }
+  if (enterDying) ch.dying = true;
 
   refreshCharacterDerived(ch);
   store.putCharacter(ch);

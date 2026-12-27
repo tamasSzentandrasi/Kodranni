@@ -266,6 +266,7 @@ describe('desk sheet', () => {
     expect(store.getCharacterBySlug(slug)?.harm.Fever).toBe(3);
     deskHarmStep(store, slug, 'Fever', -1);
     expect(store.getCharacterBySlug(slug)?.harm.Fever).toBe(2);
+    expect(store.getCharacterBySlug(slug)?.dying).toBe(false);
     deskSkillStep(store, slug, 'Slash', 0, 2);
     const raised = store.getCharacterBySlug(slug)?.skills.find((s) => s.name === 'Slash');
     expect(raised?.practice).toBeGreaterThanOrEqual(2);
@@ -300,6 +301,42 @@ describe('desk sheet', () => {
     expect(skill.threshold).toBe(skillThreshold(3, 3));
     const other = after.skills.find((item) => item.name === 'Engineering & Design')!;
     expect(other.rating).toBe(2);
+    store.close();
+  });
+
+  it('leaves Dying off after stabilise until a track reaches 3 again', () => {
+    const store = demoStore();
+    const slug = 'tomaso';
+    const ch = store.getCharacterBySlug(slug)!;
+    const fever = ch.harm.Fever ?? 0;
+    const bleeding = ch.harm.Bleeding ?? 0;
+    for (let i = fever; i < 3; i += 1) deskHarmStep(store, slug, 'Fever', 1);
+    expect(store.getCharacterBySlug(slug)?.dying).toBe(true);
+    storeHealingRoll(store, slug, 'heal-rise');
+    deskStabilise(store, slug);
+    deskHarmStep(store, slug, 'Bleeding', 1);
+    expect(store.getCharacterBySlug(slug)?.dying).toBe(false);
+    expect(store.getCharacterBySlug(slug)?.harm.Bleeding).toBe(bleeding + 1);
+    expect(store.getCharacterBySlug(slug)?.harm.Fever).toBe(3);
+    deskHarmStep(store, slug, 'Fever', 1);
+    expect(store.getCharacterBySlug(slug)?.dying).toBe(true);
+    expect(store.getCharacterBySlug(slug)?.harm.Fever).toBe(3);
+    storeHealingRoll(store, slug, 'heal-again');
+    deskStabilise(store, slug);
+    deskHarmStep(store, slug, 'Fever', -1);
+    expect(store.getCharacterBySlug(slug)?.dying).toBe(false);
+    expect(store.getCharacterBySlug(slug)?.harm.Fever).toBe(2);
+    deskHarmStep(store, slug, 'Fever', 1);
+    expect(store.getCharacterBySlug(slug)?.dying).toBe(true);
+    expect(store.getCharacterBySlug(slug)?.harm.Fever).toBe(3);
+    storeHealingRoll(store, slug, 'heal-other');
+    deskStabilise(store, slug);
+    deskHarmStep(store, slug, 'Fever', -1);
+    const bleedingNow = store.getCharacterBySlug(slug)?.harm.Bleeding ?? 0;
+    for (let i = bleedingNow; i < 3; i += 1) deskHarmStep(store, slug, 'Bleeding', 1);
+    expect(store.getCharacterBySlug(slug)?.dying).toBe(true);
+    expect(store.getCharacterBySlug(slug)?.harm.Bleeding).toBe(3);
+    expect(store.getCharacterBySlug(slug)?.harm.Fever).toBe(2);
     store.close();
   });
 
