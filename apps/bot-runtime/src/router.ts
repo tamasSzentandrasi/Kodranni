@@ -73,6 +73,7 @@ export interface RollPrompt {
 /** Ephemeral confirm / fallback wizard state for free-roll. */
 export interface RollConfirm {
   id: string;
+  platform: string;
   accountId: string;
   characterSlug: string;
   characterName: string;
@@ -140,6 +141,13 @@ function portraitFor(ctx: BotContext, slug: string, avatar?: string): string | u
   if (!avatar) return undefined;
   if (avatar.startsWith('http://') || avatar.startsWith('https://')) return fetchablePicture(avatar);
   return publicAssetUrl(ctx.liveBaseUrl, `/api/avatar/${slug}`);
+}
+
+function sameLogin(
+  login: { platform?: string; accountId?: string } | undefined,
+  user: { platform: string; accountId: string },
+): boolean {
+  return login?.platform === user.platform && login.accountId === user.accountId;
 }
 
 function playerMention(ch: {
@@ -379,11 +387,7 @@ async function resolveRollCharacter(
   if (characterOpt) {
     const ch = findSheeted(ctx, characterOpt);
     if (!ch) return { ok: false, message: `Unknown character: ${characterOpt}` };
-    if (
-      ch.player?.accountId !== accountId &&
-      ch.initiator?.accountId !== accountId &&
-      !isSt(ctx, user)
-    ) {
+    if (!sameLogin(ch.player, user) && !sameLogin(ch.initiator, user) && !isSt(ctx, user)) {
       return { ok: false, message: 'That character is not bound to you.' };
     }
     return { ok: true, slug: ch.slug, name: ch.name };
@@ -758,6 +762,7 @@ async function handleCommand(
     const confirmId = randomUUID().slice(0, 8);
     const confirm: RollConfirm = {
       id: confirmId,
+      platform: user.platform,
       accountId: user.accountId,
       characterSlug: resolved.slug,
       characterName: resolved.name,
@@ -827,7 +832,7 @@ async function handleSelect(
   if (id.startsWith('wanting-menu:')) {
     const slug = id.slice('wanting-menu:'.length);
     const ch = ctx.store.getCharacterBySlug(slug);
-    if (!ch || ch.initiator?.accountId !== i.user.accountId) {
+    if (!ch || !sameLogin(ch.initiator, i.user)) {
       await ctx.port.replyEphemeral(i, 'Only the person who opened this draft can choose a Wanting.');
       return;
     }
@@ -853,7 +858,7 @@ async function handleSelect(
   if (id.startsWith('roll-arch:')) {
     const confirmId = id.slice('roll-arch:'.length);
     const c = confirmsOf(ctx).get(confirmId);
-    if (!c || c.accountId !== i.user.accountId) {
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
       await ctx.port.replyEphemeral(i, 'This picker is not yours or expired.');
       return;
     }
@@ -882,7 +887,7 @@ async function handleSelect(
   if (id.startsWith('roll-skill:')) {
     const confirmId = id.slice('roll-skill:'.length);
     const c = confirmsOf(ctx).get(confirmId);
-    if (!c || c.accountId !== i.user.accountId) {
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
       await ctx.port.replyEphemeral(i, 'This picker is not yours or expired.');
       return;
     }
@@ -922,7 +927,7 @@ async function handleSelect(
   if (id.startsWith('roll-patient:')) {
     const confirmId = id.slice('roll-patient:'.length);
     const c = confirmsOf(ctx).get(confirmId);
-    if (!c || c.accountId !== i.user.accountId || !c.stabiliseFor) {
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId || !c.stabiliseFor) {
       await ctx.port.replyEphemeral(i, 'This picker is not yours or expired.');
       return;
     }
@@ -940,7 +945,7 @@ async function handleSelect(
   if (id.startsWith('roll-step-found:')) {
     const confirmId = id.slice('roll-step-found:'.length);
     const c = confirmsOf(ctx).get(confirmId);
-    if (!c || c.accountId !== i.user.accountId) {
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
       await ctx.port.replyEphemeral(i, 'This picker is not yours or expired.');
       return;
     }
@@ -956,7 +961,7 @@ async function handleSelect(
   if (id.startsWith('roll-found:')) {
     const confirmId = id.slice('roll-found:'.length);
     const c = confirmsOf(ctx).get(confirmId);
-    if (!c || c.accountId !== i.user.accountId) {
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
       await ctx.port.replyEphemeral(i, 'This confirm is not yours or expired.');
       return;
     }
@@ -972,7 +977,7 @@ async function handleSelect(
   if (id.startsWith('roll-tier:')) {
     const confirmId = id.slice('roll-tier:'.length);
     const c = confirmsOf(ctx).get(confirmId);
-    if (!c || c.accountId !== i.user.accountId) {
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
       await ctx.port.replyEphemeral(i, 'This confirm is not yours or expired.');
       return;
     }
@@ -989,7 +994,7 @@ async function handleSelect(
   if (id.startsWith('roll-echo:')) {
     const confirmId = id.slice('roll-echo:'.length);
     const c = confirmsOf(ctx).get(confirmId);
-    if (!c || c.accountId !== i.user.accountId) {
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
       await ctx.port.replyEphemeral(i, 'This confirm is not yours or expired.');
       return;
     }
@@ -1052,7 +1057,7 @@ async function handleButton(
   if (id.startsWith('roll-cast:')) {
     const confirmId = id.slice('roll-cast:'.length);
     const c = confirmsOf(ctx).get(confirmId);
-    if (!c || c.accountId !== i.user.accountId) {
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
       await ctx.port.replyEphemeral(i, 'This confirm is not yours or expired.');
       return;
     }
@@ -1071,7 +1076,7 @@ async function handleButton(
   if (id.startsWith('roll-tier-cycle:')) {
     const confirmId = id.slice('roll-tier-cycle:'.length);
     const c = confirmsOf(ctx).get(confirmId);
-    if (!c || c.accountId !== i.user.accountId) {
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
       await ctx.port.replyEphemeral(i, 'This confirm is not yours or expired.');
       return;
     }
@@ -1096,7 +1101,7 @@ async function handleButton(
   if (id.startsWith('roll-exert:')) {
     const confirmId = id.slice('roll-exert:'.length);
     const c = confirmsOf(ctx).get(confirmId);
-    if (!c || c.accountId !== i.user.accountId) {
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
       await ctx.port.replyEphemeral(i, 'This confirm is not yours or expired.');
       return;
     }
@@ -1123,7 +1128,7 @@ async function handleButton(
     const n = Number(sep < 1 ? '' : rest.slice(0, sep));
     const confirmId = sep < 1 ? '' : rest.slice(sep + 1);
     const c = confirmsOf(ctx).get(confirmId);
-    if (!c || c.accountId !== i.user.accountId) {
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
       await ctx.port.replyEphemeral(i, 'This confirm is not yours or expired.');
       return;
     }
@@ -1183,6 +1188,7 @@ async function handleButton(
     const confirmId = randomUUID().slice(0, 8);
     const confirm: RollConfirm = {
       id: confirmId,
+      platform: i.user.platform,
       accountId: i.user.accountId,
       characterSlug: ch.slug,
       characterName: ch.name,
@@ -1356,6 +1362,7 @@ async function handleButton(
     const confirmId = randomUUID().slice(0, 8);
     const confirm: RollConfirm = {
       id: confirmId,
+      platform: i.user.platform,
       accountId: i.user.accountId,
       characterSlug: resolved.slug,
       characterName: resolved.name,
@@ -1434,6 +1441,7 @@ async function handleButton(
     const confirmId = randomUUID().slice(0, 8);
     const confirm: RollConfirm = {
       id: confirmId,
+      platform: i.user.platform,
       accountId: i.user.accountId,
       characterSlug: healer.slug,
       characterName: healer.name,
@@ -1464,6 +1472,7 @@ async function handleButton(
     const confirmId = randomUUID().slice(0, 8);
     const confirm: RollConfirm = {
       id: confirmId,
+      platform: i.user.platform,
       accountId: i.user.accountId,
       characterSlug: resolved.slug,
       characterName: resolved.name,
@@ -1497,7 +1506,7 @@ async function handleButton(
   if (id.startsWith('wanting:')) {
     const slug = id.slice('wanting:'.length);
     const ch = ctx.store.getCharacterBySlug(slug);
-    if (!ch || ch.initiator?.accountId !== i.user.accountId) {
+    if (!ch || !sameLogin(ch.initiator, i.user)) {
       await ctx.port.replyEphemeral(i, 'Only the person who opened this draft can choose a Wanting.');
       return;
     }
@@ -1609,6 +1618,7 @@ async function handleSeenClaim(
       secondSeenClaim(ctx.store, {
         targetSlug: slug,
         claimId,
+        platform: i.user.platform,
         accountId: i.user.accountId,
         actor: i.user.accountId,
       });
@@ -1621,8 +1631,7 @@ async function handleSeenClaim(
         return;
       }
       if (by === 'target') {
-        const account = target.player?.accountId ?? target.initiator?.accountId;
-        if (account !== i.user.accountId) {
+        if (!sameLogin(target.player, i.user) && !sameLogin(target.initiator, i.user)) {
           await ctx.port.replyEphemeral(i, 'Only that person can refuse.');
           return;
         }

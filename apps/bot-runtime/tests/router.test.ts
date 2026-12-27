@@ -533,6 +533,62 @@ describe('bot router', () => {
     store.close();
   });
 
+  it('a Wanting button and a confirm button reject the same account id on the other platform', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
+    dirs.push(dir);
+    const store = openSqliteStore(join(dir, 'c.sqlite'));
+    seedDemoCampaign(store);
+    const draft = startCreateFromBot(store, {
+      platform: 'discord',
+      accountId: 'user-1',
+      displayName: 'P',
+      name: 'Ada Quinn',
+    }).character;
+    mapMember(store, {
+      platform: 'discord',
+      accountId: 'user-1',
+      characterSlug: 'jakov',
+      role: 'player',
+    });
+    const port = mockPort();
+    const ctx: BotContext = {
+      store,
+      port,
+      liveBaseUrl: 'http://127.0.0.1:8742',
+      prompts: new Map(),
+      log: () => {},
+    };
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'want-fluxer',
+      clientEventId: 'want-fluxer',
+      user: { platform: 'fluxer', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      customId: `wanting:${draft.slug}`,
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/opened this draft/);
+    await handleInteraction(ctx, {
+      type: 'command',
+      id: 'roll-own',
+      clientEventId: 'roll-own',
+      user: { platform: 'discord', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      name: 'roll',
+      options: { foundation: 'Authority', skill: 'Command', tier: 8, exertion: 0 },
+    });
+    const castId = port.replies.at(-1)?.buttons?.find((b) => b.id.startsWith('roll-cast:'))?.id;
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'cast-fluxer',
+      clientEventId: 'cast-fluxer',
+      user: { platform: 'fluxer', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      customId: castId ?? '',
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/not yours/);
+    store.close();
+  });
+
   it('/npc-roll names the Omen and writes no harm track', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
     dirs.push(dir);
