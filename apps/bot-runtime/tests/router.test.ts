@@ -448,6 +448,49 @@ describe('bot router', () => {
     store.close();
   });
 
+  it('select on Fluxer uses the Fluxer login and ignores the same Discord id', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
+    dirs.push(dir);
+    const store = openSqliteStore(join(dir, 'c.sqlite'));
+    seedDemoCampaign(store);
+    mapMember(store, {
+      platform: 'fluxer',
+      accountId: 'user-1',
+      characterSlug: 'jakov',
+      role: 'player',
+    });
+    const port = mockPort();
+    const ctx: BotContext = {
+      store,
+      port,
+      liveBaseUrl: 'http://127.0.0.1:8742',
+      prompts: new Map(),
+      log: () => {},
+    };
+    await handleInteraction(ctx, {
+      type: 'command',
+      id: 'sel-fluxer',
+      clientEventId: 'sel-fluxer',
+      user: { platform: 'fluxer', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      name: 'select',
+      options: {},
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/Rolls use \*\*Jakov Bracco\*\*/);
+    port.ephemerals.length = 0;
+    await handleInteraction(ctx, {
+      type: 'command',
+      id: 'sel-discord',
+      clientEventId: 'sel-discord',
+      user: { platform: 'discord', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      name: 'select',
+      options: {},
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/No active character/);
+    store.close();
+  });
+
   it('/npc-roll names the Omen and writes no harm track', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
     dirs.push(dir);

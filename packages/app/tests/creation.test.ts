@@ -693,6 +693,22 @@ describe('lock / unlock / multi focus', () => {
     stReviewCharacter(store, { characterSlug: other.slug, decision: 'approve' });
     expect(store.getCharacterBySlug(other.slug)?.player?.accountId).toBe('other');
     expect(store.getCharacterBySlug(guest.slug)?.player?.accountId).toBe('solo');
+
+    expect(() =>
+      startClaimFromBot(store, {
+        platform: 'fluxer',
+        accountId: 'solo',
+        displayName: 'Solo',
+        characterSlug: guest.slug,
+      }),
+    ).toThrow(/another player/);
+    expect(() =>
+      setFocusedCharacter(store, {
+        platform: 'fluxer',
+        accountId: 'solo',
+        characterSlug: guest.slug,
+      }),
+    ).toThrow(/not bound/);
     store.close();
   });
 });

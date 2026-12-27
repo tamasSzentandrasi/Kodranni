@@ -267,7 +267,7 @@ async function showConfirmCard(
     patientSlug: c.stabiliseFor,
     dieImageUrl: dieImageUrl(ctx.liveBaseUrl, c.dieTier),
     liveSheetUrl: sheetUrl(ctx.liveBaseUrl, c.characterSlug, {
-      platform: 'discord',
+      platform: i.user.platform,
       accountId: c.accountId,
     }),
   });
@@ -453,14 +453,14 @@ async function handleCommand(
   if (name === 'create') {
     const nameOpt = options.name != null ? String(options.name) : undefined;
     const { character } = startCreateFromBot(ctx.store, {
-      platform: 'discord',
+      platform: user.platform,
       accountId: user.accountId,
       displayName: user.displayName ?? user.accountId,
       name: nameOpt,
       actor: user.accountId,
     });
     const url = sheetUrl(ctx.liveBaseUrl, character.slug, {
-      platform: 'discord',
+      platform: user.platform,
       accountId: user.accountId,
       role: 'player',
     });
@@ -475,7 +475,7 @@ async function handleCommand(
     );
     await ctx.port.sendCard(channelId, {
       title: 'Character draft',
-      description: `<@${user.accountId}> opened a draft. Use your **ephemeral** sheet link to edit.`,
+      description: `${playerMention(character)} opened a draft. Use your **ephemeral** sheet link to edit.`,
       accent: 'blood',
       fields: [
         { name: 'Name', value: character.name, inline: true },
@@ -495,14 +495,14 @@ async function handleCommand(
       return;
     }
     const ch = startClaimFromBot(ctx.store, {
-      platform: 'discord',
+      platform: user.platform,
       accountId: user.accountId,
       displayName: user.displayName ?? user.accountId,
       characterSlug,
       actor: user.accountId,
     });
     const url = sheetUrl(ctx.liveBaseUrl, ch.slug, {
-      platform: 'discord',
+      platform: user.platform,
       accountId: user.accountId,
       role: 'player',
     });
@@ -514,7 +514,7 @@ async function handleCommand(
   }
 
   if (name === 'select') {
-    const living = listCharactersForAccount(ctx.store, 'discord', user.accountId).filter(
+    const living = listCharactersForAccount(ctx.store, user.platform, user.accountId).filter(
       (c) => c.status === 'active',
     );
     if (living.length === 0) {
@@ -536,7 +536,7 @@ async function handleCommand(
       return;
     }
     const ch = setFocusedCharacter(ctx.store, {
-      platform: 'discord',
+      platform: user.platform,
       accountId: user.accountId,
       characterSlug: match.slug,
       displayName: user.displayName,
@@ -672,10 +672,10 @@ async function handleCommand(
       options.character != null ? String(options.character) : undefined;
     let ch = characterSlug ? ctx.store.getCharacterBySlug(characterSlug) : undefined;
     if (!ch) {
-      ch = resolveFocusedCharacter(ctx.store, 'discord', targetUser);
+      ch = resolveFocusedCharacter(ctx.store, user.platform, targetUser);
     }
     if (!ch) {
-      ch = resolveCharacterByAccount(ctx.store, 'discord', targetUser);
+      ch = resolveCharacterByAccount(ctx.store, user.platform, targetUser);
     }
     const promptId = randomUUID().slice(0, 8);
     ctx.prompts.set(promptId, {
@@ -1163,8 +1163,8 @@ async function handleButton(
       await ctx.port.replyEphemeral(i, 'This Intent is for another player.');
       return;
     }
-    let ch = resolveFocusedCharacter(ctx.store, 'discord', i.user.accountId);
-    if (!ch) ch = resolveCharacterByAccount(ctx.store, 'discord', i.user.accountId);
+    let ch = resolveFocusedCharacter(ctx.store, i.user.platform, i.user.accountId);
+    if (!ch) ch = resolveCharacterByAccount(ctx.store, i.user.platform, i.user.accountId);
     if (!ch && prompt.characterSlug) {
       ch = ctx.store.getCharacterBySlug(prompt.characterSlug);
     }

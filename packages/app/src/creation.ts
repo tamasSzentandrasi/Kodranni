@@ -296,7 +296,10 @@ export function startClaimFromBot(
   if (!creation.claimable) {
     throw new Error('character is not claimable');
   }
-  if (ch.player?.accountId && ch.player.accountId !== cmd.accountId) {
+  if (
+    ch.player?.accountId &&
+    (ch.player.platform !== cmd.platform || ch.player.accountId !== cmd.accountId)
+  ) {
     throw new Error('character already claimed by another player');
   }
   releaseOtherCharacters(store, cmd.platform, cmd.accountId, ch.slug);
@@ -1312,7 +1315,12 @@ export function setFocusedCharacter(
 ): CharacterRecord {
   const ch = store.getCharacterBySlug(cmd.characterSlug);
   if (!ch) throw new Error(`unknown character: ${cmd.characterSlug}`);
-  if (ch.player?.accountId !== cmd.accountId && ch.initiator?.accountId !== cmd.accountId) {
+  const sameLogin = (platform?: string, accountId?: string) =>
+    platform === cmd.platform && accountId === cmd.accountId;
+  if (
+    !sameLogin(ch.player?.platform, ch.player?.accountId) &&
+    !sameLogin(ch.initiator?.platform, ch.initiator?.accountId)
+  ) {
     throw new Error('character not bound to this account');
   }
   const existing = store.listMembers().find(
