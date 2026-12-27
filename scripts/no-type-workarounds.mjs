@@ -38,14 +38,32 @@ function regexCanStart(out) {
 	while (j >= 0 && (out[j] === ' ' || out[j] === '\t' || out[j] === '\n')) j -= 1;
 	if (j < 0) return true;
 	const ch = out[j];
+	if (ch === '0') return false;
+	if (ch === '+' && out[j - 1] === '+') return false;
+	if (ch === '-' && out[j - 1] === '-') return false;
+	if (ch === '.' && out[j - 1] === '.' && out[j - 2] === '.') return false;
 	if ('([{:;,=!&|?~^'.includes(ch)) return true;
 	if ('+-*%<>'.includes(ch)) return true;
 	let start = j;
 	while (start >= 0 && /[A-Za-z]/.test(out[start])) start -= 1;
+	if (out[start] === '.') return false;
 	const word = out.slice(start + 1, j + 1);
-	return ['return', 'throw', 'case', 'void', 'typeof', 'delete', 'in', 'of', 'yield', 'await', 'else', 'do'].includes(
-		word,
-	);
+	return [
+		'return',
+		'throw',
+		'case',
+		'void',
+		'typeof',
+		'delete',
+		'in',
+		'of',
+		'yield',
+		'await',
+		'else',
+		'do',
+		'instanceof',
+		'default',
+	].includes(word);
 }
 
 function keepNewline(source, i, out) {
@@ -105,7 +123,7 @@ function codeText(source) {
 				continue;
 			}
 			if (c === quote) {
-				out += ' ';
+				out += '0';
 				i += 1;
 				mode = 'code';
 				continue;
@@ -146,6 +164,7 @@ function codeText(source) {
 					i += 1;
 				}
 				mode = 'code';
+				out += '0';
 				continue;
 			}
 			out += ' ';
@@ -254,9 +273,14 @@ function assertCodeText() {
 		'const afterWrap = value as any;',
 		'const re = /"as any"/;',
 		'const afterRe = value as any;',
+		'const quoted = "a" / b as any;',
+		'const inc = x++ / b as any;',
+		'const prop = obj.in / b as any;',
+		'export default /"as any"/;',
+		'const afterDefault = value as any;',
 	].join('\n');
 	const lines = codeText(sample).split('\n');
-	if (lines.length !== 10) throw new Error(`line count drifted to ${lines.length}`);
+	if (lines.length !== 15) throw new Error(`line count drifted to ${lines.length}`);
 	if (lines[0].includes('as any')) throw new Error('a line comment was scanned');
 	if (lines[1].includes('as unknown as')) throw new Error('a block comment was scanned');
 	if (lines[2].includes('as any')) throw new Error('a string was scanned');
@@ -266,6 +290,11 @@ function assertCodeText() {
 	if (!lines[7].includes('as any')) throw new Error('a cast after a wrapped string moved');
 	if (lines[8].includes('as any')) throw new Error('a regex was scanned');
 	if (!lines[9].includes('as any')) throw new Error('a cast after a regex moved');
+	if (!lines[10].includes('as any')) throw new Error('division after a string was blanked');
+	if (!lines[11].includes('as any')) throw new Error('division after ++ was blanked');
+	if (!lines[12].includes('as any')) throw new Error('division after a property was blanked');
+	if (lines[13].includes('as any')) throw new Error('a regex after default was scanned');
+	if (!lines[14].includes('as any')) throw new Error('a cast after default regex moved');
 }
 
 assertCodeText();
