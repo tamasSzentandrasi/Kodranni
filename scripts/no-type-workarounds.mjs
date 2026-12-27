@@ -33,8 +33,31 @@ for (const root of roots) walk(root);
 const errors = [];
 const seen = new Set();
 
+function regexCanStart(out) {
+	let j = out.length - 1;
+	while (j >= 0 && (out[j] === ' ' || out[j] === '\t' || out[j] === '\n')) j -= 1;
+	if (j < 0) return true;
+	const ch = out[j];
+	if ('([{:;,=!&|?~^'.includes(ch)) return true;
+	if ('+-*%<>'.includes(ch)) return true;
+	let start = j;
+	while (start >= 0 && /[A-Za-z]/.test(out[start])) start -= 1;
+	const word = out.slice(start + 1, j + 1);
+	return ['return', 'throw', 'case', 'void', 'typeof', 'delete', 'in', 'of', 'yield', 'await', 'else', 'do'].includes(
+		word,
+	);
+}
+
+function keepNewline(source, i, out) {
+	const escaped = source[i + 1];
+	if (escaped === '\n') return { out: `${out}\n`, i: i + 2 };
+	if (escaped === '\r' && source[i + 2] === '\n') return { out: `${out}\r\n`, i: i + 3 };
+	if (escaped === undefined) return { out: `${out} `, i: i + 1 };
+	return { out: `${out}  `, i: i + 2 };
+}
+
 /**
- * Blank comments and string literals. Line breaks stay, so a hit keeps its line number.
+ * Blank comments, strings, and regex literals. Line breaks stay, so a hit keeps its line number.
  * A cast inside `${ ... }` is still visible. Directives are read from the raw text.
  */
 function codeText(source) {
@@ -68,8 +91,9 @@ function codeText(source) {
 		if (mode === 'sq' || mode === 'dq' || mode === 'tmpl') {
 			const quote = mode === 'sq' ? "'" : mode === 'dq' ? '"' : '`';
 			if (c === '\\') {
-				out += '  ';
-				i += 2;
+				const kept = keepNewline(source, i, out);
+				out = kept.out;
+				i = kept.i;
 				continue;
 			}
 			if (mode === 'tmpl' && c === '$' && d === '{') {
@@ -88,6 +112,50 @@ function codeText(source) {
 			}
 			out += c === '\n' ? '\n' : ' ';
 			i += 1;
+			continue;
+		}
+		if (mode === 'regex' || mode === 'class') {
+			if (c === '\\') {
+				const kept = keepNewline(source, i, out);
+				out = kept.out;
+				i = kept.i;
+				continue;
+			}
+			if (c === '\n') {
+				out += '\n';
+				i += 1;
+				continue;
+			}
+			if (mode === 'class') {
+				if (c === ']') mode = 'regex';
+				out += ' ';
+				i += 1;
+				continue;
+			}
+			if (c === '[') {
+				mode = 'class';
+				out += ' ';
+				i += 1;
+				continue;
+			}
+			if (c === '/') {
+				out += ' ';
+				i += 1;
+				while (i < source.length && /[a-z]/i.test(source[i])) {
+					out += ' ';
+					i += 1;
+				}
+				mode = 'code';
+				continue;
+			}
+			out += ' ';
+			i += 1;
+			continue;
+		}
+		if (c === '/' && d !== '/' && d !== '*' && d !== '=' && regexCanStart(out)) {
+			out += ' ';
+			i += 1;
+			mode = 'regex';
 			continue;
 		}
 		if (c === '/' && d === '/') {
@@ -181,13 +249,23 @@ function assertCodeText() {
 		'const prose = "the same as any other roll";',
 		'const told = `as any ${value as any}`;',
 		'const bad = value as any;',
+		'const wrapped = "as any\\',
+		'";',
+		'const afterWrap = value as any;',
+		'const re = /"as any"/;',
+		'const afterRe = value as any;',
 	].join('\n');
 	const lines = codeText(sample).split('\n');
+	if (lines.length !== 10) throw new Error(`line count drifted to ${lines.length}`);
 	if (lines[0].includes('as any')) throw new Error('a line comment was scanned');
 	if (lines[1].includes('as unknown as')) throw new Error('a block comment was scanned');
 	if (lines[2].includes('as any')) throw new Error('a string was scanned');
 	if (!lines[3].includes('as any')) throw new Error('a cast inside a template was hidden');
 	if (!lines[4].includes('as any')) throw new Error('a cast was hidden');
+	if (lines[5].includes('as any')) throw new Error('a wrapped string was scanned');
+	if (!lines[7].includes('as any')) throw new Error('a cast after a wrapped string moved');
+	if (lines[8].includes('as any')) throw new Error('a regex was scanned');
+	if (!lines[9].includes('as any')) throw new Error('a cast after a regex moved');
 }
 
 assertCodeText();
