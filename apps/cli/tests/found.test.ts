@@ -78,6 +78,16 @@ describe('foundCampaign', () => {
     expect(publish).not.toHaveBeenCalled();
   });
 
+  it('refuses a slug another campaign already uses before any directory is written', async () => {
+    const publish = vi.fn<FoundPublish>(async () => {});
+    const toml = isolatedToml('harbor-bell');
+    await expect(
+      foundCampaign({ name: 'Harbor Bell', publish, usedSlugs: ['harbor-bell'] }),
+    ).rejects.toThrow(/already used/);
+    expect(existsSync(toml)).toBe(false);
+    expect(publish).not.toHaveBeenCalled();
+  });
+
   it('refuses a name with no letter or digit before writing', async () => {
     const publish = vi.fn<FoundPublish>(async () => {});
     await expect(foundCampaign({ name: '---', publish })).rejects.toThrow(/letter or digit/);
@@ -123,7 +133,7 @@ describe('foundCampaign', () => {
     );
     writeFileSync(toml, marked);
 
-    await foundCampaign({ name: 'Lantern Watch', publish });
+    await foundCampaign({ name: 'Lantern Watch', publish, usedSlugs: [' Lantern-Watch '] });
 
     expect(publish).toHaveBeenCalledOnce();
     expect(readFileSync(toml, 'utf8')).toBe(marked);

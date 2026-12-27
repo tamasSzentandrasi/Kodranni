@@ -44,3 +44,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N028 | Review of the always-on Omen die | `notes/N028.md` |
 | N029 | Review of the speaker platform | `notes/N029.md` |
 | N030 | Review of the login-pair gates | `notes/N030.md` |
+| N031 | Review of the used campaign slug | `notes/N031.md` |

@@ -66,12 +66,16 @@ export function slugFromCampaignName(name: string): string {
 
 const RESERVED_CAMPAIGN_SLUGS = new Set(['www', 'demo', 'play']);
 
-/** True for labels the public zone keeps: www, demo, play, and the tunnel prefix. */
-export function refusedCampaignSlug(slug: string): boolean {
+/**
+ * True when the public zone keeps the label, or another campaign already uses it.
+ * `www`, `demo`, `play`, and a slug that starts with `origin-` are reserved.
+ */
+export function refusedCampaignSlug(slug: string, used: readonly string[] = []): boolean {
   const s = slug.trim().toLowerCase();
   return (
     !/^[a-z0-9-]{1,48}$/.test(s) ||
     RESERVED_CAMPAIGN_SLUGS.has(s) ||
-    s.startsWith('origin-')
+    s.startsWith('origin-') ||
+    used.some((name) => name.trim().toLowerCase() === s)
   );
 }

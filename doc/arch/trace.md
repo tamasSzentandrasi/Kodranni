@@ -70,7 +70,7 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | R064 | | `degradePool` |
 | R065 | | `reputationGapToRatio` |
 | R066 | | `handleCommand` |
-| R067 | | `refusedCampaignSlug` |
+| R067 | `R067 refuses a reserved slug and a slug that is already used` | `refusedCampaignSlug` |
 | R068 | | `executePlayerRoll` |
 | R069 | | `computePoolSize` |
 | R070 | | `emptyCommunity` |
