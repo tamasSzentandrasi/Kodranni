@@ -54,3 +54,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N039 | Review of the Fluxer Ready card reactions | `notes/N039.md` |
 | N040 | Review of the desk showing Dying | `notes/N040.md` |
 | N041 | Review of the desk error without storage | `notes/N041.md` |
+| N042 | Review of the Fluxer merge with dev | `notes/N042.md` |
