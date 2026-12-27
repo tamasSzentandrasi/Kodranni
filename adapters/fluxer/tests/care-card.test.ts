@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRollConfirmCard, buildRollResultCard } from '../../../packages/chat-ui/src/index.ts';
+import { buildRollConfirmCard, buildRollResultCard } from '../../../packages/chat-ui/src/index.js';
 import { mapCardToFluxerPayload, resolveFluxerReaction } from '../src/index.js';
 
 describe('care roll and Ready card on Fluxer', () => {
