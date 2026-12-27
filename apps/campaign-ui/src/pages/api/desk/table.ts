@@ -241,7 +241,7 @@ function stabilisePayload(healer: string, healerName: string, patient: string, p
     embeds: [
       {
         title: 'Stabilise',
-        description: `${healerName} rolls for ${patientName}, the same as any other roll. The Storyteller lifts Dying on the result.`,
+        description: `${healerName} posts an ordinary roll for ${patientName}. The Storyteller lifts Dying on the result.`,
         color: 0xa01818,
       },
     ],

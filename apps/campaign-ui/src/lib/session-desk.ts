@@ -631,7 +631,7 @@ function stabilise(model: SessionDeskModel): string {
           .join('');
   return `<section class="kod-plate" data-session-stabilise>
     <h2 class="session-head">Dying</h2>
-    <p>Someone else posts a roll for them, the same as any other roll. The Storyteller lifts Dying on that result. The Trait is written here. The track stays at 3.</p>
+    <p>Someone else posts an ordinary roll for them. The Storyteller lifts Dying on that result. The Trait is written here. The track stays at 3.</p>
     <div data-stab-body>${body}</div>
   </section>`;
 }
