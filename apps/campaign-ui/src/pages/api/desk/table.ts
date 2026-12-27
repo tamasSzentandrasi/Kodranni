@@ -241,7 +241,7 @@ function stabilisePayload(healer: string, healerName: string, patient: string, p
     embeds: [
       {
         title: 'Stabilise',
-        description: `${healerName} rolls Resolve + Healing for ${patientName}. Dying stays until the Session tab records the Trait.`,
+        description: `${healerName} posts an ordinary roll for ${patientName}. The Storyteller lifts Dying on the result.`,
         color: 0xa01818,
       },
     ],
