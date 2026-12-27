@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { echoRollLoss } from '../src/echoes.js';
 import { computePoolSize, effectiveFoundation } from '../src/pool.js';
 
 describe('computePoolSize', () => {
@@ -78,6 +79,32 @@ describe('computePoolSize', () => {
         overCapEchoInvolved: true,
       }),
     ).toBe(1);
+  });
+});
+
+describe('echoRollLoss', () => {
+  it('R069 no Echoes costs a die, and over-capacity costs a die only when one is named', () => {
+    expect(echoRollLoss({ echoCount: 0, echoWeight: 0, capacity: 6, echoNamed: false })).toEqual({
+      decadence: true,
+      overCapEchoInvolved: false,
+    });
+    expect(echoRollLoss({ echoCount: 1, echoWeight: 7, capacity: 6, echoNamed: false })).toEqual({
+      decadence: false,
+      overCapEchoInvolved: false,
+    });
+    expect(echoRollLoss({ echoCount: 1, echoWeight: 7, capacity: 6, echoNamed: true })).toEqual({
+      decadence: false,
+      overCapEchoInvolved: true,
+    });
+    expect(
+      computePoolSize({
+        foundation: 2,
+        skill: 2,
+        exertionDice: 0,
+        emptyExertion: false,
+        ...echoRollLoss({ echoCount: 0, echoWeight: 0, capacity: 6, echoNamed: false }),
+      }),
+    ).toBe(3);
   });
 });
 

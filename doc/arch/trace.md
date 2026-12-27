@@ -72,7 +72,7 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | R066 | | `handleCommand` |
 | R067 | `R067 refuses a reserved slug and a slug that is already used` | `refusedCampaignSlug` |
 | R068 | | `executePlayerRoll` |
-| R069 | | `computePoolSize` |
+| R069 | `R069 loses one die for no Echoes, and one die when a named Echo is over capacity` | `previewPlayerPool` |
 | R070 | | `emptyCommunity` |
 | R071 | | `deskRemoveAxis` |
 | R072 | | `deskStabilise` |

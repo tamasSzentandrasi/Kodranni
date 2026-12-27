@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { computePoolSize, mulberry32, skillThreshold, type Rng } from '@kodranni/domain';
 import { openSqliteStore, refreshCharacterDerived, seedDemoCampaign } from '@kodranni/store';
 import { previewHarmFromRoll } from '../src/harm.js';
-import { executePlayerRoll, executeStorytellerNpcRoll, undoPlayerRoll } from '../src/roll.js';
+import { executePlayerRoll, executeStorytellerNpcRoll, previewPlayerPool, undoPlayerRoll } from '../src/roll.js';
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -19,6 +19,67 @@ function demoStore() {
   seedDemoCampaign(store);
   return store;
 }
+
+describe('echo die cost', () => {
+  it('R069 loses one die for no Echoes, and one die when a named Echo is over capacity', () => {
+    const store = demoStore();
+    const ch = store.getCharacterBySlug('tomaso')!;
+    ch.echoes = [];
+    ch.flags.decadence = false;
+    ch.flags.overCapacity = false;
+    ch.harm = {};
+    store.putCharacter(ch);
+    const hollow = previewPlayerPool(store, {
+      characterSlug: 'tomaso',
+      foundation: 'Strength',
+      skill: 'Carpentry & Masonry',
+      exertionDice: 0,
+    });
+    expect(hollow.whyPool).toContain('Decadence −1');
+    expect(hollow.poolFormula).toContain('−1');
+
+    const loaded = store.getCharacterBySlug('tomaso')!;
+    loaded.foundations.Strength = 2;
+    loaded.foundations.Dexterity = 0;
+    loaded.foundations.Intellect = 0;
+    loaded.foundations.Authority = 0;
+    const skill = loaded.skills.find((row) => row.name === 'Carpentry & Masonry');
+    if (skill) skill.rating = 2;
+    loaded.echoes = [
+      { title: 'Hold the spring', weight: 3, invokeWhen: 'Raiders are at the spring.' },
+    ];
+    loaded.flags.decadence = true;
+    loaded.flags.overCapacity = false;
+    store.putCharacter(loaded);
+    const quiet = previewPlayerPool(store, {
+      characterSlug: 'tomaso',
+      foundation: 'Strength',
+      skill: 'Carpentry & Masonry',
+      exertionDice: 0,
+    });
+    const named = previewPlayerPool(store, {
+      characterSlug: 'tomaso',
+      foundation: 'Strength',
+      skill: 'Carpentry & Masonry',
+      exertionDice: 0,
+      echoName: 'Hold the spring',
+    });
+    expect(quiet.whyPool).not.toContain('Decadence');
+    expect(quiet.whyPool).not.toContain('over-cap');
+    expect(named.poolSize).toBe(quiet.poolSize - 1);
+    expect(named.whyPool).toContain('over-cap Echo −1');
+    expect(named.poolFormula).toContain('−1');
+    expect(() =>
+      previewPlayerPool(store, {
+        characterSlug: 'tomaso',
+        foundation: 'Strength',
+        skill: 'Carpentry & Masonry',
+        echoName: 'A vow that is not on the sheet',
+      }),
+    ).toThrow(/not on this sheet/);
+    store.close();
+  });
+});
 
 describe('executePlayerRoll', () => {
   it('rolls Torvald Strength+Carpentry & Masonry and spends Exertion', () => {
@@ -149,6 +210,13 @@ describe('executePlayerRoll', () => {
     const ch = store.getCharacterBySlug('tomaso')!;
     ch.dying = true;
     ch.exertion.current = 1;
+    ch.echoes = [
+      {
+        title: 'Hold the spring',
+        weight: 1,
+        invokeWhen: 'Raiders are at the spring.',
+      },
+    ];
     store.putCharacter(ch);
     expect(() =>
       executePlayerRoll(store, {
@@ -165,6 +233,7 @@ describe('executePlayerRoll', () => {
         foundation: 'Strength',
         skill: 'Carpentry & Masonry',
         exertionDice: 2,
+        echoName: 'Hold the spring',
         echoInvoked: true,
         rng: () => 0,
       }),

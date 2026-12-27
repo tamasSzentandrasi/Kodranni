@@ -24,3 +24,16 @@ export function isDecadent(echoCount: number): boolean {
 export function isOverCapacity(totalWeight: number, capacity: number): boolean {
   return totalWeight > capacity;
 }
+
+/** Die loss from the Echoes carried at the roll. Naming one is what “involve” means. */
+export function echoRollLoss(input: {
+  echoCount: number;
+  echoWeight: number;
+  capacity: number;
+  echoNamed: boolean;
+}): { decadence: boolean; overCapEchoInvolved: boolean } {
+  return {
+    decadence: isDecadent(input.echoCount),
+    overCapEchoInvolved: input.echoNamed && isOverCapacity(input.echoWeight, input.capacity),
+  };
+}
