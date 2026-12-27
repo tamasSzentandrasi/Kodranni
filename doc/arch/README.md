@@ -58,3 +58,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N042 | Review of the Fluxer merge with dev | `notes/N042.md` |
 | N043 | Review of the type-workaround merge with dev | `notes/N043.md` |
 | N044 | Review of the stored Trait list | `notes/N044.md` |
+| N045 | Review of the dead character on the map | `notes/N045.md` |
