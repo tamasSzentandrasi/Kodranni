@@ -42,3 +42,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N026 | Review of the trace matrix | `notes/N026.md` |
 | N027 | Review of the Omen face pool | `notes/N027.md` |
 | N028 | Review of the always-on Omen die | `notes/N028.md` |
+| N029 | Review of the speaker platform | `notes/N029.md` |
