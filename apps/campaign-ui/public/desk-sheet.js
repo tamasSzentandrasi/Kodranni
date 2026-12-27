@@ -228,7 +228,12 @@
       bindStep(el, function (delta) {
         const on = el.querySelectorAll('.pip--on').length;
         const next = Math.max(0, Math.min(3, on + delta));
-        if (next === on) return;
+        if (next === on) {
+          if (delta > 0 && on >= 3) {
+            send({ op: 'harm', slug: slug, track: el.getAttribute('data-desk-harm'), delta: delta });
+          }
+          return;
+        }
         el.querySelectorAll('.pip').forEach(function (pip, i) {
           pip.classList.toggle('pip--on', i < next);
         });
