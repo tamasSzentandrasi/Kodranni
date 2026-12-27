@@ -813,6 +813,16 @@ async function handleCommand(
   await ctx.port.replyEphemeral(i, `Unknown command: ${i.name}`);
 }
 
+function harmResultLine(
+  applied: { track: string; points: number }[],
+  dying: boolean,
+  track: string,
+): string {
+  if (applied.length > 0) return applied.map((row) => `**${row.track}** +${row.points}`).join(', ');
+  if (dying) return `**${track}** stays at 3. Dying returns.`;
+  return 'No mark landed.';
+}
+
 async function handleSelect(
   ctx: BotContext,
   i: Extract<ChatInteraction, { type: 'select' }>,
@@ -1017,7 +1027,7 @@ async function handleSelect(
     });
     await ctx.port.sendCard(i.channelId, {
       title: `Harm applied · ${r.character.name}`,
-      description: r.applied.map((a) => `**${a.track}** +${a.points}`).join(', '),
+      description: harmResultLine(r.applied, r.dying, value),
       accent: 'blood',
       footer: r.dying ? 'Dying' : undefined,
       links: [{ label: 'Live sheet', url: sheetUrl(ctx.liveBaseUrl, r.character.slug) }],
@@ -1311,7 +1321,7 @@ async function handleButton(
     });
     await ctx.port.sendCard(i.channelId, {
       title: `Harm applied · ${r.character.name}`,
-      description: r.applied.map((a) => `**${a.track}** +${a.points}`).join(', '),
+      description: harmResultLine(r.applied, r.dying, track),
       accent: 'blood',
       footer: r.dying ? 'Dying' : undefined,
       links: [

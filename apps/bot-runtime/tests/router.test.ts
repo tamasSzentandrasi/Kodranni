@@ -1202,6 +1202,50 @@ describe('bot router', () => {
     store.close();
   });
 
+  it('says Dying returns when the mark lands on a track already at 3', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
+    dirs.push(dir);
+    const store = openSqliteStore(join(dir, 'c.sqlite'));
+    seedDemoCampaign(store);
+    mapMember(store, {
+      platform: 'discord',
+      accountId: 'st-1',
+      characterSlug: 'tomaso',
+      role: 'storyteller',
+    });
+    const jakov = store.getCharacterBySlug('jakov')!;
+    jakov.dying = false;
+    jakov.harm.Fever = 3;
+    store.putCharacter(jakov);
+    store.insertRoll({
+      id: 'harm-full',
+      ts: new Date().toISOString(),
+      characterId: jakov.id,
+      data: { characterSlug: 'jakov', marks: 0 },
+    });
+    const port = mockPort();
+    const ctx: BotContext = {
+      store,
+      port,
+      liveBaseUrl: 'http://127.0.0.1:8742',
+      prompts: new Map(),
+      log: () => {},
+    };
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'harm-full-apply',
+      clientEventId: 'harm-full-apply',
+      user: { platform: 'discord', accountId: 'st-1', displayName: 'ST' },
+      channelId: 'ch',
+      customId: 'harm-apply:harm-full:physical:Fever:1',
+    });
+    const after = store.getCharacterBySlug('jakov')!;
+    expect(after.dying).toBe(true);
+    expect(after.harm.Fever).toBe(3);
+    expect(port.cards.at(-1)?.description).toBe('**Fever** stays at 3. Dying returns.');
+    store.close();
+  });
+
   it('/review reposts a notice and no signed sheet link', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
     dirs.push(dir);

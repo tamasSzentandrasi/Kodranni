@@ -23,6 +23,16 @@
       note.textContent = text || '';
     }
 
+    try {
+      const prior = sessionStorage.getItem('kod-desk-note');
+      if (prior) {
+        sessionStorage.removeItem('kod-desk-note');
+        say(prior);
+      }
+    } catch {
+      /* private mode has no storage */
+    }
+
     let chain = Promise.resolve();
     let seq = 0;
 
@@ -160,8 +170,25 @@
       }
     }
 
+    function paintStatus(data) {
+      if (typeof data.dying !== 'boolean') return;
+      const chip = document.querySelector('.sheet-identity [data-status]');
+      if (!chip) return;
+      if (data.dying) {
+        chip.setAttribute('data-status', 'dying');
+        chip.classList.add('char-card__status--dying');
+        chip.textContent = 'Dying';
+        return;
+      }
+      chip.classList.remove('char-card__status--dying');
+      const status = typeof data.status === 'string' && data.status ? data.status : 'active';
+      chip.setAttribute('data-status', status);
+      chip.textContent = status === 'pending_review' ? 'pending review' : status;
+    }
+
     function paint(data) {
       if (!data) return;
+      paintStatus(data);
       if (data.foundations) paintFoundations(data);
       if (data.harm) paintHarm(data);
       if (data.skills) {
@@ -178,7 +205,12 @@
       return post(body).then(function (res) {
         if (!res || res.mine !== seq) return res;
         if (!res.ok) {
-          say((res.data && res.data.error) || 'Could not save');
+          const text = (res.data && res.data.error) || 'Could not save';
+          try {
+            sessionStorage.setItem('kod-desk-note', text);
+          } catch {
+            /* private mode has no storage */
+          }
           location.reload();
           return res;
         }

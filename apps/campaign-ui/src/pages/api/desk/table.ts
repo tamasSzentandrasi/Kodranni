@@ -196,17 +196,25 @@ function messageRef(channelId: string, json: Record<string, unknown>): TableMess
 const LEAP_NOT_LIVE = 'The throw waits for the table. It posts when the night is live.';
 const LEAP_NO_CHANNEL = 'Set the play channel in Table chat to post the throw.';
 const LEAP_REJECTED = 'The card did not reach the play channel. Nothing was thrown.';
+const CARE_NOT_LIVE = 'The care roll waits for the table. It posts when the night is live.';
+const CARE_NO_CHANNEL = 'Set the play channel in Table chat to post the care roll.';
+const CARE_REJECTED = 'The care roll did not reach the play channel.';
 
 /** A card on the play channel. It does not remember a Tide or omen message, and it does not roll. */
 async function postTableCard(
   payload: Record<string, unknown>,
+  copy: { notLive: string; noChannel: string; rejected: string } = {
+    notLive: LEAP_NOT_LIVE,
+    noChannel: LEAP_NO_CHANNEL,
+    rejected: LEAP_REJECTED,
+  },
 ): Promise<{ posted: boolean; postError?: string }> {
   const slug = resolveCampaignSlug();
-  if (!slug || !readSessionState(slug)?.tunnel) return { posted: false, postError: LEAP_NOT_LIVE };
+  if (!slug || !readSessionState(slug)?.tunnel) return { posted: false, postError: copy.notLive };
   const channelId = await playChannelId(slug);
-  if (!channelId) return { posted: false, postError: LEAP_NO_CHANNEL };
+  if (!channelId) return { posted: false, postError: copy.noChannel };
   const sent = await edgeControl('/control/discord/rest', { op: 'send', channelId, payload });
-  if (!sent.ok) return { posted: false, postError: LEAP_REJECTED };
+  if (!sent.ok) return { posted: false, postError: copy.rejected };
   return { posted: true };
 }
 
@@ -588,6 +596,7 @@ export async function POST({ request }: { request: Request }) {
       try {
         const panel = await postTableCard(
           stabilisePayload(healer.slug, healer.name, patient.slug, patient.name),
+          { notLive: CARE_NOT_LIVE, noChannel: CARE_NO_CHANNEL, rejected: CARE_REJECTED },
         );
         posted = panel.posted;
         postError = panel.postError;
