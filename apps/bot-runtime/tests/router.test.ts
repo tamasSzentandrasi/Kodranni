@@ -491,6 +491,48 @@ describe('bot router', () => {
     store.close();
   });
 
+  it('an Intent button rejects the same account id on the other platform', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
+    dirs.push(dir);
+    const store = openSqliteStore(join(dir, 'c.sqlite'));
+    seedDemoCampaign(store);
+    mapMember(store, {
+      platform: 'discord',
+      accountId: 'user-1',
+      characterSlug: 'jakov',
+      role: 'player',
+    });
+    const port = mockPort();
+    const ctx: BotContext = {
+      store,
+      port,
+      liveBaseUrl: 'http://127.0.0.1:8742',
+      prompts: new Map(),
+      log: () => {},
+    };
+    await handleInteraction(ctx, {
+      type: 'command',
+      id: 'intent-1',
+      clientEventId: 'intent-1',
+      user: { platform: 'discord', accountId: 'st-1', displayName: 'ST' },
+      channelId: 'ch',
+      name: 'intent',
+      options: { player: 'user-1', character: 'jakov' },
+    });
+    const promptCard = port.cards.find((card) => card.buttons?.some((b) => b.id.startsWith('prompt-roll:')));
+    const buttonId = promptCard?.buttons?.[0]?.id ?? '';
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'btn-fluxer',
+      clientEventId: 'btn-fluxer',
+      user: { platform: 'fluxer', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      customId: buttonId,
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/another player/);
+    store.close();
+  });
+
   it('/npc-roll names the Omen and writes no harm track', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'kod-bot-'));
     dirs.push(dir);

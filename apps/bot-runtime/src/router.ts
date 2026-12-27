@@ -61,7 +61,8 @@ export interface RollPrompt {
   skill?: string;
   dieTier: DieTier;
   characterSlug?: string;
-  /** When set (Intent), only this account may press Roll. */
+  /** When set (Intent), only this login may press Roll. */
+  targetPlatform?: string;
   targetAccountId?: string;
   stAccountId: string;
   channelId: string;
@@ -684,6 +685,7 @@ async function handleCommand(
       skill,
       dieTier,
       characterSlug: ch?.slug,
+      targetPlatform: user.platform,
       targetAccountId: targetUser,
       stAccountId: user.accountId,
       channelId,
@@ -1159,7 +1161,10 @@ async function handleButton(
       await ctx.port.replyEphemeral(i, 'This intent expired. Ask the ST for a new one.');
       return;
     }
-    if (prompt.targetAccountId && prompt.targetAccountId !== i.user.accountId) {
+    if (
+      prompt.targetAccountId &&
+      (prompt.targetPlatform !== i.user.platform || prompt.targetAccountId !== i.user.accountId)
+    ) {
       await ctx.port.replyEphemeral(i, 'This Intent is for another player.');
       return;
     }
