@@ -6,6 +6,7 @@ import {
   closeTide,
   setTideOpenRoll,
   deskProposeDegrade,
+  deskStabilise,
   executePlayerRoll,
   executeStorytellerNpcRoll,
   grantBirthOmen,
@@ -90,7 +91,7 @@ export interface RollConfirm {
   phase?: 'found' | 'arch' | 'skill' | 'confirm';
   /** `primitive`, an archetype id, or unset until the player chooses. */
   archetype?: string;
-  /** Dying person this Healing roll is for. The skill stays Healing. */
+  /** Dying person this roll is for. The skill is chosen like any other roll. */
   stabiliseFor?: string;
 }
 
@@ -250,10 +251,6 @@ async function showConfirmCard(
   } catch (err) {
     poolFormula = err instanceof Error ? err.message : String(err);
   }
-  if (c.stabiliseFor) {
-    c.skill = 'Healing';
-    c.archetype = skillByName('Healing')?.archetype;
-  }
   const arch =
     c.archetype && c.archetype !== 'primitive'
       ? ARCHETYPES.find((a) => a.id === c.archetype)
@@ -308,7 +305,6 @@ async function castConfirm(
 ): Promise<void> {
   let stabiliseName = '';
   if (c.stabiliseFor) {
-    c.skill = 'Healing';
     const patient = ctx.store.getCharacterBySlug(c.stabiliseFor);
     if (!patient?.dying || patient.slug === c.characterSlug) {
       await ctx.port.replyEphemeral(
@@ -334,6 +330,7 @@ async function castConfirm(
     exertionDice: c.exertion,
     echoInvoked: Boolean(c.echoName),
     echoName: c.echoName,
+    stabiliseFor: c.stabiliseFor,
     parentRollId: c.parentRollId,
     primitive: !c.skill,
     actor: c.accountId,
@@ -354,9 +351,7 @@ async function castConfirm(
     omenHit: result.omenSecret ? null : omenWords(result.omenHit, result.omenEffect),
     died: result.died,
     whyPool: result.whyPool,
-    aside: stabiliseName
-      ? `For ${stabiliseName}, who is Dying. The Session tab records the Trait. This roll does not clear Dying.`
-      : c.tideLink
+    aside: stabiliseName ? `For ${stabiliseName}, who is Dying.` : c.tideLink
         ? answering
           ? 'On the Tide. This answer moves the marker.'
           : 'On the Tide. The other side answers with Roll.'
@@ -368,6 +363,7 @@ async function castConfirm(
     rollId: result.rollId,
     showOppose: true,
     showStPalette: true,
+    liftDying: Boolean(stabiliseName),
   });
   const dest = tableChannel(i, c.channelId);
   if (!dest) throw new Error('no Discord channel on this interaction — cannot post the roll');
@@ -817,6 +813,16 @@ async function handleCommand(
   await ctx.port.replyEphemeral(i, `Unknown command: ${i.name}`);
 }
 
+function harmResultLine(
+  applied: { track: string; points: number }[],
+  enteredDying: boolean,
+  track: string,
+): string {
+  if (applied.length > 0) return applied.map((row) => `**${row.track}** +${row.points}`).join(', ');
+  if (enteredDying) return `**${track}** stays at 3. Dying returns.`;
+  return `**${track}** stays at 3.`;
+}
+
 async function handleSelect(
   ctx: BotContext,
   i: Extract<ChatInteraction, { type: 'select' }>,
@@ -858,11 +864,6 @@ async function handleSelect(
       await ctx.port.replyEphemeral(i, 'This picker is not yours or expired.');
       return;
     }
-    if (c.stabiliseFor) {
-      c.skill = 'Healing';
-      await showConfirmCard(ctx, i, c);
-      return;
-    }
     if (value === 'primitive') {
       c.skill = undefined;
       c.archetype = 'primitive';
@@ -885,15 +886,6 @@ async function handleSelect(
     const c = confirmsOf(ctx).get(confirmId);
     if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
       await ctx.port.replyEphemeral(i, 'This picker is not yours or expired.');
-      return;
-    }
-    if (c.stabiliseFor) {
-      if (value !== 'Healing') {
-        await ctx.port.replyEphemeral(i, 'Stabilising is Healing.');
-        return;
-      }
-      c.skill = 'Healing';
-      await showConfirmCard(ctx, i, c);
       return;
     }
     if (value === 'wait') {
@@ -933,7 +925,6 @@ async function handleSelect(
       return;
     }
     c.stabiliseFor = patient.slug;
-    c.skill = 'Healing';
     await showConfirmCard(ctx, i, c);
     return;
   }
@@ -1025,6 +1016,7 @@ async function handleSelect(
       await ctx.port.replyEphemeral(i, 'Invalid harm apply.');
       return;
     }
+    const wasDying = Boolean(ctx.store.getCharacterBySlug(slug)?.dying);
     const r = applyHarm(ctx.store, {
       characterSlug: slug,
       family,
@@ -1036,7 +1028,7 @@ async function handleSelect(
     });
     await ctx.port.sendCard(i.channelId, {
       title: `Harm applied · ${r.character.name}`,
-      description: r.applied.map((a) => `**${a.track}** +${a.points}`).join(', '),
+      description: harmResultLine(r.applied, !wasDying && r.dying, value),
       accent: 'blood',
       footer: r.dying ? 'Dying' : undefined,
       links: [{ label: 'Live sheet', url: sheetUrl(ctx.liveBaseUrl, r.character.slug) }],
@@ -1319,6 +1311,7 @@ async function handleButton(
       await ctx.port.replyEphemeral(i, 'Invalid harm apply.');
       return;
     }
+    const wasDying = Boolean(ctx.store.getCharacterBySlug(slug)?.dying);
     const r = applyHarm(ctx.store, {
       characterSlug: slug,
       family,
@@ -1330,7 +1323,7 @@ async function handleButton(
     });
     await ctx.port.sendCard(i.channelId, {
       title: `Harm applied · ${r.character.name}`,
-      description: r.applied.map((a) => `**${a.track}** +${a.points}`).join(', '),
+      description: harmResultLine(r.applied, !wasDying && r.dying, track),
       accent: 'blood',
       footer: r.dying ? 'Dying' : undefined,
       links: [
@@ -1345,6 +1338,28 @@ async function handleButton(
 
   if (id.startsWith('harm-cancel:')) {
     await ctx.port.replyEphemeral(i, 'Harm assignment cancelled.');
+    return;
+  }
+
+  if (id.startsWith('stab-accept:')) {
+    if (!isSt(ctx, i.user)) {
+      await ctx.port.replyEphemeral(i, 'Storyteller only.');
+      return;
+    }
+    const rollId = id.slice('stab-accept:'.length);
+    const roll = ctx.store.getRoll(rollId);
+    const patientSlug = roll?.data.stabiliseFor;
+    if (typeof patientSlug !== 'string' || !patientSlug) {
+      await ctx.port.replyEphemeral(i, 'This roll is not for someone Dying.');
+      return;
+    }
+    const patient = ctx.store.getCharacterBySlug(patientSlug);
+    if (!patient?.dying) {
+      await ctx.port.replyEphemeral(i, 'They are not Dying.');
+      return;
+    }
+    deskStabilise(ctx.store, patientSlug);
+    await ctx.port.replyEphemeral(i, `Dying lifts for **${patient.name}**. The track stays.`);
     return;
   }
 

@@ -23,6 +23,29 @@
       note.textContent = text || '';
     }
 
+    function noteFromHash() {
+      const prefix = '#desk-note=';
+      if (!location.hash.startsWith(prefix)) return '';
+      let text = '';
+      try {
+        text = decodeURIComponent(location.hash.slice(prefix.length));
+      } catch {
+        text = '';
+      }
+      history.replaceState(null, '', location.pathname + location.search);
+      return text;
+    }
+
+    let prior = '';
+    try {
+      prior = sessionStorage.getItem('kod-desk-note') || '';
+      if (prior) sessionStorage.removeItem('kod-desk-note');
+    } catch {
+      prior = '';
+    }
+    if (!prior) prior = noteFromHash();
+    if (prior) say(prior);
+
     let chain = Promise.resolve();
     let seq = 0;
 
@@ -160,8 +183,25 @@
       }
     }
 
+    function paintStatus(data) {
+      if (typeof data.dying !== 'boolean') return;
+      const chip = document.querySelector('.sheet-identity [data-status]');
+      if (!chip) return;
+      if (data.dying) {
+        chip.setAttribute('data-status', 'dying');
+        chip.classList.add('char-card__status--dying');
+        chip.textContent = 'Dying';
+        return;
+      }
+      chip.classList.remove('char-card__status--dying');
+      const status = typeof data.status === 'string' && data.status ? data.status : 'active';
+      chip.setAttribute('data-status', status);
+      chip.textContent = status === 'pending_review' ? 'pending review' : status;
+    }
+
     function paint(data) {
       if (!data) return;
+      paintStatus(data);
       if (data.foundations) paintFoundations(data);
       if (data.harm) paintHarm(data);
       if (data.skills) {
@@ -178,7 +218,15 @@
       return post(body).then(function (res) {
         if (!res || res.mine !== seq) return res;
         if (!res.ok) {
-          say((res.data && res.data.error) || 'Could not save');
+          const text = (res.data && res.data.error) || 'Could not save';
+          let kept = false;
+          try {
+            sessionStorage.setItem('kod-desk-note', text);
+            kept = true;
+          } catch {
+            kept = false;
+          }
+          if (!kept) location.hash = 'desk-note=' + encodeURIComponent(text);
           location.reload();
           return res;
         }
@@ -228,7 +276,12 @@
       bindStep(el, function (delta) {
         const on = el.querySelectorAll('.pip--on').length;
         const next = Math.max(0, Math.min(3, on + delta));
-        if (next === on) return;
+        if (next === on) {
+          if (delta > 0 && on >= 3) {
+            send({ op: 'harm', slug: slug, track: el.getAttribute('data-desk-harm'), delta: delta });
+          }
+          return;
+        }
         el.querySelectorAll('.pip').forEach(function (pip, i) {
           pip.classList.toggle('pip--on', i < next);
         });

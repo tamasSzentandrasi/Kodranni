@@ -788,9 +788,13 @@ export function deskEditCharacter(
         throw new Error('stabilise before lowering a track at 3');
       }
     }
-    const merged = { ...before.harm, ...next.harm };
-    const anyThree = Object.values(merged).some((n) => n >= 3);
-    if (next.dying !== false) next.dying = anyThree;
+    if (next.dying !== false) {
+      const rose = Object.entries(next.harm).some(([track, value]) => {
+        const prev = before.harm[track] ?? 0;
+        return prev < 3 && value >= 3;
+      });
+      if (rose) next.dying = true;
+    }
   }
   if (next.foundations) {
     for (const [name, value] of Object.entries(next.foundations)) {
@@ -839,7 +843,21 @@ export function deskHarmStep(store: CommunityStorePort, slug: string, track: str
   if (!ch) throw new Error(`unknown character: ${slug}`);
   const cur = ch.harm[track] ?? 0;
   const value = Math.max(0, Math.min(3, cur + delta));
-  return deskEditCharacter(store, slug, { harm: { [track]: value } });
+  const struckStabilised = delta > 0 && cur >= 3 && !ch.dying;
+  return deskEditCharacter(store, slug, {
+    harm: { [track]: value },
+    ...(struckStabilised ? { dying: true } : {}),
+  });
+}
+
+function healingRollStored(store: CommunityStorePort, patientSlug: string): boolean {
+  const undone = new Set(
+    store
+      .listEvents('RollUndone')
+      .map((event) => (event.payload as { rollId?: string }).rollId)
+      .filter((id): id is string => Boolean(id)),
+  );
+  return store.listRollsForPatient(patientSlug).some((roll) => !undone.has(roll.id));
 }
 
 export function deskStabilise(
@@ -849,6 +867,9 @@ export function deskStabilise(
 ) {
   const ch = store.getCharacterBySlug(slug);
   if (!ch) throw new Error(`unknown character: ${slug}`);
+  if (ch.dying && !healingRollStored(store, ch.slug)) {
+    throw new Error('Dying stays until a care roll for them is stored');
+  }
   const name = trait?.name?.trim() ?? '';
   const note = trait?.note?.trim() ?? '';
   const patch: StEditCharacterPatch = { dying: false };

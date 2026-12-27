@@ -59,6 +59,8 @@ export interface RollCardInput {
   margin?: number;
   /** Set when the spend left a Dying character at Exertion 0. */
   died?: boolean;
+  /** Storyteller may lift Dying from this result. */
+  liftDying?: boolean;
   whyPool?: string;
   /** Quiet line under the dice, such as a Tide link. */
   aside?: string;
@@ -206,6 +208,9 @@ export function buildRollResultCard(input: RollCardInput): ChatCard {
     style: 'secondary' as const,
   });
   if (input.showStPalette) {
+    if (input.liftDying) {
+      buttons.push({ id: `stab-accept:${input.rollId}`, label: 'Lift Dying', style: 'primary' as const });
+    }
     buttons.push({ id: `st-harm:${input.rollId}`, label: 'Harm', style: 'secondary' as const });
     buttons.push({ id: `undo:${input.rollId}`, label: 'Undo', style: 'danger' as const });
   }
@@ -247,7 +252,7 @@ export interface RollConfirmCardInput {
   archetype?: string;
   archetypes?: { id: string; name: string; tag?: string }[];
   skills?: { name: string; foundation?: string }[];
-  /** Stabilise locks the skill to Healing and names who the roll is for. */
+  /** This roll is for someone who is Dying. The skill is chosen like any other roll. */
   stabilise?: boolean;
   /** Words for the penalties on this roll. Empty means none. */
   effects?: string;
@@ -391,57 +396,12 @@ export function buildRollConfirmCard(input: RollConfirmCardInput): ChatCard {
     });
   }
   const patient = (input.patients ?? []).find((row) => row.slug === input.patientSlug);
-  const patientSelect: ChatSelect = {
-    id: `roll-patient:${input.confirmId}`,
-    placeholder: 'Save',
-    options: (input.patients ?? []).slice(0, 25).map((row) => ({
-      value: row.slug,
-      label: `Save · ${row.name}`.slice(0, 100),
-      default: row.slug === input.patientSlug,
-    })),
-  };
-  const healingSelect: ChatSelect = {
-    id: `roll-skill:${input.confirmId}`,
-    placeholder: 'Skill',
-    options: [{ value: 'Healing', label: 'Skill · Healing', default: true }],
-  };
-  if (input.stabilise) {
-    const lines = [
-      'The skill is Healing. Pick the foundation, the die, Exertion, and an Echo if it applies.',
-      '',
-      'Die steps Disadvantage, Ordinary, and Advantage.',
-      '',
-      'Exertion spends one point, or two when an Echo is named.',
-      '',
-      input.effects ? input.effects : 'No active effect.',
-      '',
-      `**${input.poolFormula}**`,
-    ];
-    if (input.liveSheetUrl) lines.push('', `[Sheet](${input.liveSheetUrl})`);
-    return {
-      title: `Stabilise · ${input.characterName}`,
-      description: lines.join('\n'),
-      accent: dieAccent(input.dieTier),
-      thumbnailUrl: input.dieImageUrl,
-      footer: 'Only you see this card. Cast posts the roll. Dying stays until the Session tab records the Trait.',
-      fields: [
-        { name: 'Save', value: patient?.name ?? 'Choose who', inline: true },
-        { name: 'Foundation', value: input.foundation, inline: true },
-        { name: 'Skill', value: 'Healing', inline: true },
-        { name: 'Echo', value: input.echoName ?? 'None', inline: true },
-        { name: 'Die', value: dieTierLabel(input.dieTier), inline: true },
-        { name: 'Exertion', value: exertionShown, inline: true },
-        { name: 'Effects', value: input.effects || 'None', inline: false },
-        { name: 'Pool', value: input.poolFormula, inline: false },
-      ],
-      buttons,
-      selects: menus ? [patientSelect, foundSelect, healingSelect, echoSelect] : undefined,
-    };
-  }
   const lines = [
-    menus
-      ? 'The menus are Foundation, Archetype, Skill, and Echo, in that order.'
-      : 'Echo steps through this character’s list.',
+    input.stabilise
+      ? `For ${patient?.name ?? 'someone who is Dying'}. Choose the roll as you would any other.`
+      : menus
+        ? 'The menus are Foundation, Archetype, Skill, and Echo, in that order.'
+        : 'Echo steps through this character’s list.',
     '',
     'Die steps Disadvantage, Ordinary, and Advantage.',
     '',
@@ -459,6 +419,9 @@ export function buildRollConfirmCard(input: RollConfirmCardInput): ChatCard {
     thumbnailUrl: input.dieImageUrl,
     footer: 'Only you see this card. Cast posts the roll.',
     fields: [
+      ...(input.stabilise
+        ? [{ name: 'For', value: patient?.name ?? 'Someone Dying', inline: true as const }]
+        : []),
       { name: 'Foundation', value: input.foundation, inline: true },
       { name: 'Archetype', value: archetypeShown, inline: true },
       { name: 'Skill', value: skillShown, inline: true },

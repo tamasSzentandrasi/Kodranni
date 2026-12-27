@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { openSqliteStore, seedDemoCampaign } from '@kodranni/store';
 import {
   applyHarm,
+  healHarm,
   previewHarm,
   reclaimExertion,
   setSupplies,
@@ -25,6 +26,20 @@ function demoStore() {
 }
 
 describe('harm', () => {
+  it('R018 refuses to lower a Harm track at 3 while Dying', () => {
+    const store = demoStore();
+    const ch = store.getCharacterBySlug('tomaso')!;
+    ch.dying = true;
+    ch.harm.Fever = 3;
+    store.putCharacter(ch);
+    expect(() =>
+      healHarm(store, { characterSlug: 'tomaso', track: 'Fever', points: 1 }),
+    ).toThrow(/stabilise/);
+    expect(store.getCharacterBySlug('tomaso')?.harm.Fever).toBe(3);
+    expect(store.getCharacterBySlug('tomaso')?.dying).toBe(true);
+    store.close();
+  });
+
   it('previews physical points from unopposed with armour ratio', () => {
     const store = demoStore();
     const leifr = store.getCharacterBySlug('jakov')!;
@@ -58,6 +73,44 @@ describe('harm', () => {
     const ch = store.getCharacterBySlug('jakov')!;
     expect(ch.harm.Bleeding).toBe(1);
     expect(ch.harm.Crushed).toBe(1);
+    store.close();
+  });
+
+  it('returns to Dying when a new track reaches 3 or the stabilised track is struck again', () => {
+    const store = demoStore();
+    const ch = store.getCharacterBySlug('jakov')!;
+    ch.dying = false;
+    ch.harm.Fever = 3;
+    ch.harm.Bleeding = 0;
+    store.putCharacter(ch);
+    const other = applyHarm(store, {
+      characterSlug: 'jakov',
+      family: 'physical',
+      availablePoints: 1,
+      allocations: [{ track: 'Bleeding', points: 1 }],
+    });
+    expect(other.dying).toBe(false);
+    expect(other.character.harm.Fever).toBe(3);
+    const struck = applyHarm(store, {
+      characterSlug: 'jakov',
+      family: 'physical',
+      availablePoints: 1,
+      allocations: [{ track: 'Fever', points: 1 }],
+    });
+    expect(struck.dying).toBe(true);
+    expect(struck.character.harm.Fever).toBe(3);
+    const again = store.getCharacterBySlug('jakov')!;
+    again.dying = false;
+    again.harm.Fever = 2;
+    store.putCharacter(again);
+    const rose = applyHarm(store, {
+      characterSlug: 'jakov',
+      family: 'physical',
+      availablePoints: 1,
+      allocations: [{ track: 'Fever', points: 1 }],
+    });
+    expect(rose.dying).toBe(true);
+    expect(rose.character.harm.Fever).toBe(3);
     store.close();
   });
 

@@ -66,6 +66,7 @@ function sheetPayload(ch: {
   foundationsEffective?: Record<string, number>;
   harm: Record<string, number>;
   dying?: boolean;
+  status?: string;
   skills?: { name: string; rating: number; practice: number; threshold: number }[];
   exertion?: { current: number; max: number };
 }) {
@@ -75,6 +76,7 @@ function sheetPayload(ch: {
     foundationsEffective: ch.foundationsEffective ?? {},
     harm: ch.harm,
     dying: Boolean(ch.dying),
+    status: ch.status ?? 'active',
     skills: (ch.skills ?? []).map((s) => ({
       name: s.name,
       rating: s.rating,
