@@ -243,6 +243,11 @@ const REACTION_EMOJI: readonly [string, string][] = [
   ['st-harm:', '🩸'],
   ['undo:', '↩'],
   ['stab-accept:', '🩹'],
+  ['roll-cast:', '🎲'],
+  ['roll-exert:', '💪'],
+  ['roll-echo-step:', '📜'],
+  ['roll-tier-cycle:', '♦️'],
+  ['roll-cancel:', '✖️'],
   ['claim-second:', '✋'],
   ['claim-accept:', '✅'],
   ['claim-refuse:st:', '🚫'],
@@ -255,7 +260,7 @@ function reactionEmoji(id: string): string | undefined {
   return REACTION_EMOJI.find(([prefix]) => id.startsWith(prefix))?.[1];
 }
 
-/** One reaction per mapped button. A disabled button emits none. Components stay for when item 7 ships. */
+/** One reaction per mapped button. A disabled button emits none. Components stay off the wire until Fluxer accepts them. */
 export function fluxerReactions(card: ChatCard): { emoji: string; id: string }[] {
   const reactions: { emoji: string; id: string }[] = [];
   for (const button of card.buttons ?? []) {
