@@ -136,6 +136,7 @@ describe('chat-ui cards', () => {
     expect(card.fields?.find((f) => f.name === 'Foundation')?.value).toBe('Authority');
     expect(card.fields?.find((f) => f.name === 'Skill')?.inline).toBe(true);
     expect(card.fields?.find((f) => f.name === 'Echo')?.inline).toBe(true);
+    expect(card.fields?.find((f) => f.name === 'Effects')?.value).toBe('None');
     expect(card.description).toContain('**2+1 = 3d8**');
     expect(card.description!.indexOf('The menus are')).toBeLessThan(
       card.description!.indexOf('**2+1 = 3d8**'),
@@ -210,6 +211,24 @@ describe('chat-ui cards', () => {
     });
     expect(illegal.buttons?.find((b) => b.id === 'roll-exert:c5')?.label).toBe('Exertion · 2');
     expect(dieTierLabel(8)).toBe('d8 · Ordinary');
+    const stepped = buildRollConfirmCard({
+      confirmId: 'c6',
+      characterName: 'Tomas',
+      foundation: 'Authority',
+      foundations: ['Authority'],
+      dieTier: 8,
+      exertion: 0,
+      exertionCurrent: 3,
+      poolFormula: '2+1−1 = 2d8',
+      effects: 'Decadence −1',
+      menus: false,
+      echoes: [{ title: 'Finish the mill' }],
+    });
+    expect(stepped.selects).toBeUndefined();
+    expect(stepped.buttons?.find((b) => b.id === 'roll-echo-step:c6')?.label).toBe('Echo · None');
+    expect(stepped.fields?.find((f) => f.name === 'Effects')?.value).toBe('Decadence −1');
+    expect(stepped.description).toContain('Echo steps through');
+    expect(stepped.buttons?.length).toBeLessThanOrEqual(5);
   });
 
   it('approval card has Approve and Deny', () => {

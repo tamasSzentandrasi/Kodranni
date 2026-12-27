@@ -18,7 +18,7 @@ afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
 });
 
-function mockPort(): ChatPort & {
+function mockPort(platform: 'discord' | 'fluxer' = 'discord'): ChatPort & {
   cards: ChatCard[];
   ephemerals: string[];
   replies: ChatCard[];
@@ -27,7 +27,7 @@ function mockPort(): ChatPort & {
   const ephemerals: string[] = [];
   const replies: ChatCard[] = [];
   return {
-    platform: 'discord',
+    platform,
     cards,
     ephemerals,
     replies,
@@ -974,20 +974,37 @@ describe('bot router', () => {
       user: { platform: 'discord', accountId: 'user-1', displayName: 'P' },
       channelId: 'ch',
       name: 'roll',
-      options: { foundation: 'Authority', skill: 'Command', tier: 8, exertion: 2 },
+      options: { foundation: 'Authority', skill: 'Command', tier: 8, exertion: 2, echo: 'Hold the spring' },
     });
-    expect(port.replies[0]?.description).toMatch(/named Echo/i);
-    const castId = port.replies[0]!.buttons?.find((b) => b.id.startsWith('roll-cast:'))?.id;
-    await handleInteraction(ctx, {
-      type: 'button',
-      id: 'ex2b',
-      clientEventId: 'ex2b',
-      user: { platform: 'discord', accountId: 'user-1', displayName: 'P' },
+    expect(port.replies[0]?.buttons?.find((b) => b.id.startsWith('roll-exert:'))?.label).toBe(
+      'Exertion · 0',
+    );
+    expect(port.replies[0]?.fields?.find((f) => f.name === 'Echo')?.value).toBe('None');
+    expect(port.replies[0]?.selects?.some((s) => s.id.startsWith('roll-echo:'))).toBe(true);
+    expect(port.replies[0]?.buttons?.some((b) => b.id.startsWith('roll-echo-step:'))).toBe(false);
+    const fluxerPort = mockPort('fluxer');
+    const fluxerCtx: BotContext = { ...ctx, port: fluxerPort };
+    mapMember(store, {
+      platform: 'fluxer',
+      accountId: 'user-1',
+      characterSlug: 'jakov',
+      role: 'player',
+    });
+    await handleInteraction(fluxerCtx, {
+      type: 'command',
+      id: 'ex2f',
+      clientEventId: 'ex2f',
+      user: { platform: 'fluxer', accountId: 'user-1', displayName: 'P' },
       channelId: 'ch',
-      customId: castId!,
+      name: 'roll',
+      options: { foundation: 'Authority', skill: 'Command' },
     });
-    expect(port.ephemerals.some((e) => /named Echo/i.test(e))).toBe(true);
-    expect(port.cards).toHaveLength(0);
+    const stepped = fluxerPort.replies.at(-1);
+    expect(stepped?.selects).toBeUndefined();
+    expect(stepped?.buttons?.find((b) => b.id.startsWith('roll-echo-step:'))?.label).toBe(
+      'Echo · None',
+    );
+    expect(stepped?.fields?.find((f) => f.name === 'Effects')).toBeTruthy();
     store.close();
   });
 
@@ -1032,7 +1049,16 @@ describe('bot router', () => {
       name: 'roll',
       options: { foundation: 'Authority', skill: 'Command', tier: 8, exertion: 1 },
     });
-    const castId = port.replies[0]!.buttons?.find((b) => b.id.startsWith('roll-cast:'))?.id;
+    const exertId = port.replies[0]!.buttons?.find((b) => b.id.startsWith('roll-exert:'))?.id;
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'op-exert',
+      clientEventId: 'op-exert',
+      user: { platform: 'discord', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      customId: exertId!,
+    });
+    const castId = port.replies.at(-1)!.buttons?.find((b) => b.id.startsWith('roll-cast:'))?.id;
     await handleInteraction(ctx, {
       type: 'button',
       id: 'op-cast',
