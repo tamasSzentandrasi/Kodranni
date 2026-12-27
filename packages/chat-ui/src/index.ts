@@ -249,6 +249,10 @@ export interface RollConfirmCardInput {
   skills?: { name: string; foundation?: string }[];
   /** Stabilise locks the skill to Healing and names who the roll is for. */
   stabilise?: boolean;
+  /** Words for the penalties on this roll. Empty means none. */
+  effects?: string;
+  /** Discord draws the menus. Fluxer steps the Echo with a button. */
+  menus?: boolean;
   patients?: { slug: string; name: string }[];
   patientSlug?: string;
 }
@@ -367,6 +371,8 @@ export function buildRollConfirmCard(input: RollConfirmCardInput): ChatCard {
     : input.archetype === 'primitive'
       ? 'Foundation alone'
       : 'Choose one';
+  const menus = input.menus !== false;
+  const echoLabel = input.echoName ? `Echo · ${input.echoName}` : 'Echo · None';
   const buttons: ChatButton[] = [
     { id: `roll-cast:${input.confirmId}`, label: 'Cast', style: 'primary' },
     exertionButton(input),
@@ -377,6 +383,13 @@ export function buildRollConfirmCard(input: RollConfirmCardInput): ChatCard {
     },
     { id: `roll-cancel:${input.confirmId}`, label: 'Cancel', style: 'danger' },
   ];
+  if (!menus) {
+    buttons.splice(1, 0, {
+      id: `roll-echo-step:${input.confirmId}`,
+      label: echoLabel.slice(0, 80),
+      style: 'secondary',
+    });
+  }
   const patient = (input.patients ?? []).find((row) => row.slug === input.patientSlug);
   const patientSelect: ChatSelect = {
     id: `roll-patient:${input.confirmId}`,
@@ -400,6 +413,8 @@ export function buildRollConfirmCard(input: RollConfirmCardInput): ChatCard {
       '',
       'Exertion spends one point, or two when an Echo is named.',
       '',
+      input.effects ? input.effects : 'No active effect.',
+      '',
       `**${input.poolFormula}**`,
     ];
     if (input.liveSheetUrl) lines.push('', `[Sheet](${input.liveSheetUrl})`);
@@ -416,18 +431,23 @@ export function buildRollConfirmCard(input: RollConfirmCardInput): ChatCard {
         { name: 'Echo', value: input.echoName ?? 'None', inline: true },
         { name: 'Die', value: dieTierLabel(input.dieTier), inline: true },
         { name: 'Exertion', value: exertionShown, inline: true },
+        { name: 'Effects', value: input.effects || 'None', inline: false },
         { name: 'Pool', value: input.poolFormula, inline: false },
       ],
       buttons,
-      selects: [patientSelect, foundSelect, healingSelect, echoSelect],
+      selects: menus ? [patientSelect, foundSelect, healingSelect, echoSelect] : undefined,
     };
   }
   const lines = [
-    'The menus are Foundation, Archetype, Skill, and Echo, in that order.',
+    menus
+      ? 'The menus are Foundation, Archetype, Skill, and Echo, in that order.'
+      : 'Echo steps through this character’s list.',
     '',
     'Die steps Disadvantage, Ordinary, and Advantage.',
     '',
     'Exertion spends one point, or two when an Echo is named.',
+    '',
+    input.effects ? input.effects : 'No active effect.',
     '',
     `**${input.poolFormula}**`,
   ];
@@ -445,10 +465,11 @@ export function buildRollConfirmCard(input: RollConfirmCardInput): ChatCard {
       { name: 'Echo', value: input.echoName ?? 'None', inline: true },
       { name: 'Die', value: dieTierLabel(input.dieTier), inline: true },
       { name: 'Exertion', value: exertionShown, inline: true },
+      { name: 'Effects', value: input.effects || 'None', inline: false },
       { name: 'Pool', value: input.poolFormula, inline: false },
     ],
     buttons,
-    selects: [foundSelect, archSelect, skillSelect, echoSelect],
+    selects: menus ? [foundSelect, archSelect, skillSelect, echoSelect] : undefined,
   };
 }
 

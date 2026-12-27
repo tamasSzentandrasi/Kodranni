@@ -5,6 +5,8 @@ import {
   absorbPractice,
   computePoolSize,
   cryptoRng,
+  echoRollLoss,
+  totalEchoWeight,
   practiceGain,
   resolveRoll,
   skillByName,
@@ -12,6 +14,7 @@ import {
   type Rng,
 } from '@kodranni/domain';
 import {
+  activeEchoes,
   refreshCharacterDerived,
   type CharacterRecord,
   type CommunityStorePort,
@@ -219,6 +222,74 @@ function stepOpposedTide(
   return { from };
 }
 
+function echoBurden(ch: CharacterRecord, echoName?: string): {
+  decadence: boolean;
+  overCapEchoInvolved: boolean;
+  title?: string;
+} {
+  const active = activeEchoes(ch.echoes ?? []);
+  const title = echoName?.trim() || undefined;
+  if (title && !active.some((echo) => echo.title === title)) {
+    throw new Error('That Echo is not on this sheet.');
+  }
+  const weight = totalEchoWeight(active.map((echo) => echo.weight));
+  return {
+    title,
+    ...echoRollLoss({
+      echoCount: active.length,
+      echoWeight: weight,
+      capacity: ch.echoCapacity,
+      echoNamed: Boolean(title),
+    }),
+  };
+}
+
+function poolLine(input: {
+  foundation: number;
+  skill: number | null;
+  exertionDice: number;
+  emptyExertion: boolean;
+  decadence: boolean;
+  overCapEchoInvolved: boolean;
+  poolSize: number;
+  dieTier: number;
+  foundationName: string;
+  skillName: string;
+}): { poolFormula: string; whyPool: string } {
+  const why = [
+    `Foundation ${input.foundationName}=${input.foundation}`,
+    input.skill === null
+      ? 'Primitive (no Skill)'
+      : `Skill ${input.skillName}=${input.skill}${input.skill === 0 ? ' (untrained)' : ''}`,
+  ];
+  if (input.exertionDice) why.push(`Exertion +${input.exertionDice}`);
+  if (input.emptyExertion) why.push('empty Exertion −2 (floor 1)');
+  if (input.decadence) why.push('Decadence −1');
+  if (input.overCapEchoInvolved) why.push('over-cap Echo −1');
+  const terms = [String(input.foundation)];
+  if (input.skill !== null) terms.push(String(input.skill));
+  if (input.exertionDice) terms.push(String(input.exertionDice));
+  let raw = input.foundation + (input.skill ?? 0) + input.exertionDice;
+  let expr = terms.join('+');
+  if (input.emptyExertion) {
+    expr += '−2';
+    raw -= 2;
+  }
+  if (input.decadence) {
+    expr += '−1';
+    raw -= 1;
+  }
+  if (input.overCapEchoInvolved) {
+    expr += '−1';
+    raw -= 1;
+  }
+  const floor = input.poolSize !== raw ? ' (floor 1)' : '';
+  return {
+    poolFormula: `${expr} = ${input.poolSize}d${input.dieTier}${floor}`,
+    whyPool: why.join('; '),
+  };
+}
+
 /** The pool Cast will roll, without spending or writing a roll. */
 export function previewPlayerPool(
   store: CommunityStorePort,
@@ -250,7 +321,8 @@ export function previewPlayerPool(
 
   let exertionDice = cmd.exertionDice ?? 0;
   if (exertionDice < 0 || exertionDice > 2) throw new Error('exertionDice must be 0–2');
-  if (exertionDice === 2 && !cmd.echoInvoked) {
+  const echoTitle = cmd.echoName?.trim() || undefined;
+  if ((exertionDice === 2 || cmd.echoInvoked) && !echoTitle) {
     throw new Error('second Exertion die requires a named Echo');
   }
   if (exertionDice > 0 && ch.exertion.current < exertionDice) {
@@ -262,41 +334,35 @@ export function previewPlayerPool(
 
   const dieTier = cmd.dieTier ?? DEFAULT_DIE_TIER;
   const emptyExertion = ch.exertion.current === 0;
+  const burden = echoBurden(ch, echoTitle);
+  const skillRating = skill?.rating ?? 0;
   const poolSize = computePoolSize({
     foundation: foundationRating,
-    skill: skill?.rating ?? 0,
+    skill: skillRating,
     exertionDice,
     emptyExertion,
-    decadence: ch.flags.decadence,
-    overCapEchoInvolved: ch.flags.overCapacity && Boolean(cmd.echoInvoked),
+    decadence: burden.decadence,
+    overCapEchoInvolved: burden.overCapEchoInvolved,
   });
-  const skillRating = skill?.rating ?? 0;
-  const whyParts: string[] = [
-    `Foundation ${cmd.foundation}=${foundationRating}`,
-    primitive
-      ? 'Primitive (no Skill)'
-      : `Skill ${skillName}=${skillRating}${skillRating === 0 ? ' (untrained)' : ''}`,
-  ];
-  if (exertionDice) whyParts.push(`Exertion +${exertionDice}`);
-  if (emptyExertion) whyParts.push('empty Exertion −2 (floor 1)');
-  if (ch.flags.decadence) whyParts.push('Decadence −1');
-  if (ch.flags.overCapacity && cmd.echoInvoked) whyParts.push('over-cap Echo −1');
-  const poolFormula = primitive
-    ? `${foundationRating}${exertionDice ? `+${exertionDice}` : ''} = ${poolSize}d${dieTier}`
-    : `${foundationRating}+${skillRating}${exertionDice ? `+${exertionDice}` : ''} = ${poolSize}d${dieTier}`;
-  return { poolSize, poolFormula, whyPool: whyParts.join('; ') };
+  const { poolFormula, whyPool } = poolLine({
+    foundation: foundationRating,
+    skill: primitive ? null : skillRating,
+    exertionDice,
+    emptyExertion,
+    decadence: burden.decadence,
+    overCapEchoInvolved: burden.overCapEchoInvolved,
+    poolSize,
+    dieTier,
+    foundationName: cmd.foundation,
+    skillName,
+  });
+  return { poolSize, poolFormula, whyPool };
 }
 
 export function executePlayerRoll(
   store: CommunityStorePort,
   cmd: PlayerRollCommand,
 ): PlayerRollResult {
-  if (cmd.clientEventId && store.hasClientEvent(cmd.clientEventId)) {
-    // Recover last roll for this client event from events payload if present
-    // For simplicity return a throw — caller should not double-submit without handling.
-    // Better: find event and reconstruct. We'll scan rolls via events.
-  }
-
   if (cmd.clientEventId && store.hasClientEvent(cmd.clientEventId)) {
     throw new Error(`duplicate clientEventId: ${cmd.clientEventId}`);
   }
@@ -335,7 +401,8 @@ export function executePlayerRoll(
   if (exertionDice < 0 || exertionDice > 2) {
     throw new Error('exertionDice must be 0–2');
   }
-  if (exertionDice === 2 && !cmd.echoInvoked) {
+  const echoTitle = cmd.echoName?.trim() || undefined;
+  if ((exertionDice === 2 || cmd.echoInvoked) && !echoTitle) {
     throw new Error('second Exertion die requires a named Echo');
   }
   if (exertionDice > 0 && ch.exertion.current < exertionDice) {
@@ -351,15 +418,17 @@ export function executePlayerRoll(
 
   const dieTier = cmd.dieTier ?? DEFAULT_DIE_TIER;
   const kind = primitive ? 'primitive' : (cmd.kind ?? 'unopposed');
+  const burden = echoBurden(ch, echoTitle);
+  const skillRating = skill?.rating ?? 0;
 
   const scene = store.getTableState().sceneFaces;
   const resolved = resolveRoll({
     foundation: foundationRating,
-    skill: skill?.rating ?? 0,
+    skill: skillRating,
     exertionDice: willSpend,
     emptyExertion,
-    decadence: ch.flags.decadence,
-    overCapEchoInvolved: ch.flags.overCapacity && Boolean(cmd.echoInvoked),
+    decadence: burden.decadence,
+    overCapEchoInvolved: burden.overCapEchoInvolved,
     dieTier,
     kind,
     exertionSpent: willSpend > 0,
@@ -369,7 +438,6 @@ export function executePlayerRoll(
     sceneOmenFaces: scene.map((row) => row.face),
   });
 
-  const skillRating = skill?.rating ?? 0;
   const rollId = randomUUID();
   const parent = cmd.parentRollId ? store.getRoll(cmd.parentRollId) : undefined;
   const parentData = parent?.data as StoredRollData | undefined;
@@ -453,20 +521,19 @@ export function executePlayerRoll(
   store.putCharacter(ch);
   const omen = publishOmen(store, scene, resolved.omen, resolved.omenHit, rollId);
   const tideStep = stepOpposedTide(store, cmd, resolved.marks, resolved.omen);
-  const whyParts: string[] = [
-    `Foundation ${cmd.foundation}=${foundationRating}`,
-    primitive
-      ? 'Primitive (no Skill)'
-      : `Skill ${skillName}=${skillRating}${skillRating === 0 ? ' (untrained)' : ''}`,
-  ];
-  if (willSpend) whyParts.push(`Exertion +${willSpend}`);
-  if (emptyExertion) whyParts.push('empty Exertion −2 (floor 1)');
-  if (ch.flags.decadence) whyParts.push('Decadence −1');
-  if (ch.flags.overCapacity && cmd.echoInvoked) whyParts.push('over-cap Echo −1');
+  const { poolFormula, whyPool } = poolLine({
+    foundation: foundationRating,
+    skill: primitive ? null : skillRating,
+    exertionDice: willSpend,
+    emptyExertion,
+    decadence: burden.decadence,
+    overCapEchoInvolved: burden.overCapEchoInvolved,
+    poolSize: resolved.poolSize,
+    dieTier,
+    foundationName: cmd.foundation,
+    skillName,
+  });
 
-  const poolFormula = primitive
-    ? `${foundationRating}${willSpend ? `+${willSpend}` : ''} = ${resolved.poolSize}d${dieTier}`
-    : `${foundationRating}+${skillRating}${willSpend ? `+${willSpend}` : ''} = ${resolved.poolSize}d${dieTier}`;
 
   const rollData = {
     characterSlug: ch.slug,
@@ -488,10 +555,10 @@ export function executePlayerRoll(
       : {}),
     poolSize: resolved.poolSize,
     poolFormula,
-    whyPool: whyParts.join('; '),
+    whyPool,
     mythTagged: Boolean(cmd.mythTagged),
-    echoInvoked: Boolean(cmd.echoInvoked),
-    echoName: cmd.echoName ?? null,
+    echoInvoked: Boolean(burden.title),
+    echoName: burden.title ?? null,
     exertionSpent: willSpend,
     diedOnRoll,
     sheetBefore,
@@ -529,7 +596,7 @@ export function executePlayerRoll(
     practiceGained,
     practiceReasons,
     poolFormula,
-    whyPool: whyParts.join('; '),
+    whyPool,
     reused: false,
     died: diedOnRoll,
   };
@@ -681,6 +748,7 @@ export function executeStorytellerNpcRoll(
     skill: cmd.skill,
     exertionDice,
     emptyExertion: Boolean(cmd.emptyExertion),
+    // An NPC roll is foundation and skill numbers. It has no Echo list.
     decadence: false,
     overCapEchoInvolved: false,
     dieTier,

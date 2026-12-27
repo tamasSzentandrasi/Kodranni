@@ -225,8 +225,9 @@ async function showConfirmCard(
   const person = ctx.store.getCharacterBySlug(c.characterSlug);
   if (person?.dying && person.exertion.current >= 1 && c.exertion < 1) c.exertion = 1;
   let poolFormula = '';
+  let effects = person?.dying ? 'Dying · this roll spends Exertion' : '';
   try {
-    poolFormula = previewPlayerPool(ctx.store, {
+    const preview = previewPlayerPool(ctx.store, {
       characterSlug: c.characterSlug,
       foundation: c.foundation,
       skill: c.skill,
@@ -235,7 +236,17 @@ async function showConfirmCard(
       echoInvoked: Boolean(c.echoName),
       echoName: c.echoName,
       primitive: !c.skill,
-    }).poolFormula;
+    });
+    poolFormula = preview.poolFormula;
+    const penalties = preview.whyPool
+      .split('; ')
+      .filter(
+        (part) =>
+          part.startsWith('Decadence') ||
+          part.startsWith('empty Exertion') ||
+          part.startsWith('over-cap'),
+      );
+    effects = [effects, ...penalties].filter(Boolean).join(' · ');
   } catch (err) {
     poolFormula = err instanceof Error ? err.message : String(err);
   }
@@ -265,6 +276,8 @@ async function showConfirmCard(
     dieTier: c.dieTier,
     exertion: c.exertion,
     poolFormula,
+    effects,
+    menus: ctx.port.platform !== 'fluxer',
     echoes: (person?.echoes ?? [])
       .filter((echo) => !echo.resolved)
       .map((echo) => ({ title: echo.title })),
@@ -742,23 +755,6 @@ async function handleCommand(
       options.foundation != null ? String(options.foundation) : undefined,
     );
     const dieTier = (Number(options.tier ?? 8) || 8) as DieTier;
-    const exertion = Number(options.exertion ?? 0);
-    const echoToken =
-      typeof options.echo === 'string' && options.echo.trim() && options.echo !== 'none'
-        ? options.echo.trim()
-        : undefined;
-    let echoName: string | undefined;
-    if (echoToken) {
-      const person = ctx.store.getCharacterBySlug(resolved.slug);
-      const echo = person?.echoes.find(
-        (row) => !row.resolved && row.title.toLowerCase() === echoToken.toLowerCase(),
-      );
-      if (!echo) {
-        await ctx.port.replyEphemeral(i, `That Echo is not on **${resolved.name}**.`);
-        return;
-      }
-      echoName = echo.title;
-    }
     const confirmId = randomUUID().slice(0, 8);
     const confirm: RollConfirm = {
       id: confirmId,
@@ -769,8 +765,8 @@ async function handleCommand(
       skill,
       foundation,
       dieTier,
-      exertion,
-      echoName,
+      exertion: 0,
+      echoName: undefined,
       channelId,
       archetype: skillDef?.archetype,
       phase: 'confirm',
@@ -1101,6 +1097,23 @@ async function handleButton(
     } else {
       await ctx.port.replyEphemeral(i, 'Cancelled.');
     }
+    return;
+  }
+  if (id.startsWith('roll-echo-step:')) {
+    const confirmId = id.slice('roll-echo-step:'.length);
+    const c = confirmsOf(ctx).get(confirmId);
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
+      await ctx.port.replyEphemeral(i, 'This confirm is not yours or expired.');
+      return;
+    }
+    const person = ctx.store.getCharacterBySlug(c.characterSlug);
+    const titles = (person?.echoes ?? []).filter((echo) => !echo.resolved).map((echo) => echo.title);
+    const order = [undefined, ...titles];
+    const at = order.findIndex((title) => title === c.echoName);
+    const next = order[(at + 1) % order.length];
+    c.echoName = next;
+    if (!next && c.exertion > 1) c.exertion = 1;
+    await showConfirmCard(ctx, i, c);
     return;
   }
   if (id.startsWith('roll-exert:')) {
