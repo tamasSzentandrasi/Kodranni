@@ -242,6 +242,7 @@ const REACTION_EMOJI: readonly [string, string][] = [
   ['why-pool:', '❓'],
   ['st-harm:', '🩸'],
   ['undo:', '↩'],
+  ['stab-accept:', '🩹'],
   ['claim-second:', '✋'],
   ['claim-accept:', '✅'],
   ['claim-refuse:st:', '🚫'],
@@ -271,6 +272,7 @@ function storytellerOnly(id: string): boolean {
     id === 'tide-close' ||
     id.startsWith('st-harm:') ||
     id.startsWith('undo:') ||
+    id.startsWith('stab-accept:') ||
     id.startsWith('claim-refuse:st:')
   );
 }
@@ -279,6 +281,7 @@ function spentChoice(id: string): boolean {
   return (
     id === 'tide-close' ||
     id.startsWith('undo:') ||
+    id.startsWith('stab-accept:') ||
     id.startsWith('st-harm:') ||
     id.startsWith('claim-second:') ||
     id.startsWith('claim-accept:') ||

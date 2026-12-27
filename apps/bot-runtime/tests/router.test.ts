@@ -1551,9 +1551,11 @@ describe('bot router', () => {
       customId: 'stab-open:tomaso:luca',
     });
     const opened = port.replies.at(-1);
-    expect(opened?.title).toMatch(/^Stabilise/);
-    expect(opened?.selects?.some((menu) => menu.options.every((option) => option.value === 'Healing'))).toBe(true);
-    expect(opened?.selects?.some((menu) => menu.placeholder === 'Save')).toBe(true);
+    expect(opened?.title).toMatch(/^Ready ·/);
+    expect(opened?.fields?.find((field) => field.name === 'For')?.value).toMatch(/Luca/);
+    expect(opened?.selects?.some((menu) => menu.options.every((option) => option.value === 'Healing'))).toBe(
+      false,
+    );
     expect(store.getCharacterBySlug('luca')!.dying).toBe(true);
     const castId = opened?.buttons?.find((button) => button.id.startsWith('roll-cast:'))?.id;
     await handleInteraction(ctx, {
@@ -1567,8 +1569,22 @@ describe('bot router', () => {
     const still = store.getCharacterBySlug('luca')!;
     expect(still.dying).toBe(true);
     expect(still.harm.Fever).toBe(3);
-    expect(port.cards.at(-1)?.description).toContain('does not clear Dying');
-    expect(port.cards.at(-1)?.description).toContain('Healing');
+    expect(port.cards.at(-1)?.description).toContain('who is Dying');
+    expect(port.cards.at(-1)?.buttons?.some((button) => button.id.startsWith('stab-accept:'))).toBe(
+      true,
+    );
+    const acceptId = port.cards.at(-1)?.buttons?.find((button) => button.id.startsWith('stab-accept:'))?.id;
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'stab3',
+      clientEventId: 'stab3',
+      user: { platform: 'discord', accountId: 'st-1', displayName: 'ST' },
+      channelId: 'ch',
+      customId: acceptId!,
+    });
+    const lifted = store.getCharacterBySlug('luca')!;
+    expect(lifted.dying).toBe(false);
+    expect(lifted.harm.Fever).toBe(3);
     store.close();
   });
 });

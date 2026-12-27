@@ -76,11 +76,10 @@ export function healHarm(store: CommunityStorePort, cmd: HealHarmCommand): Chara
   const ch = requireCharacter(store, cmd.characterSlug);
   const before = ch.harm[cmd.track] ?? 0;
   if (before <= 0) throw new Error(`no harm on track ${cmd.track}`);
-  ch.harm[cmd.track] = Math.max(0, before - cmd.points);
-  // Clear dying if no track at 3
-  if (!Object.values(ch.harm).some((p) => p >= 3)) {
-    ch.dying = false;
+  if (ch.dying && before >= 3) {
+    throw new Error('stabilise before lowering a track at 3');
   }
+  ch.harm[cmd.track] = Math.max(0, before - cmd.points);
   refreshCharacterDerived(ch);
   store.putCharacter(ch);
   store.appendEvent({

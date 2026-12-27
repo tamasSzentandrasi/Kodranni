@@ -850,6 +850,16 @@ export function deskHarmStep(store: CommunityStorePort, slug: string, track: str
   });
 }
 
+function healingRollStored(store: CommunityStorePort, patientSlug: string): boolean {
+  const undone = new Set(
+    store
+      .listEvents('RollUndone')
+      .map((event) => (event.payload as { rollId?: string }).rollId)
+      .filter((id): id is string => Boolean(id)),
+  );
+  return store.listRollsForPatient(patientSlug).some((roll) => !undone.has(roll.id));
+}
+
 export function deskStabilise(
   store: CommunityStorePort,
   slug: string,
@@ -857,6 +867,9 @@ export function deskStabilise(
 ) {
   const ch = store.getCharacterBySlug(slug);
   if (!ch) throw new Error(`unknown character: ${slug}`);
+  if (ch.dying && !healingRollStored(store, ch.slug)) {
+    throw new Error('Dying stays until a care roll for them is stored');
+  }
   const name = trait?.name?.trim() ?? '';
   const note = trait?.note?.trim() ?? '';
   const patch: StEditCharacterPatch = { dying: false };

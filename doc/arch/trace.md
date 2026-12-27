@@ -21,7 +21,7 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | R015 | | `reputationGapToRatio` |
 | R016 | | `applyHarm` |
 | R017 | | `applyHarm` |
-| R018 | | `healHarm`, `deskEditCharacter` |
+| R018 | `R018 refuses to lower a Harm track at 3 while Dying` | `healHarm`, `deskEditCharacter` |
 | R019 | | `deskStabilise` |
 | R020 | | `executePlayerRoll` |
 | R021 | | `executePlayerRoll` |
@@ -75,4 +75,4 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | R069 | `R069 loses one die for no Echoes, and one die when a named Echo is over capacity` | `previewPlayerPool` |
 | R070 | | `emptyCommunity` |
 | R071 | | `deskRemoveAxis` |
-| R072 | | `deskStabilise` |
+| R072 | `R072 refuses to clear Dying without a Healing roll` | `deskStabilise` |
