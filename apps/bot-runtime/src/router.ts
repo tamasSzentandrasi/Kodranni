@@ -1086,6 +1086,11 @@ async function handleButton(
   }
   if (id.startsWith('roll-cancel:')) {
     const confirmId = id.slice('roll-cancel:'.length);
+    const c = confirmsOf(ctx).get(confirmId);
+    if (!c || c.platform !== i.user.platform || c.accountId !== i.user.accountId) {
+      await ctx.port.replyEphemeral(i, 'This confirm is not yours or expired.');
+      return;
+    }
     confirmsOf(ctx).delete(confirmId);
     if (ctx.port.editReplyCard) {
       await ctx.port.editReplyCard(i, {

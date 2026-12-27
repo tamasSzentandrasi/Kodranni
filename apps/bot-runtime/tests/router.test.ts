@@ -586,6 +586,16 @@ describe('bot router', () => {
       customId: castId ?? '',
     });
     expect(port.ephemerals.at(-1)).toMatch(/not yours/);
+    const cancelId = port.replies.at(-1)?.buttons?.find((b) => b.id.startsWith('roll-cancel:'))?.id;
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'cancel-fluxer',
+      clientEventId: 'cancel-fluxer',
+      user: { platform: 'fluxer', accountId: 'user-1', displayName: 'P' },
+      channelId: 'ch',
+      customId: cancelId ?? '',
+    });
+    expect(port.ephemerals.at(-1)).toMatch(/not yours/);
     store.close();
   });
 
