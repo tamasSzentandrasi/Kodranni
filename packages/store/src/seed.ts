@@ -2,7 +2,7 @@ import { skillThreshold } from '@kodranni/domain';
 import { randomUUID } from 'node:crypto';
 import type { CharacterRecord, CommunityRecord, SkillProgress } from './types.js';
 import type { CommunityStorePort } from './port.js';
-import { emptyCommunity } from './sqlite.js';
+import { emptyCommunity } from './empty-community.js';
 import { refreshCharacterDerived } from './derived.js';
 import { makeEcho } from './echo-effects.js';
 import { TAG_GROUP_ID, upsertFactionLabel, upsertLabelGroup, upsertTagLabel } from './labels.js';
@@ -55,56 +55,7 @@ function it(name: string, note: string, icon: string): { name: string; note: str
   return { name, note, icon: `/demo-items/${icon}.png` };
 }
 
-let demoSeedBySlug: Map<string, CharacterRecord> | undefined;
-
-function demoSeedCharacters(): Map<string, CharacterRecord> {
-  if (!demoSeedBySlug) {
-    demoSeedBySlug = new Map();
-    for (const ch of [
-      demoTomaso(),
-      demoJakov(),
-      demoCaterina(),
-      demoNiccolo(),
-      demoMarino(),
-      demoOrsa(),
-      demoLovro(),
-      demoPiero(),
-      demoMara(),
-      demoVito(),
-      demoPaolo(),
-      demoAgnese(),
-      demoLuca(),
-      demoMatteo(),
-      demoDuje(),
-    ]) {
-      demoSeedBySlug.set(ch.slug, ch);
-    }
-  }
-  return demoSeedBySlug;
-}
-
 export { fillDemoItemIcons } from './demo-icons.js';
-
-/**
- * Older live demo stores kept objects and tags in the Trait list.
- * A list that still matches that older shape is replaced with the seed.
- * A name the seed does not have was written at the table, and it stays.
- */
-export function fillDemoTraits(ch: CharacterRecord): CharacterRecord {
-  const seeded = demoSeedCharacters().get(ch.slug);
-  if (!seeded) return ch;
-  const want = seeded.traits ?? [];
-  const have = ch.traits ?? [];
-  if (
-    have.length === want.length &&
-    have.every((t, i) => t.name === want[i]?.name && t.note === want[i]?.note)
-  ) {
-    return ch;
-  }
-  const seededNames = new Set(want.map((trait) => trait.name));
-  if (have.some((trait) => trait.name && !seededNames.has(trait.name))) return ch;
-  return { ...ch, traits: want.map((t) => ({ name: t.name, note: t.note })) };
-}
 
 function sk(name: string, rating: number, foundation: string, practice = 8): SkillProgress {
   return {

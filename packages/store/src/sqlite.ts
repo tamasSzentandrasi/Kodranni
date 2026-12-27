@@ -16,11 +16,12 @@ import { completeMemberPlacements } from './hierarchy.js';
 import { normalizeEcho } from './echo-effects.js';
 import type { CommunityStorePort } from './port.js';
 import { redactCharacterForPublic } from './redact.js';
-import { DEFAULT_LABEL_GROUPS, migrateCommunityLabels } from './labels.js';
-import { fillDemoItemIcons, fillDemoTraits } from './seed.js';
+import { migrateCommunityLabels } from './labels.js';
+import { fillDemoItemIcons } from './demo-icons.js';
 import { fillDemoRelationMap, parseRelationMap } from './relation-map.js';
 import { parseDegradeProposals, type DegradeProposal } from './degrade-proposal.js';
 import { emptyTableState, parseTableState, type TableState } from './table.js';
+export { emptyCommunity } from './empty-community.js';
 
 /** @deprecated Prefer CommunityStorePort — SQLite is one adapter. */
 export type SqliteCommunityStore = CommunityStorePort;
@@ -69,7 +70,7 @@ function normalizeCharacter(raw: CharacterRecord): CharacterRecord {
     echoWeight: raw.echoWeight ?? 0,
     labelIds: raw.labelIds ?? [],
   };
-  return fillDemoTraits(fillDemoItemIcons(refreshCharacterDerived(ch)));
+  return fillDemoItemIcons(refreshCharacterDerived(ch));
 }
 
 type RollRow = {
@@ -458,23 +459,4 @@ function migrate(db: DatabaseSync): void {
   }
 }
 
-export function emptyCommunity(slug: string, name: string): CommunityRecord {
-  return {
-    slug,
-    name,
-    fortunes: {
-      vitality: 2,
-      cohesion: 2,
-      surplus: 2,
-      standing: 2,
-      tradition: 2,
-    },
-    myths: [],
-    hierarchyAxes: ['Arms', 'Faith', 'Coin', 'Blood'],
-    ruler: null,
-    placements: [],
-    outsiders: [],
-    labelGroups: DEFAULT_LABEL_GROUPS.map((g) => ({ ...g })),
-    labels: [],
-  };
-}
+

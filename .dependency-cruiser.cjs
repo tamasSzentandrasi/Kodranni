@@ -5,7 +5,7 @@ module.exports = {
 			name: 'no-circular',
 			severity: 'error',
 			comment:
-				'A cycle between modules. The one known cycle is packages/store/src/seed.ts and sqlite.ts, listed in .dependency-cruiser-known-violations.json.',
+				'A cycle between modules. .dependency-cruiser-known-violations.json lists none.',
 			from: {},
 			to: { circular: true },
 		},
