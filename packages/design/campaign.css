@@ -6111,17 +6111,23 @@ body.is-map .kod-cmap__focus {
   font-size: 0.78rem;
 }
 
-.cmap-plate--dead .member__name,
-.cmap-plate--dead .member__dead {
-  color: var(--kod-blood-bright);
+.cmap-plate--dead {
+  opacity: 0.74;
+  filter: grayscale(0.6);
 }
 
-.cmap-plate--dead .member__dead {
-  display: block;
-  margin-top: 0.1rem;
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.cmap-plate--dead .member__name {
+  color: #3c3a38;
+  text-shadow:
+    0 0 0.18rem #e7e4de,
+    0 0 0.4rem #e7e4de;
+}
+
+.cmap-plate--dead.member[data-lit],
+.cmap-plate--dead.member.is-lit {
+  filter:
+    grayscale(0.6)
+    drop-shadow(0 0 3px hsl(0 0% 70% / 0.35));
 }
 
 .kod-cmap__cats {

@@ -65,13 +65,7 @@ function plateEl(node: RelationMapNode, dead: boolean): HTMLElement {
   if (dead) el.classList.add('cmap-plate--dead');
   el.innerHTML = `<span class="member__stain" aria-hidden="true"></span><span class="member__glow" aria-hidden="true"></span><span class="member__name"></span>`;
   el.querySelector('.member__name')!.textContent = node.text;
-  if (dead) {
-    el.dataset.status = 'dead';
-    const mark = document.createElement('span');
-    mark.className = 'member__dead';
-    mark.textContent = 'dead';
-    el.append(mark);
-  }
+  if (dead) el.dataset.status = 'dead';
   if (node.color && node.faction) {
     el.setAttribute('data-stain', 'true');
     el.style.setProperty('--stain', node.color);
