@@ -98,6 +98,7 @@ export function renderArchivePage(
               roster: view.characters.map((ch) => ({
                 slug: ch.slug,
                 labelIds: ch.labelIds ?? [],
+                status: ch.status,
               })),
             },
           }),

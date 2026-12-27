@@ -6111,6 +6111,19 @@ body.is-map .kod-cmap__focus {
   font-size: 0.78rem;
 }
 
+.cmap-plate--dead .member__name,
+.cmap-plate--dead .member__dead {
+  color: var(--kod-blood-bright);
+}
+
+.cmap-plate--dead .member__dead {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 .kod-cmap__cats {
   display: flex;
   flex-wrap: wrap;

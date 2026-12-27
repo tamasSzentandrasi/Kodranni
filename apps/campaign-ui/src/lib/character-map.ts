@@ -56,14 +56,22 @@ function firstName(text: string): string {
   return text.trim().split(/\s+/)[0] ?? text;
 }
 
-function plateEl(node: RelationMapNode): HTMLElement {
+function plateEl(node: RelationMapNode, dead: boolean): HTMLElement {
   const el = document.createElement(node.slug ? 'button' : 'span');
   if (node.slug) (el as HTMLButtonElement).type = 'button';
   el.className = 'member cmap-plate';
   if (!node.slug) el.classList.add('cmap-plate--bare');
   if (node.faction) el.classList.add('cmap-plate--faction');
+  if (dead) el.classList.add('cmap-plate--dead');
   el.innerHTML = `<span class="member__stain" aria-hidden="true"></span><span class="member__glow" aria-hidden="true"></span><span class="member__name"></span>`;
   el.querySelector('.member__name')!.textContent = node.text;
+  if (dead) {
+    el.dataset.status = 'dead';
+    const mark = document.createElement('span');
+    mark.className = 'member__dead';
+    mark.textContent = 'dead';
+    el.append(mark);
+  }
   if (node.color && node.faction) {
     el.setAttribute('data-stain', 'true');
     el.style.setProperty('--stain', node.color);
@@ -88,7 +96,7 @@ type MapMeta = {
   campaign: string;
   groups: { id: string; name: string; kind: string }[];
   labels: { id: string; groupId: string; name: string; hue?: number }[];
-  roster: { slug: string; labelIds: string[] }[];
+  roster: { slug: string; labelIds: string[]; status?: string }[];
 };
 
 function readMeta(): MapMeta {
@@ -259,6 +267,9 @@ function bootMap2d(root: HTMLElement, mount: HTMLElement, map: RelationMap): voi
     }));
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const slugLabels = new Map(meta.roster.map((r) => [r.slug, r.labelIds]));
+  const deadSlugs = new Set(
+    meta.roster.filter((r) => r.status === 'dead').map((r) => r.slug),
+  );
 
   const stage = document.createElement('div');
   stage.className = 'kod-cmap__stage';
@@ -316,7 +327,7 @@ function bootMap2d(root: HTMLElement, mount: HTMLElement, map: RelationMap): voi
 
   const plates = new Map<string, HTMLElement>();
   nodes.forEach((n) => {
-    const el = plateEl(n);
+    const el = plateEl(n, Boolean(n.slug && deadSlugs.has(n.slug)));
     el.addEventListener('pointerdown', (ev) => {
       if (ev.button !== 0) return;
       ev.stopPropagation();

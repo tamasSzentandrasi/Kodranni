@@ -527,6 +527,27 @@ describe('desk sheet', () => {
     store.close();
   });
 
+  it('keeps a dead character on the map and removes that node with the record', () => {
+    const store = demoStore();
+    store.putRelationMap({
+      nodes: [
+        { id: 'j', type: 'text', text: 'Jakov Bracco', x: 0, y: 0, width: 10, height: 10, slug: 'jakov' },
+        { id: 't', type: 'text', text: 'Tomaso Fero', x: 1, y: 1, width: 10, height: 10, slug: 'tomaso' },
+      ],
+      edges: [{ id: 'e', fromNode: 'j', toNode: 't', label: 'kin' }],
+    });
+    deskMarkDead(store, 'jakov');
+    expect(store.getCharacterBySlug('jakov')?.status).toBe('dead');
+    expect(store.getRelationMap()?.nodes.map((n) => n.slug)).toEqual(['jakov', 'tomaso']);
+    const dead = store.getCharacterBySlug('jakov');
+    if (!dead) throw new Error('jakov missing');
+    deskRemoveCharacter(store, 'jakov', dead.name);
+    const map = store.getRelationMap();
+    expect(map?.nodes.map((n) => n.id)).toEqual(['t']);
+    expect(map?.edges).toEqual([]);
+    store.close();
+  });
+
   it('sets text without spending words', () => {
     const store = demoStore();
     const before = store.getCharacterBySlug('caterina')!;

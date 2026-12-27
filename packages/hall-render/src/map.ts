@@ -9,7 +9,7 @@ export type MapMeta = {
   campaign: string;
   groups: { id: string; name: string; kind: string }[];
   labels: { id: string; groupId: string; name: string; hue?: number }[];
-  roster: { slug: string; labelIds: string[] }[];
+  roster: { slug: string; labelIds: string[]; status?: string }[];
 };
 
 export function mapInner(
