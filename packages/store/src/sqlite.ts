@@ -9,6 +9,7 @@ import type {
   CommunityRecord,
   MemberRecord,
   RelationMap,
+  RollRecord,
 } from './types.js';
 import { refreshCharacterDerived } from './derived.js';
 import { completeMemberPlacements } from './hierarchy.js';
@@ -69,6 +70,24 @@ function normalizeCharacter(raw: CharacterRecord): CharacterRecord {
     labelIds: raw.labelIds ?? [],
   };
   return fillDemoTraits(fillDemoItemIcons(refreshCharacterDerived(ch)));
+}
+
+type RollRow = {
+  id: string;
+  ts: string;
+  character_id: string | null;
+  parent_roll_id: string | null;
+  data: string;
+};
+
+function rollFromRow(row: RollRow): RollRecord {
+  return {
+    id: row.id,
+    ts: row.ts,
+    characterId: row.character_id ?? undefined,
+    parentRollId: row.parent_roll_id ?? undefined,
+    data: JSON.parse(row.data) as Record<string, unknown>,
+  };
 }
 
 export function openSqliteStore(path: string): CommunityStorePort {
@@ -283,23 +302,17 @@ export function openSqliteStore(path: string): CommunityStorePort {
     getRoll: (id) => {
       const row = db
         .prepare(`SELECT id, ts, character_id, parent_roll_id, data FROM rolls WHERE id = ?`)
-        .get(id) as
-        | {
-            id: string;
-            ts: string;
-            character_id: string | null;
-            parent_roll_id: string | null;
-            data: string;
-          }
-        | undefined;
-      if (!row) return undefined;
-      return {
-        id: row.id,
-        ts: row.ts,
-        characterId: row.character_id ?? undefined,
-        parentRollId: row.parent_roll_id ?? undefined,
-        data: JSON.parse(row.data) as Record<string, unknown>,
-      };
+        .get(id) as RollRow | undefined;
+      return row ? rollFromRow(row) : undefined;
+    },
+    listRollsForCharacter: (characterId) => {
+      const rows = db
+        .prepare(
+          `SELECT id, ts, character_id, parent_roll_id, data FROM rolls
+           WHERE character_id = ? ORDER BY ts, id`,
+        )
+        .all(characterId) as RollRow[];
+      return rows.map(rollFromRow);
     },
     toPublicSnapshot: () => {
       const community = normalizeCommunity(

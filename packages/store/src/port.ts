@@ -32,6 +32,8 @@ export interface CommunityStorePort {
   hasClientEvent(clientEventId: string): boolean;
   insertRoll(roll: RollRecord): void;
   getRoll(id: string): RollRecord | undefined;
+  /** Rolls stored for one character, oldest first. */
+  listRollsForCharacter(characterId: string): RollRecord[];
   toPublicSnapshot(): PublicSnapshot;
   getRelationMap(): RelationMap | undefined;
   putRelationMap(map: RelationMap): void;

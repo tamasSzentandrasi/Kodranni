@@ -41,6 +41,17 @@ function demoStore() {
   return store;
 }
 
+function storeHealingRoll(store: ReturnType<typeof demoStore>, slug: string, id = `heal-${slug}`) {
+  const ch = store.getCharacterBySlug(slug);
+  if (!ch) throw new Error(`unknown character: ${slug}`);
+  store.insertRoll({
+    id,
+    ts: new Date().toISOString(),
+    characterId: ch.id,
+    data: { skill: 'Healing', characterSlug: slug, marks: 0 },
+  });
+}
+
 describe('desk fortunes and myths', () => {
   it('stores a state before founding and founds on confirm', () => {
     const store = demoStore();
@@ -247,6 +258,9 @@ describe('desk sheet', () => {
     expect(store.getCharacterBySlug(slug)?.dying).toBe(true);
     expect(store.getCharacterBySlug(slug)?.harm.Fever).toBe(3);
     expect(() => deskHarmStep(store, slug, 'Fever', -1)).toThrow(/stabilise/i);
+    expect(() => deskStabilise(store, slug)).toThrow(/Healing roll/);
+    expect(store.getCharacterBySlug(slug)?.dying).toBe(true);
+    storeHealingRoll(store, slug);
     deskStabilise(store, slug);
     expect(store.getCharacterBySlug(slug)?.dying).toBe(false);
     expect(store.getCharacterBySlug(slug)?.harm.Fever).toBe(3);
@@ -289,6 +303,39 @@ describe('desk sheet', () => {
     store.close();
   });
 
+  it('R072 refuses to clear Dying without a Healing roll', () => {
+    const store = demoStore();
+    const slug = 'tomaso';
+    const ch = store.getCharacterBySlug(slug)!;
+    ch.dying = true;
+    ch.harm.Fever = 3;
+    store.putCharacter(ch);
+    expect(() => deskStabilise(store, slug)).toThrow(/Healing roll/);
+    expect(store.getCharacterBySlug(slug)?.dying).toBe(true);
+    store.insertRoll({
+      id: 'heal-undone',
+      ts: new Date().toISOString(),
+      characterId: ch.id,
+      data: { skill: 'Healing', characterSlug: slug, marks: 0 },
+    });
+    store.appendEvent({
+      type: 'RollUndone',
+      payload: { rollId: 'heal-undone' },
+    });
+    expect(() => deskStabilise(store, slug)).toThrow(/Healing roll/);
+    store.insertRoll({
+      id: 'heal-kept',
+      ts: new Date().toISOString(),
+      characterId: ch.id,
+      data: { skill: 'Healing', characterSlug: slug, marks: 0 },
+    });
+    deskStabilise(store, slug);
+    const after = store.getCharacterBySlug(slug)!;
+    expect(after.dying).toBe(false);
+    expect(after.harm.Fever).toBe(3);
+    store.close();
+  });
+
   it('records a Trait on stabilise, and an empty name still clears Dying', () => {
     const store = demoStore();
     const slug = 'tomaso';
@@ -297,6 +344,7 @@ describe('desk sheet', () => {
     ch.harm.Fever = 3;
     store.putCharacter(ch);
     const before = store.getCharacterBySlug(slug)!.traits.length;
+    storeHealingRoll(store, slug, 'heal-trait');
     deskStabilise(store, slug, { name: '  Lame left hand  ', note: '  the fever left it  ' });
     const healed = store.getCharacterBySlug(slug)!;
     expect(healed.dying).toBe(false);
@@ -305,6 +353,7 @@ describe('desk sheet', () => {
     expect(healed.traits).toHaveLength(before + 1);
     healed.dying = true;
     store.putCharacter(healed);
+    storeHealingRoll(store, slug, 'heal-empty');
     deskStabilise(store, slug, { name: '   ', note: 'ignored' });
     const again = store.getCharacterBySlug(slug)!;
     expect(again.dying).toBe(false);

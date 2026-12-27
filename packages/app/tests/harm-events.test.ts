@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { openSqliteStore, seedDemoCampaign } from '@kodranni/store';
 import {
   applyHarm,
+  healHarm,
   previewHarm,
   reclaimExertion,
   setSupplies,
@@ -25,6 +26,20 @@ function demoStore() {
 }
 
 describe('harm', () => {
+  it('R018 refuses to lower a Harm track at 3 while Dying', () => {
+    const store = demoStore();
+    const ch = store.getCharacterBySlug('tomaso')!;
+    ch.dying = true;
+    ch.harm.Fever = 3;
+    store.putCharacter(ch);
+    expect(() =>
+      healHarm(store, { characterSlug: 'tomaso', track: 'Fever', points: 1 }),
+    ).toThrow(/stabilise/);
+    expect(store.getCharacterBySlug('tomaso')?.harm.Fever).toBe(3);
+    expect(store.getCharacterBySlug('tomaso')?.dying).toBe(true);
+    store.close();
+  });
+
   it('previews physical points from unopposed with armour ratio', () => {
     const store = demoStore();
     const leifr = store.getCharacterBySlug('jakov')!;
