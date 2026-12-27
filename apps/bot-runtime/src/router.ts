@@ -815,12 +815,12 @@ async function handleCommand(
 
 function harmResultLine(
   applied: { track: string; points: number }[],
-  dying: boolean,
+  enteredDying: boolean,
   track: string,
 ): string {
   if (applied.length > 0) return applied.map((row) => `**${row.track}** +${row.points}`).join(', ');
-  if (dying) return `**${track}** stays at 3. Dying returns.`;
-  return 'No mark landed.';
+  if (enteredDying) return `**${track}** stays at 3. Dying returns.`;
+  return `**${track}** stays at 3.`;
 }
 
 async function handleSelect(
@@ -1016,6 +1016,7 @@ async function handleSelect(
       await ctx.port.replyEphemeral(i, 'Invalid harm apply.');
       return;
     }
+    const wasDying = Boolean(ctx.store.getCharacterBySlug(slug)?.dying);
     const r = applyHarm(ctx.store, {
       characterSlug: slug,
       family,
@@ -1027,7 +1028,7 @@ async function handleSelect(
     });
     await ctx.port.sendCard(i.channelId, {
       title: `Harm applied · ${r.character.name}`,
-      description: harmResultLine(r.applied, r.dying, value),
+      description: harmResultLine(r.applied, !wasDying && r.dying, value),
       accent: 'blood',
       footer: r.dying ? 'Dying' : undefined,
       links: [{ label: 'Live sheet', url: sheetUrl(ctx.liveBaseUrl, r.character.slug) }],
@@ -1310,6 +1311,7 @@ async function handleButton(
       await ctx.port.replyEphemeral(i, 'Invalid harm apply.');
       return;
     }
+    const wasDying = Boolean(ctx.store.getCharacterBySlug(slug)?.dying);
     const r = applyHarm(ctx.store, {
       characterSlug: slug,
       family,
@@ -1321,7 +1323,7 @@ async function handleButton(
     });
     await ctx.port.sendCard(i.channelId, {
       title: `Harm applied · ${r.character.name}`,
-      description: harmResultLine(r.applied, r.dying, track),
+      description: harmResultLine(r.applied, !wasDying && r.dying, track),
       accent: 'blood',
       footer: r.dying ? 'Dying' : undefined,
       links: [

@@ -1243,6 +1243,16 @@ describe('bot router', () => {
     expect(after.dying).toBe(true);
     expect(after.harm.Fever).toBe(3);
     expect(port.cards.at(-1)?.description).toBe('**Fever** stays at 3. Dying returns.');
+    await handleInteraction(ctx, {
+      type: 'button',
+      id: 'harm-full-again',
+      clientEventId: 'harm-full-again',
+      user: { platform: 'discord', accountId: 'st-1', displayName: 'ST' },
+      channelId: 'ch',
+      customId: 'harm-apply:harm-full:physical:Fever:1',
+    });
+    expect(store.getCharacterBySlug('jakov')!.dying).toBe(true);
+    expect(port.cards.at(-1)?.description).toBe('**Fever** stays at 3.');
     store.close();
   });
 
