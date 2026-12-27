@@ -42,6 +42,8 @@ export interface PlayerRollCommand {
   /** Opposed practice context after both rolls exist. */
   opposedMargin?: number;
   lostOpposed?: boolean;
+  /** Dying person this roll is for. The skill is whatever the table chose. */
+  stabiliseFor?: string;
   kind?: 'unopposed' | 'opposed' | 'primitive';
 }
 
@@ -563,6 +565,7 @@ export function executePlayerRoll(
     diedOnRoll,
     sheetBefore,
     ...(tideStep ? { tideStep } : {}),
+    ...(cmd.stabiliseFor ? { stabiliseFor: cmd.stabiliseFor } : {}),
   };
 
   store.insertRoll({

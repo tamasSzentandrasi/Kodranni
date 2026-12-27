@@ -48,7 +48,7 @@ function storeHealingRoll(store: ReturnType<typeof demoStore>, slug: string, id 
     id,
     ts: new Date().toISOString(),
     characterId: ch.id,
-    data: { skill: 'Healing', characterSlug: slug, marks: 0 },
+    data: { skill: 'Herbalism', characterSlug: slug, stabiliseFor: slug, marks: 0 },
   });
 }
 
@@ -258,7 +258,7 @@ describe('desk sheet', () => {
     expect(store.getCharacterBySlug(slug)?.dying).toBe(true);
     expect(store.getCharacterBySlug(slug)?.harm.Fever).toBe(3);
     expect(() => deskHarmStep(store, slug, 'Fever', -1)).toThrow(/stabilise/i);
-    expect(() => deskStabilise(store, slug)).toThrow(/Healing roll/);
+    expect(() => deskStabilise(store, slug)).toThrow(/care roll/);
     expect(store.getCharacterBySlug(slug)?.dying).toBe(true);
     storeHealingRoll(store, slug);
     deskStabilise(store, slug);
@@ -310,24 +310,24 @@ describe('desk sheet', () => {
     ch.dying = true;
     ch.harm.Fever = 3;
     store.putCharacter(ch);
-    expect(() => deskStabilise(store, slug)).toThrow(/Healing roll/);
+    expect(() => deskStabilise(store, slug)).toThrow(/care roll/);
     expect(store.getCharacterBySlug(slug)?.dying).toBe(true);
     store.insertRoll({
       id: 'heal-undone',
       ts: new Date().toISOString(),
       characterId: ch.id,
-      data: { skill: 'Healing', characterSlug: slug, marks: 0 },
+      data: { skill: 'Healing', stabiliseFor: slug, marks: 0 },
     });
     store.appendEvent({
       type: 'RollUndone',
       payload: { rollId: 'heal-undone' },
     });
-    expect(() => deskStabilise(store, slug)).toThrow(/Healing roll/);
+    expect(() => deskStabilise(store, slug)).toThrow(/care roll/);
     store.insertRoll({
       id: 'heal-kept',
       ts: new Date().toISOString(),
       characterId: ch.id,
-      data: { skill: 'Healing', characterSlug: slug, marks: 0 },
+      data: { skill: 'Herbalism', stabiliseFor: slug, marks: 0 },
     });
     deskStabilise(store, slug);
     const after = store.getCharacterBySlug(slug)!;

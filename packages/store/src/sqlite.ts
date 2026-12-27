@@ -314,6 +314,16 @@ export function openSqliteStore(path: string): CommunityStorePort {
         .all(characterId) as RollRow[];
       return rows.map(rollFromRow);
     },
+    listRollsForPatient: (patientSlug) => {
+      const rows = db
+        .prepare(
+          `SELECT id, ts, character_id, parent_roll_id, data FROM rolls
+           WHERE json_extract(data, '$.stabiliseFor') = ?
+           ORDER BY ts, id`,
+        )
+        .all(patientSlug) as RollRow[];
+      return rows.map(rollFromRow);
+    },
     toPublicSnapshot: () => {
       const community = normalizeCommunity(
         JSON.parse(

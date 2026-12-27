@@ -51,7 +51,7 @@ export interface SessionDeskModel {
   bound: { name: string; displayName: string }[];
   /** Throws waiting on the Session tab. The die was thrown on the table. */
   leaps?: { slug: string; name: string; mode: 'standard' | 'short'; omen: number; pool: string[]; picked: string[] }[];
-  /** People at Dying. The Healing roll is posted. The Trait is recorded here. */
+  /** People at Dying. A roll is posted for them. The Trait is recorded here. */
   dying?: { slug: string; name: string; tracks: string[] }[];
 }
 
@@ -631,7 +631,7 @@ function stabilise(model: SessionDeskModel): string {
           .join('');
   return `<section class="kod-plate" data-session-stabilise>
     <h2 class="session-head">Dying</h2>
-    <p>Someone else rolls Resolve + Healing on the table. The Trait is written here. Dying clears. The track stays at 3.</p>
+    <p>Someone else posts a roll for them, the same as any other roll. The Storyteller lifts Dying on that result. The Trait is written here. The track stays at 3.</p>
     <div data-stab-body>${body}</div>
   </section>`;
 }

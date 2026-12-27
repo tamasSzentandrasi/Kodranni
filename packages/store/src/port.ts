@@ -34,6 +34,8 @@ export interface CommunityStorePort {
   getRoll(id: string): RollRecord | undefined;
   /** Rolls stored for one character, oldest first. */
   listRollsForCharacter(characterId: string): RollRecord[];
+  /** Rolls opened for this Dying person, oldest first. */
+  listRollsForPatient(patientSlug: string): RollRecord[];
   toPublicSnapshot(): PublicSnapshot;
   getRelationMap(): RelationMap | undefined;
   putRelationMap(map: RelationMap): void;
