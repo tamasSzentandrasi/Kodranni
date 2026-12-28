@@ -6113,8 +6113,6 @@ body.is-map .kod-cmap__focus {
 
 .member.cmap-plate--dead {
   background: none;
-  opacity: 1;
-  filter: none;
 }
 
 .member.cmap-plate--dead::before,
