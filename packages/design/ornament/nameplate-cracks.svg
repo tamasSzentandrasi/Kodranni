@@ -1,15 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 100" fill="none" role="img" aria-hidden="true">
   <title>Cracks on a dead nameplate</title>
-  <polygon points="102,16 178,14 150,50" fill="#070605"/>
-  <polygon points="430,14 492,16 468,42" fill="#070605"/>
-  <path d="M150 50 L196 66 L228 42 L252 70" stroke="#0c0a09" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M196 66 L178 84" stroke="#0c0a09" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M228 42 L246 24" stroke="#0c0a09" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M252 70 L300 78 L352 72 L404 80 L456 74" stroke="#0c0a09" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M352 72 L368 52" stroke="#0c0a09" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M468 42 L430 58 L454 78 L400 66" stroke="#0c0a09" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M430 58 L412 86" stroke="#0c0a09" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M150 50 L196 66 L228 42 L252 70" stroke="#f7f1e6" stroke-width="0.7" stroke-linejoin="round"/>
-  <path d="M468 42 L430 58 L454 78 L400 66" stroke="#f7f1e6" stroke-width="0.7" stroke-linejoin="round"/>
-  <path d="M252 70 L300 78 L352 72 L404 80 L456 74" stroke="#f7f1e6" stroke-width="0.55" stroke-linejoin="round"/>
+  <polygon points="104,16 162,12 154,24 188,18 168,40 146,32 122,52 108,36" fill="#070605"/>
+  <polyline points="122,52 146,32 168,40 154,24" fill="none" stroke="#efe6d8" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M146 32 L196 26 L214 44 L188 58 L210 70" fill="none" stroke="#0c0a09" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M196 26 L214 44 L188 58" fill="none" stroke="#f3ecdf" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M214 44 L236 34" fill="none" stroke="#0c0a09" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M188 58 L166 74 L184 86" fill="none" stroke="#0c0a09" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M122 52 L148 64 L136 82" fill="none" stroke="#0c0a09" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="430,12 492,10 508,24 486,22 518,36 492,44 468,30 450,34" fill="#070605"/>
+  <polyline points="468,30 492,44 486,22" fill="none" stroke="#efe6d8" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M468 30 L436 38 L452 54 L418 62" fill="none" stroke="#0c0a09" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M436 38 L452 54" fill="none" stroke="#f3ecdf" stroke-width="0.85" stroke-linecap="round"/>
+  <path d="M452 54 L470 72 L448 86" fill="none" stroke="#0c0a09" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M436 38 L418 24" fill="none" stroke="#0c0a09" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M210 82 L268 76 L330 84 L392 76 L446 82" fill="none" stroke="#0c0a09" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M330 84 L342 70" fill="none" stroke="#0c0a09" stroke-width="1.6" stroke-linecap="round"/>
 </svg>
