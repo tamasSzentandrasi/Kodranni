@@ -84,7 +84,7 @@
         el.setAttribute('data-rating', String(raw));
         el.setAttribute('aria-label', name + ' ' + roman(raw));
         const mark = el.querySelector('[data-roman]');
-        if (mark) mark.textContent = roman(raw);
+        if (mark) mark.setAttribute('data-rank', String(raw));
         const val = el.closest('.found-row__val');
         if (!val) return;
         let note = val.querySelector('[data-effective]');
@@ -262,7 +262,7 @@
         if (next === raw) return;
         el.setAttribute('data-rating', String(next));
         const mark = el.querySelector('[data-roman]');
-        if (mark) mark.textContent = roman(next);
+        if (mark) mark.setAttribute('data-rank', String(next));
         send({
           op: 'foundation',
           slug: slug,

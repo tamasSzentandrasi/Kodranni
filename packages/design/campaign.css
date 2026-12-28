@@ -3332,9 +3332,9 @@ a.member--pc:visited {
   display: inline-grid;
   place-items: center;
   margin: 0;
-  width: 2.35rem;
-  min-width: 2.35rem;
-  height: 2rem;
+  width: 1.85rem;
+  min-width: 1.85rem;
+  height: 2.85rem;
   padding: 0;
   border: 1px solid var(--kod-frame);
   border-left: 3px solid var(--kod-blood);
@@ -3352,6 +3352,45 @@ a.member--pc:visited {
 .found-row__spend::before,
 .found-row__spend::after {
   content: none;
+}
+
+.found-pool {
+  display: grid;
+  grid-template-rows: 0.7rem repeat(3, 0.42rem);
+  gap: 2px;
+  width: 1.05rem;
+  justify-items: center;
+  align-items: stretch;
+}
+
+.found-pool__star {
+  width: 0.78rem;
+  height: 0.7rem;
+  margin-bottom: -0.12rem;
+  color: transparent;
+}
+
+.found-pool[data-rank='4'] .found-pool__star {
+  color: #f0d48a;
+  filter: drop-shadow(0 0 3px rgb(240 212 138 / 0.95));
+}
+
+.found-pool__level {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--kod-silver) 28%, transparent);
+  background: rgb(8 6 6 / 0.65);
+  box-shadow: inset 0 1px 0 rgb(255 248 236 / 0.06);
+}
+
+.found-pool[data-rank='1'] .found-pool__level:nth-child(4),
+.found-pool[data-rank='2'] .found-pool__level:nth-child(n + 3),
+.found-pool[data-rank='3'] .found-pool__level,
+.found-pool[data-rank='4'] .found-pool__level {
+  border-color: color-mix(in srgb, var(--kod-blood-bright) 70%, #1a0808);
+  background: linear-gradient(180deg, #e23a42 0%, #8d1820 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 220 220 / 0.35),
+    inset 0 -1px 0 rgb(0 0 0 / 0.35);
 }
 
 .found-row__spend:hover,

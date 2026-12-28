@@ -241,7 +241,7 @@
           if (btn instanceof HTMLElement && typeof raw === 'number') {
             btn.setAttribute('data-rating', String(raw));
             const mark = btn.querySelector('[data-roman]');
-            if (mark) mark.textContent = ROMAN[raw] || String(raw);
+            if (mark) mark.setAttribute('data-rank', String(raw));
           }
         }
       }
@@ -501,7 +501,7 @@
       if (typeof raw === 'number') {
         btn.setAttribute('data-rating', String(raw));
         const mark = btn.querySelector('[data-roman]');
-        if (mark) mark.textContent = ROMAN[raw] || String(raw);
+        if (mark) mark.setAttribute('data-rank', String(raw));
       }
       setBudget(data.creation);
       paintRails(data);
@@ -1108,7 +1108,7 @@
           if (btn instanceof HTMLElement && typeof raw === 'number') {
             btn.setAttribute('data-rating', String(raw));
             const mark = btn.querySelector('[data-roman]');
-            if (mark) mark.textContent = ROMAN[raw] || String(raw);
+            if (mark) mark.setAttribute('data-rank', String(raw));
           }
         }
       }
