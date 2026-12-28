@@ -69,3 +69,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N053 | Review of opposed Practice | `notes/N053.md` |
 | N056 | Review of the nameplate cracks | `notes/N056.md` |
 | N058 | Review of cracks without missing glass | `notes/N058.md` |
+| N060 | Review of the inverted dead plate | `notes/N060.md` |
