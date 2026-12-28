@@ -38,6 +38,7 @@ import {
   type RelationMap,
 } from '@kodranni/store';
 import { addHallNpc } from './creation.js';
+import { exertionAtZeroKills } from './exertion-death.js';
 import { stEditCharacter, type StEditCharacterPatch } from './creation.js';
 import { fortuneLevels, setStartingFortunes } from './events.js';
 
@@ -997,7 +998,12 @@ export function deskExertion(store: CommunityStorePort, slug: string, current: n
   if (!ch) throw new Error(`unknown character: ${slug}`);
   const max = ch.exertion?.max ?? 0;
   const value = Math.max(0, Math.min(max, Math.round(current)));
-  return deskEditCharacter(store, slug, { exertionCurrent: value });
+  const patch: StEditCharacterPatch = { exertionCurrent: value };
+  if (exertionAtZeroKills(ch.dying, value)) {
+    patch.status = 'dead';
+    patch.dying = false;
+  }
+  return deskEditCharacter(store, slug, patch);
 }
 
 export function deskClaimEcho(

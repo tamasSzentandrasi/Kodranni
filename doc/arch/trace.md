@@ -25,7 +25,7 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | R019 | | `deskStabilise` |
 | R020 | | `executePlayerRoll` |
 | R021 | | `executePlayerRoll` |
-| R022 | | `executePlayerRoll`, `deskExertion`, `setExertion`, `nudgeExertion` |
+| R022 | `R022 deskExertion kills at Exertion 0 while Dying`, `R022 setExertion kills at Exertion 0 while Dying`, `R022 nudgeExertion kills at Exertion 0 while Dying` | `executePlayerRoll`, `deskExertion`, `setExertion`, `nudgeExertion` |
 | R023 | | `deskEditCharacter`, `applyHarm` |
 | R024 | | `resolveRoll` |
 | R025 | | `practiceGain` |

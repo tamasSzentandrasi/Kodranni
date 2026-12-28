@@ -318,4 +318,34 @@ describe('rest groups and supplies', () => {
     expect(topped.exertion.current).toBe(topped.exertion.max);
     store.close();
   });
+
+  it('R022 setExertion kills at Exertion 0 while Dying', () => {
+    const store = demoStore();
+    const jakov = store.getCharacterBySlug('jakov');
+    if (!jakov) throw new Error('jakov missing');
+    jakov.dying = true;
+    jakov.exertion.current = 2;
+    store.putCharacter(jakov);
+    setExertion(store, { characterSlug: 'jakov', current: 0 });
+    const dead = store.getCharacterBySlug('jakov');
+    expect(dead?.status).toBe('dead');
+    expect(dead?.dying).toBe(false);
+    expect(dead?.exertion.current).toBe(0);
+    store.close();
+  });
+
+  it('R022 nudgeExertion kills at Exertion 0 while Dying', () => {
+    const store = demoStore();
+    const jakov = store.getCharacterBySlug('jakov');
+    if (!jakov) throw new Error('jakov missing');
+    jakov.dying = true;
+    jakov.exertion.current = 1;
+    store.putCharacter(jakov);
+    nudgeExertion(store, { slugs: ['jakov'], delta: -1 });
+    const dead = store.getCharacterBySlug('jakov');
+    expect(dead?.status).toBe('dead');
+    expect(dead?.dying).toBe(false);
+    expect(dead?.exertion.current).toBe(0);
+    store.close();
+  });
 });
