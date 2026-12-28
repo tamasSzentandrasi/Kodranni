@@ -49,6 +49,40 @@ describe('practiceGain', () => {
     expect(r.gained).toBe(2);
   });
 
+  it('R029 a Marks margin of 0 adds no Practice', () => {
+    const r = practiceGain({
+      kind: 'opposed',
+      usedSkill: true,
+      exertionSpent: true,
+      marks: 2,
+      failures: 0,
+      margin: 0,
+      lostOpposed: true,
+    });
+    expect(r.gained).toBe(0);
+  });
+
+  it('R033 an opposed loss with Exertion spent adds the absolute difference and 2', () => {
+    const byOne = practiceGain({
+      kind: 'opposed',
+      usedSkill: true,
+      exertionSpent: true,
+      marks: 1,
+      failures: 0,
+      margin: -1,
+    });
+    expect(byOne.gained).toBe(3);
+    const twoToFour = practiceGain({
+      kind: 'opposed',
+      usedSkill: true,
+      exertionSpent: true,
+      marks: 2,
+      failures: 0,
+      margin: 2 - 4,
+    });
+    expect(twoToFour.gained).toBe(4);
+  });
+
   it('opposed: margin 0 → no automatic margin Practice', () => {
     const r = practiceGain({
       kind: 'opposed',

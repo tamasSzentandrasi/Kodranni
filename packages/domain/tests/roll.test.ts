@@ -73,6 +73,25 @@ describe('resolveRoll', () => {
     expect(r.practiceReasons).toEqual(['unopposed_more_failures_plus_2']);
   });
 
+  it('R033 resolveRoll passes the Marks difference', () => {
+    const r = resolveRoll({
+      foundation: 1,
+      skill: 0,
+      exertionDice: 0,
+      emptyExertion: false,
+      decadence: false,
+      overCapEchoInvolved: false,
+      dieTier: 8,
+      kind: 'opposed',
+      exertionSpent: true,
+      opponentMarks: 2,
+      lostOpposed: false,
+      rng: scripted([6, 9], [8, 20]),
+    });
+    expect(r.marks).toBe(1);
+    expect(r.practiceGained).toBe(3);
+  });
+
   it('primitive grants no practice', () => {
     const r = resolveRoll({
       foundation: 3,

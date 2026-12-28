@@ -32,11 +32,11 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | R026 | | `practiceGain` |
 | R027 | | `practiceGain` |
 | R028 | | `practiceGain` |
-| R029 | | `practiceGain` |
+| R029 | `R029 a Marks margin of 0 adds no Practice` | `practiceGain` |
 | R030 | | `practiceGain` |
 | R031 | | `practiceGain` |
 | R032 | | `practiceGain` |
-| R033 | | `practiceGain` |
+| R033 | `R033 an opposed loss with Exertion spent adds the absolute difference and 2`, `R033 resolveRoll passes the Marks difference` | `practiceGain`, `resolveRoll` |
 | R034 | | `basePracticeThreshold` |
 | R035 | | `practiceThreshold` |
 | R036 | | `absorbPractice` |
