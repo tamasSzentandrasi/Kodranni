@@ -18,7 +18,7 @@ export interface PracticeInput {
   failures: number;
   /** Opposed only: marks − opponent marks. */
   margin?: number;
-  /** Opposed only: did this character lose (margin < 0)? */
+  /** Ignored. A loss is a margin below 0. */
   lostOpposed?: boolean;
 }
 
@@ -37,14 +37,15 @@ export function practiceGain(input: PracticeInput): PracticeResult {
 
   if (input.kind === 'opposed') {
     const margin = input.margin ?? 0;
-    const lost = input.lostOpposed === true;
     if (margin === 0) {
       reasons.push('margin_zero_no_auto');
-    } else if (input.exertionSpent) {
+      return { gained, reasons };
+    }
+    if (input.exertionSpent) {
       gained += Math.abs(margin);
       reasons.push('opposed_margin_with_exertion');
     }
-    if (lost) {
+    if (margin < 0) {
       gained += 2;
       reasons.push('opposed_loss_plus_2');
     }

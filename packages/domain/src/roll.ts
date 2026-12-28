@@ -9,6 +9,8 @@ export interface ResolveRollInput extends PoolInput {
   exertionSpent: boolean;
   /** Opposed margin for practice (this side marks − other). */
   opposedMargin?: number;
+  /** The other side’s Marks. When set, the margin is this roll’s Marks minus this number. */
+  opponentMarks?: number;
   lostOpposed?: boolean;
   rng: Rng;
   /** Optional scene Omen faces that fire Consequence (plus defaults 7, 13). */
@@ -64,8 +66,8 @@ export function resolveRoll(input: ResolveRollInput): ResolveRollResult {
           exertionSpent: input.exertionSpent,
           marks,
           failures,
-          margin: input.opposedMargin,
-          lostOpposed: input.lostOpposed,
+          margin:
+            input.opponentMarks !== undefined ? marks - input.opponentMarks : input.opposedMargin,
         });
 
   return {
