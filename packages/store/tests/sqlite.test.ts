@@ -34,6 +34,21 @@ describe('sqlite store', () => {
     seedDemoCampaign(store);
     expect(store.getCharacterBySlug('vito')).toBeDefined();
     expect(store.getCommunity().fortunes.vitality).toBe(0);
+    const again = seedDemoCampaign(store);
+    expect(again.character.id).toBe(store.getCharacterBySlug('tomaso')?.id);
+    expect(store.getCharacterById(again.character.id)?.slug).toBe('tomaso');
+    store.close();
+  });
+
+  it('second seed writes the hall when the community row has no demo characters', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kodranni-store-'));
+    dirs.push(dir);
+    const store = openSqliteStore(join(dir, 'community.sqlite'));
+    store.putCommunity(emptyCommunity('custom', 'Custom'));
+    seedDemoCampaign(store);
+    expect(store.getCharacterBySlug('tomaso')).toBeDefined();
+    expect(store.getCommunity().slug).toBe('aspalath');
+    expect((store.getCommunity().placements ?? []).length).toBeGreaterThan(0);
     store.close();
   });
 
