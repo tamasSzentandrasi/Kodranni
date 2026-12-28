@@ -69,3 +69,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N053 | Review of opposed Practice | `notes/N053.md` |
 | N054 | Review of Foundation 0 and 4 | `notes/N054.md` |
 | N055 | Review of the foundation pool mark | `notes/N055.md` |
+| N057 | Review of the Roman star mark | `notes/N057.md` |
