@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 100" fill="none">
+  <polygon points="108,20 168,18 146,46" fill="#0c0a09"/>
+  <path d="M146 46 L188 62 L214 44 L236 66" stroke="#14110e" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M188 62 L174 78" stroke="#14110e" stroke-width="1.15" stroke-linecap="round"/>
+  <path d="M214 44 L232 30" stroke="#14110e" stroke-width="1" stroke-linecap="round"/>
+  <path d="M236 66 L268 74 L310 70 L360 76 L410 68 L448 76" stroke="#14110e" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M360 76 L372 58" stroke="#14110e" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M470 22 L434 42 L456 66 L412 54" stroke="#14110e" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M434 42 L418 74" stroke="#14110e" stroke-width="1" stroke-linecap="round"/>
+  <path d="M146 46 L188 62 L214 44 L236 66" stroke="#f7f1e6" stroke-width="0.45" stroke-linejoin="round" opacity="0.8"/>
+  <path d="M470 22 L434 42 L456 66 L412 54" stroke="#f7f1e6" stroke-width="0.45" stroke-linejoin="round" opacity="0.8"/>
+</svg>

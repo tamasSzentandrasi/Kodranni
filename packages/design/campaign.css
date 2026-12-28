@@ -6111,23 +6111,36 @@ body.is-map .kod-cmap__focus {
   font-size: 0.78rem;
 }
 
-.cmap-plate--dead {
-  opacity: 0.74;
-  filter: grayscale(0.6);
+.member.cmap-plate--dead {
+  background: none;
+  opacity: 1;
+  filter: none;
+}
+
+.member.cmap-plate--dead::before,
+.member.cmap-plate--dead::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.member.cmap-plate--dead::before {
+  z-index: 0;
+  background: var(--kod-nameplate) center / 100% 100% no-repeat;
+  filter: grayscale(0.55) brightness(0.92);
+}
+
+.member.cmap-plate--dead::after {
+  z-index: 2;
+  background: url('./ornament/nameplate-cracks.svg') center / 100% 100% no-repeat;
 }
 
 .cmap-plate--dead .member__name {
-  color: #3c3a38;
+  color: #14110e;
   text-shadow:
-    0 0 0.18rem #e7e4de,
-    0 0 0.4rem #e7e4de;
-}
-
-.cmap-plate--dead.member[data-lit],
-.cmap-plate--dead.member.is-lit {
-  filter:
-    grayscale(0.6)
-    drop-shadow(0 0 3px hsl(0 0% 70% / 0.35));
+    0 0 0.16rem #f6f1e6,
+    0 0 0.4rem #f6f1e6;
 }
 
 .kod-cmap__cats {
