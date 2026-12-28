@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { mulberry32 } from '@kodranni/domain';
+import { mulberry32, practiceThreshold } from '@kodranni/domain';
 import { openSqliteStore, seedDemoCampaign } from '@kodranni/store';
 import {
   PREP_FOUNDATION_POINTS,
@@ -709,6 +709,49 @@ describe('lock / unlock / multi focus', () => {
         characterSlug: guest.slug,
       }),
     ).toThrow(/not bound/);
+    store.close();
+  });
+});
+
+describe('Foundation 0 and 4', () => {
+  it('R060 R061 stores Foundation 0 and 4 and the Practice bar doubles 0 and halves 4', () => {
+    const store = emptyStore();
+    const { character } = startCreateFromBot(store, {
+      platform: 'discord',
+      accountId: 'u-found',
+      displayName: 'Mara',
+      name: 'Mara Reed',
+    });
+    const sheet = store.getCharacterBySlug(character.slug);
+    if (!sheet) throw new Error('sheet missing');
+    sheet.traits = [{ name: 'Born to the quay' }];
+    store.putCharacter(sheet);
+    spendFoundation(store, { characterSlug: character.slug, foundation: 'Resolve' });
+    spendFoundation(store, { characterSlug: character.slug, foundation: 'Resolve' });
+    expect(() =>
+      spendFoundation(store, {
+        characterSlug: character.slug,
+        foundation: 'Resolve',
+        toRating: 4,
+      }),
+    ).toThrow(/ST\+Trait/);
+    const atFour = spendFoundation(store, {
+      characterSlug: character.slug,
+      foundation: 'Resolve',
+      toRating: 4,
+      approved: true,
+    });
+    expect(atFour.foundations.Resolve).toBe(4);
+    const atZero = spendFoundation(store, {
+      characterSlug: character.slug,
+      foundation: 'Guile',
+      toRating: 0,
+      approved: true,
+    });
+    expect(atZero.foundations.Guile).toBe(0);
+    const stored = store.getCharacterBySlug(character.slug);
+    expect(practiceThreshold(1, stored?.foundations.Guile ?? -1)).toBe(practiceThreshold(1, 1));
+    expect(practiceThreshold(1, stored?.foundations.Resolve ?? -1)).toBe(practiceThreshold(1, 3));
     store.close();
   });
 });
