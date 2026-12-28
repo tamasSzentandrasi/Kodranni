@@ -60,3 +60,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N044 | Review of the stored Trait list | `notes/N044.md` |
 | N045 | Review of the dead character on the map | `notes/N045.md` |
 | N046 | Review of the faded dead plate | `notes/N046.md` |
+| N047 | Review of the cracked dead plate | `notes/N047.md` |
