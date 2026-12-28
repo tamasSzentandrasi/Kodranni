@@ -7,6 +7,7 @@ import { createDiscordAdapter, createDiscordHttpAdapter } from '@kodranni/adapte
 import { createFluxerAdapter, type FluxerSocket } from '@kodranni/adapter-fluxer';
 import {
   DEMO_SLUG,
+  applyCampaignDiscordEnv,
   applyCampaignFluxerEnv,
   defaultCampaignTomlPath,
   ensureCampaignRuntime,
@@ -67,10 +68,10 @@ export async function startBotRuntime(opts?: { mode?: BotMode }): Promise<BotHan
   try {
     const cfg = await readCampaignConfig(defaultCampaignTomlPath(slug));
     applyCampaignFluxerEnv(cfg);
+    applyCampaignDiscordEnv(cfg);
     storePath = storePath ?? cfg.storePath;
     publicUrl = publicUrl ?? cfg.edgeUrl ?? cfg.publicBaseUrl;
-    discordStorytellerRoleId =
-      cfg.discordStorytellerRoleId ?? process.env.DISCORD_STORYTELLER_ROLE_ID?.trim();
+    discordStorytellerRoleId = process.env.DISCORD_STORYTELLER_ROLE_ID?.trim();
     fluxerStorytellerRoleId =
       cfg.fluxerStorytellerRoleId ?? process.env.FLUXER_STORYTELLER_ROLE_ID?.trim();
     edgeUrl = edgeUrl ?? cfg.edgeControlUrl ?? cfg.edgeUrl;
