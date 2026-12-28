@@ -142,6 +142,10 @@ export function openSqliteStore(path: string): CommunityStorePort {
     },
     putCharacter: (c) => {
       const normalized = refreshCharacterDerived({ ...c });
+      const existing = db.prepare(`SELECT id FROM characters WHERE slug = ?`).get(normalized.slug) as
+        | { id: string }
+        | undefined;
+      if (existing) normalized.id = existing.id;
       db.prepare(
         `INSERT INTO characters (id, slug, name, kind, status, data)
          VALUES (?, ?, ?, ?, ?, ?)

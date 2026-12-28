@@ -1294,13 +1294,16 @@ export function seedDemoCampaign(
   const { community, characters } = buildDemoHall();
   community.slug = slug;
   community.name = name;
-  store.putCommunity(community);
+  const demoPresent = characters.some((ch) => store.getCharacterBySlug(ch.slug));
+  if (!demoPresent) store.putCommunity(community);
   for (const ch of characters) store.putCharacter(ch);
   store.putRelationMap(ASPALATH_RELATION_MAP);
   store.appendEvent({
     type: 'CampaignSeeded',
     payload: { slug, seed: DEMO_SEED_ID },
   });
-  const tomaso = characters.find((c) => c.slug === 'tomaso')!;
-  return { community, character: tomaso };
+  const stored = store.getCommunity();
+  const tomaso = store.getCharacterBySlug('tomaso');
+  if (!tomaso) throw new Error('tomaso missing');
+  return { community: stored, character: tomaso };
 }
