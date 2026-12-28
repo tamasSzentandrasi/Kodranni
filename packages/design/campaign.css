@@ -3335,6 +3335,8 @@ a.member--pc:visited {
   width: 2.35rem;
   min-width: 2.35rem;
   height: 2rem;
+  position: relative;
+  overflow: visible;
   padding: 0;
   border: 1px solid var(--kod-frame);
   border-left: 3px solid var(--kod-blood);

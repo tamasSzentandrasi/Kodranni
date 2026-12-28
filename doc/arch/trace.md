@@ -63,8 +63,8 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | R057 | `R057 every roll includes the Omen die` | `resolveRoll` |
 | R058 | `R058 faces 7 and 13 stay Consequences when the scene list names them` | `resolveRoll` |
 | R059 | | `completeMemberPlacements` |
-| R060 | | `practiceThreshold` |
-| R061 | | `spendFoundation` |
+| R060 | `R060 R061 stores Foundation 0 and 4 and the Practice bar doubles 0 and halves 4` | `practiceThreshold` |
+| R061 | `R060 R061 stores Foundation 0 and 4 and the Practice bar doubles 0 and halves 4` | `spendFoundation` |
 | R062 | | `absorbPractice` |
 | R063 | | `countFailures` |
 | R064 | | `degradePool` |
