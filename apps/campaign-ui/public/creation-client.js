@@ -241,11 +241,7 @@
           if (btn instanceof HTMLElement && typeof raw === 'number') {
             btn.setAttribute('data-rating', String(raw));
             const mark = btn.querySelector('[data-roman]');
-            if (mark) {
-              mark.setAttribute('data-rank', String(raw));
-              const num = mark.querySelector('.found-mark__num');
-              if (num) num.textContent = raw === 4 ? 'III' : ROMAN[raw] || String(raw);
-            }
+            if (mark) mark.textContent = ROMAN[raw] || String(raw);
           }
         }
       }
@@ -505,11 +501,7 @@
       if (typeof raw === 'number') {
         btn.setAttribute('data-rating', String(raw));
         const mark = btn.querySelector('[data-roman]');
-        if (mark) {
-          mark.setAttribute('data-rank', String(raw));
-          const num = mark.querySelector('.found-mark__num');
-          if (num) num.textContent = raw === 4 ? 'III' : ROMAN[raw] || String(raw);
-        }
+        if (mark) mark.textContent = ROMAN[raw] || String(raw);
       }
       setBudget(data.creation);
       paintRails(data);
@@ -1116,11 +1108,7 @@
           if (btn instanceof HTMLElement && typeof raw === 'number') {
             btn.setAttribute('data-rating', String(raw));
             const mark = btn.querySelector('[data-roman]');
-            if (mark) {
-              mark.setAttribute('data-rank', String(raw));
-              const num = mark.querySelector('.found-mark__num');
-              if (num) num.textContent = raw === 4 ? 'III' : ROMAN[raw] || String(raw);
-            }
+            if (mark) mark.textContent = ROMAN[raw] || String(raw);
           }
         }
       }

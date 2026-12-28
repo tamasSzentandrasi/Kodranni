@@ -3356,30 +3356,6 @@ a.member--pc:visited {
   content: none;
 }
 
-.found-mark {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.4rem;
-  line-height: 1;
-}
-
-.found-mark__star {
-  position: absolute;
-  top: -0.55rem;
-  left: 50%;
-  width: 0.48rem;
-  height: 0.48rem;
-  transform: translateX(-50%);
-  color: transparent;
-  pointer-events: none;
-}
-
-.found-mark[data-rank='4'] .found-mark__star {
-  color: #f0d48a;
-  filter: drop-shadow(0 0 2px rgb(240 212 138 / 0.9));
-}
-
 .found-row__spend:hover,
 .found-row__spend:focus-visible {
   outline: none;

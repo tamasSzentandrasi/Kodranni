@@ -99,13 +99,10 @@ export function roman(n: number): string {
   return ['∅', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] ?? String(n);
 }
 
-/** Rank 4 uses the III mark, with a star. Rank 0 is ∅. */
+/** Rank 0 is ∅. Rank 4 is IV. */
 export function foundationPool(rank: number): string {
   const n = Math.max(0, Math.min(4, Math.round(rank)));
-  const numeral = ['∅', 'I', 'II', 'III', 'III'][n] ?? String(n);
-  const star =
-    '<svg class="found-mark__star" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,0.4 7.45,4.15 11.5,4.35 8.35,6.9 9.4,10.9 6,8.75 2.6,10.9 3.65,6.9 0.5,4.35 4.55,4.15" fill="currentColor"></polygon></svg>';
-  return `<span class="found-mark" data-roman data-rank="${n}">${star}<span class="found-mark__num">${numeral}</span></span>`;
+  return `<span data-roman>${roman(n)}</span>`;
 }
 
 export function harmPips(n: number, max = 3): boolean[] {
