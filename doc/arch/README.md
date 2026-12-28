@@ -62,3 +62,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N046 | Review of the faded dead plate | `notes/N046.md` |
 | N047 | Review of the cracked dead plate | `notes/N047.md` |
 | N048 | Review of the living plate glow | `notes/N048.md` |
+| N049 | Review of the stronger plate contrast | `notes/N049.md` |
