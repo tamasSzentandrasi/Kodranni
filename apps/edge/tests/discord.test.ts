@@ -68,7 +68,13 @@ describe('Discord HTTP', () => {
     const { pubHex, privateKey } = keypair();
     const kv = new MemoryKv();
     await kv.put('campaign:aspalath:origin', 'http://127.0.0.1:9');
-    const body = JSON.stringify({ type: 2, id: 'ix-replay-once', data: { name: 'roll' } });
+    await kv.put('guild:9', 'aspalath');
+    const body = JSON.stringify({
+      type: 2,
+      id: 'ix-replay-once',
+      guild_id: '9',
+      data: { name: 'roll' },
+    });
     const ts = String(Math.floor(Date.now() / 1000));
     const env = {
       CAMPAIGNS: kv,
@@ -145,9 +151,25 @@ describe('Discord HTTP', () => {
     expect(json.data.choices.map((c) => c.value)).toEqual(['Jakov Bracco']);
   });
 
+  it('replies that an unbound server is not a table', async () => {
+    const { pubHex, privateKey } = keypair();
+    const kv = new MemoryKv();
+    const body = JSON.stringify({ type: 2, guild_id: '1', data: { name: 'roll' } });
+    const res = await handleEdgeRequest(signedRequest(privateKey, body), {
+      CAMPAIGNS: kv,
+      DEVICE_KEYS: new MemoryKv(),
+      DEFAULT_CAMPAIGN: 'vardmark',
+      DISCORD_PUBLIC_KEY: pubHex,
+    } as EdgeEnv);
+    const json = (await res.json()) as { type: number; data: { content: string } };
+    expect(json.type).toBe(4);
+    expect(json.data.content).toContain('not bound to a Kodranni table');
+  });
+
   it('replies dark when origin is unset', async () => {
     const { pubHex, privateKey } = keypair();
     const kv = new MemoryKv();
+    await kv.put('guild:1', 'vardmark');
     const body = JSON.stringify({ type: 2, guild_id: '1', data: { name: 'roll' } });
     const res = await handleEdgeRequest(signedRequest(privateKey, body), {
       CAMPAIGNS: kv,
