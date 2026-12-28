@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 100" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 100" fill="none" role="img" aria-hidden="true">
+  <title>Cracks on a dead nameplate</title>
   <polygon points="102,16 178,14 150,50" fill="#070605"/>
   <polygon points="430,14 492,16 468,42" fill="#070605"/>
   <path d="M150 50 L196 66 L228 42 L252 70" stroke="#0c0a09" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
