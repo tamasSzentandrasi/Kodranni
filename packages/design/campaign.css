@@ -6141,6 +6141,26 @@ body.is-map .kod-cmap__focus {
     0 0 0.4rem #f6f1e6;
 }
 
+@keyframes cmap-living-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 1px hsl(38 28% 78% / 0.08));
+  }
+  50% {
+    filter: drop-shadow(0 0 3px hsl(38 32% 82% / 0.2));
+  }
+}
+
+.member.cmap-plate:not(.cmap-plate--dead):not(.cmap-plate--bare):not(.cmap-plate--faction):not([data-lit]):not(.is-lit) {
+  animation: cmap-living-glow 7.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member.cmap-plate:not(.cmap-plate--dead):not(.cmap-plate--bare):not(.cmap-plate--faction):not([data-lit]):not(.is-lit) {
+    animation: none;
+  }
+}
+
 .kod-cmap__cats {
   display: flex;
   flex-wrap: wrap;
