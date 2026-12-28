@@ -22,6 +22,21 @@ afterEach(() => {
 });
 
 describe('sqlite store', () => {
+  it('second seed restores a deleted slug and keeps vitality', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'kodranni-store-'));
+    dirs.push(dir);
+    const store = openSqliteStore(join(dir, 'community.sqlite'));
+    seedDemoCampaign(store);
+    store.deleteCharacter('vito');
+    const community = store.getCommunity();
+    community.fortunes.vitality = 0;
+    store.putCommunity(community);
+    seedDemoCampaign(store);
+    expect(store.getCharacterBySlug('vito')).toBeDefined();
+    expect(store.getCommunity().fortunes.vitality).toBe(0);
+    store.close();
+  });
+
   it('migrates, seeds, and redacts public snapshot without members', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kodranni-store-'));
     dirs.push(dir);

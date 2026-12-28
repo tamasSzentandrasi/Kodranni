@@ -1294,7 +1294,13 @@ export function seedDemoCampaign(
   const { community, characters } = buildDemoHall();
   community.slug = slug;
   community.name = name;
-  store.putCommunity(community);
+  let stored = community;
+  try {
+    stored = store.getCommunity();
+  } catch {
+    store.putCommunity(community);
+    stored = community;
+  }
   for (const ch of characters) store.putCharacter(ch);
   store.putRelationMap(ASPALATH_RELATION_MAP);
   store.appendEvent({
@@ -1302,5 +1308,5 @@ export function seedDemoCampaign(
     payload: { slug, seed: DEMO_SEED_ID },
   });
   const tomaso = characters.find((c) => c.slug === 'tomaso')!;
-  return { community, character: tomaso };
+  return { community: stored, character: tomaso };
 }
