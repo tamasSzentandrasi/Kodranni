@@ -153,9 +153,9 @@ function skillChoices(ix: DiscordIx): { name: string; value: string }[] {
 }
 
 async function campaignForGuild(env: EdgeLike, guildId?: string): Promise<string | null> {
-  if (!guildId) return env.DEFAULT_CAMPAIGN?.trim() || null;
+  if (!guildId) return null;
   const mapped = await env.CAMPAIGNS.get(`guild:${guildId}`);
-  return mapped || env.DEFAULT_CAMPAIGN?.trim() || null;
+  return mapped?.trim() || null;
 }
 
 function archiveUrl(request: Request, campaign: string): string {

@@ -75,3 +75,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N059 | Review of Foundation IV | `notes/N059.md` |
 | N060 | Review of the inverted dead plate | `notes/N060.md` |
 | N061 | Review of the character slug upsert | `notes/N061.md` |
+| N062 | Review of an unbound Discord server | `notes/N062.md` |

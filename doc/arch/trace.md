@@ -77,3 +77,4 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | R071 | | `deskRemoveAxis` |
 | R072 | `R072 refuses to clear Dying without a Healing roll` | `deskStabilise` |
 | | `second seed restores a deleted slug and keeps vitality` | `putCharacter`, `seedDemoCampaign` |
+| | `replies that an unbound server is not a table` | `campaignForGuild` |
