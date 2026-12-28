@@ -6145,13 +6145,15 @@ body.is-map .kod-cmap__focus {
   0%,
   100% {
     filter:
-      drop-shadow(0 0 2px hsl(38 62% 58% / 0.45))
-      drop-shadow(0 0 8px hsl(36 75% 52% / 0.22));
+      brightness(1)
+      saturate(1)
+      drop-shadow(0 0 5px hsl(38 80% 58% / 0.35));
   }
   50% {
     filter:
-      drop-shadow(0 0 4px hsl(40 88% 60% / 0.85))
-      drop-shadow(0 0 16px hsl(38 90% 56% / 0.48));
+      brightness(1.28)
+      saturate(1.2)
+      drop-shadow(0 0 14px hsl(40 95% 62% / 0.9));
   }
 }
 
