@@ -1,0 +1,10 @@
+---
+interface Props {
+  rank: number;
+}
+const rank = Math.max(0, Math.min(4, Math.round(Astro.props.rank)));
+const ROMAN = ['∅', 'I', 'II', 'III', 'IV'];
+const numeral = ROMAN[rank] ?? String(rank);
+---
+
+<span data-roman>{numeral}</span>

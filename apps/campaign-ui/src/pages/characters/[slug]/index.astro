@@ -6,6 +6,7 @@ import { ARCHETYPES, FOUNDATION_GROUPS, FOUNDATION_HARM } from '@kodranni/domain
 import { skillPracticeFill } from '@kodranni/hall-render';
 import CampaignLayout from '../../../layouts/CampaignLayout.astro';
 import CreationChrome from '../../../components/CreationChrome.astro';
+import FoundPool from '../../../components/FoundPool.astro';
 import SheetChrome from '../../../components/SheetChrome.astro';
 import SkillSeal from '../../../components/SkillSeal.astro';
 import { getCharacter, loadCommunity } from '../../../data/load';
@@ -174,7 +175,7 @@ const roman = (n: number) => ['∅', 'I', 'II', 'III', 'IV'][n] ?? String(n);
                               data-tip={tip}
                               aria-label={`${fname} ${roman(raw)}`}
                             >
-                              <span data-roman>{roman(raw)}</span>
+                              <FoundPool rank={raw} />
                             </button>
                           ) : playerEdit ? (
                             <button
@@ -198,11 +199,11 @@ const roman = (n: number) => ['∅', 'I', 'II', 'III', 'IV'][n] ?? String(n);
                                       : `${fname} unavailable`
                               }
                             >
-                              <span data-roman>{roman(raw)}</span>
+                              <FoundPool rank={raw} />
                             </button>
                           ) : (
                             <span data-tip={tip}>
-                              {roman(eff)}
+                              <FoundPool rank={eff} />
                               {eff !== raw ? `*` : ''}
                             </span>
                           )

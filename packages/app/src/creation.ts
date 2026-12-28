@@ -519,6 +519,8 @@ export function spendFoundation(
     foundation: string;
     /** Target rating after spend (must be current+1 for normal path). */
     toRating?: number;
+    /** Storyteller approval for Foundation 0 or 4. The sheet caller does not set this. */
+    approved?: boolean;
     actor?: string;
   },
 ): CharacterRecord {
@@ -532,10 +534,20 @@ export function spendFoundation(
   }
   const from = ch.foundations[name] ?? 1;
   const to = cmd.toRating ?? from + 1;
-  if (to !== from + 1) throw new Error('raise Foundations one rank at a time');
-  if (to > 3) throw new Error('Foundation max 3 without ST+Trait path');
-  if (from < 0) throw new Error('invalid Foundation rating');
-  const cost = foundationStepCost(from);
+  const extraordinary = to === 0 || to === 4;
+  const hasTrait = (ch.traits ?? []).some((trait) => trait.name.trim() !== '');
+  if (extraordinary) {
+    const oneStep = (to === 4 && from === 3) || (to === 0 && from === 1);
+    if (!oneStep) throw new Error('raise Foundations one rank at a time');
+    if (cmd.approved !== true || !hasTrait) {
+      throw new Error('Foundation max 3 without ST+Trait path');
+    }
+  } else {
+    if (to !== from + 1) throw new Error('raise Foundations one rank at a time');
+    if (to > 3 || to < 1) throw new Error('Foundation max 3 without ST+Trait path');
+    if (from < 0) throw new Error('invalid Foundation rating');
+  }
+  const cost = extraordinary ? 0 : foundationStepCost(from);
   if (creation.foundationPoints < cost) {
     throw new Error(`need ${cost} Foundation points (have ${creation.foundationPoints})`);
   }

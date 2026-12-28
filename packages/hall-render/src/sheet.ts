@@ -9,6 +9,7 @@ import {
   avatarUrl,
   harmPips,
   monogram,
+  foundationPool,
   roman,
   WEIGHT_BAND,
 } from './format.js';
@@ -193,7 +194,7 @@ function foundGroups(ch: CharacterRecord): string {
             .join('');
           return `<div class="found-row">
             <span class="found-row__name">${esc(fname)}</span>
-            <span class="found-row__val"><span data-tip="${escAttr(tip)}">${esc(roman(eff))}${eff !== raw ? '*' : ''}</span></span>
+            <span class="found-row__val"><span data-tip="${escAttr(tip)}">${foundationPool(eff)}${eff !== raw ? '*' : ''}</span></span>
             <span class="found-row__harm">
               <span class="found-row__harm-name">${esc(harmName)}</span>
               <span class="pips" aria-label="${harmPts} of 3">${pips}</span>

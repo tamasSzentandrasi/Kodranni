@@ -99,6 +99,12 @@ export function roman(n: number): string {
   return ['∅', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] ?? String(n);
 }
 
+/** Rank 0 is ∅. Rank 4 is IV. */
+export function foundationPool(rank: number): string {
+  const n = Math.max(0, Math.min(4, Math.round(rank)));
+  return `<span data-roman>${roman(n)}</span>`;
+}
+
 export function harmPips(n: number, max = 3): boolean[] {
   return Array.from({ length: max }, (_, i) => i < Math.min(max, Math.max(0, n)));
 }
