@@ -1,15 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 100" fill="none" role="img" aria-hidden="true">
   <title>Cracks on a dead nameplate</title>
-  <polygon points="102,16 178,14 150,50" fill="#070605"/>
-  <polygon points="430,14 492,16 468,42" fill="#070605"/>
-  <path d="M150 50 L196 66 L228 42 L252 70" stroke="#0c0a09" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M196 66 L178 84" stroke="#0c0a09" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M228 42 L246 24" stroke="#0c0a09" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M252 70 L300 78 L352 72 L404 80 L456 74" stroke="#0c0a09" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M352 72 L368 52" stroke="#0c0a09" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M468 42 L430 58 L454 78 L400 66" stroke="#0c0a09" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M430 58 L412 86" stroke="#0c0a09" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M150 50 L196 66 L228 42 L252 70" stroke="#f7f1e6" stroke-width="0.7" stroke-linejoin="round"/>
-  <path d="M468 42 L430 58 L454 78 L400 66" stroke="#f7f1e6" stroke-width="0.7" stroke-linejoin="round"/>
-  <path d="M252 70 L300 78 L352 72 L404 80 L456 74" stroke="#f7f1e6" stroke-width="0.55" stroke-linejoin="round"/>
+  <path d="M132 28 L158 36 L148 48 L176 44" fill="none" stroke="#1a1612" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M158 36 L172 24" fill="none" stroke="#1a1612" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M148 48 L136 62" fill="none" stroke="#1a1612" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M132 28 L158 36 L148 48" fill="none" stroke="#f4efe6" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M438 26 L412 38 L428 50 L404 46" fill="none" stroke="#1a1612" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M412 38 L398 28" fill="none" stroke="#1a1612" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M428 50 L440 64" fill="none" stroke="#1a1612" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M438 26 L412 38 L428 50" fill="none" stroke="#f4efe6" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
