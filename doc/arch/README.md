@@ -58,3 +58,10 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N042 | Review of the Fluxer merge with dev | `notes/N042.md` |
 | N043 | Review of the type-workaround merge with dev | `notes/N043.md` |
 | N044 | Review of the stored Trait list | `notes/N044.md` |
+| N045 | Review of the dead character on the map | `notes/N045.md` |
+| N046 | Review of the faded dead plate | `notes/N046.md` |
+| N047 | Review of the cracked dead plate | `notes/N047.md` |
+| N048 | Review of the living plate glow | `notes/N048.md` |
+| N049 | Review of the stronger plate contrast | `notes/N049.md` |
+| N050 | Review of the living plate brightness | `notes/N050.md` |
+| N051 | Review of the crack drawing title | `notes/N051.md` |

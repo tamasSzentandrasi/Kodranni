@@ -681,6 +681,17 @@ export function deskMembership(
   store.putCharacter(ch);
 }
 
+function clearFromMap(store: CommunityStorePort, slug: string): void {
+  const map = store.getRelationMap();
+  if (!map) return;
+  const drop = new Set(map.nodes.filter((n) => n.slug === slug).map((n) => n.id));
+  if (drop.size === 0) return;
+  store.putRelationMap({
+    nodes: map.nodes.filter((n) => !drop.has(n.id)),
+    edges: map.edges.filter((e) => !drop.has(e.fromNode) && !drop.has(e.toNode)),
+  });
+}
+
 function clearFromDiagram(store: CommunityStorePort, slug: string, name: string): void {
   const community = store.getCommunity();
   community.placements = (community.placements ?? []).filter(
@@ -716,6 +727,7 @@ export function deskRemoveCharacter(store: CommunityStorePort, slug: string, con
   if (!ch) throw new Error(`unknown character: ${slug}`);
   if (confirm !== ch.name) throw new Error('type the name to remove them');
   clearFromDiagram(store, ch.slug, ch.name);
+  clearFromMap(store, ch.slug);
   store.deleteCharacter(slug);
   store.appendEvent({
     type: 'CharacterRemoved',

@@ -6111,6 +6111,62 @@ body.is-map .kod-cmap__focus {
   font-size: 0.78rem;
 }
 
+.member.cmap-plate--dead {
+  background: none;
+}
+
+.member.cmap-plate--dead::before,
+.member.cmap-plate--dead::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.member.cmap-plate--dead::before {
+  z-index: 0;
+  background: var(--kod-nameplate) center / 100% 100% no-repeat;
+  filter: grayscale(1) brightness(0.78);
+}
+
+.member.cmap-plate--dead::after {
+  z-index: 2;
+  background: url('./ornament/nameplate-cracks.svg') center / 100% 100% no-repeat;
+}
+
+.cmap-plate--dead .member__name {
+  color: #14110e;
+  text-shadow:
+    0 0 0.22rem #f4efe6,
+    0 0 0.55rem #f4efe6;
+}
+
+@keyframes cmap-living-glow {
+  0%,
+  100% {
+    filter:
+      brightness(1)
+      saturate(1)
+      drop-shadow(0 0 5px hsl(38 80% 58% / 0.35));
+  }
+  50% {
+    filter:
+      brightness(1.28)
+      saturate(1.2)
+      drop-shadow(0 0 14px hsl(40 95% 62% / 0.9));
+  }
+}
+
+.member.cmap-plate:not(.cmap-plate--dead):not(.cmap-plate--bare):not(.cmap-plate--faction):not([data-lit]):not(.is-lit) {
+  animation: cmap-living-glow 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member.cmap-plate:not(.cmap-plate--dead):not(.cmap-plate--bare):not(.cmap-plate--faction):not([data-lit]):not(.is-lit) {
+    animation: none;
+  }
+}
+
 .kod-cmap__cats {
   display: flex;
   flex-wrap: wrap;
