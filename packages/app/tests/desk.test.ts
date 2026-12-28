@@ -10,6 +10,7 @@ import {
   deskConfirmDegrade,
   deskDismissDegrade,
   deskEditCharacter,
+  deskExertion,
   deskFoundFortunes,
   deskFoundationStep,
   deskHarmStep,
@@ -545,6 +546,31 @@ describe('desk sheet', () => {
     const map = store.getRelationMap();
     expect(map?.nodes.map((n) => n.id)).toEqual(['t']);
     expect(map?.edges).toEqual([]);
+    store.close();
+  });
+
+  it('R022 deskExertion kills at Exertion 0 while Dying', () => {
+    const store = demoStore();
+    const jakov = store.getCharacterBySlug('jakov');
+    if (!jakov) throw new Error('jakov missing');
+    jakov.dying = true;
+    jakov.exertion.current = 2;
+    store.putCharacter(jakov);
+    deskExertion(store, 'jakov', 0);
+    const dead = store.getCharacterBySlug('jakov');
+    expect(dead?.status).toBe('dead');
+    expect(dead?.dying).toBe(false);
+    expect(dead?.exertion.current).toBe(0);
+    const tomaso = store.getCharacterBySlug('tomaso');
+    if (!tomaso) throw new Error('tomaso missing');
+    tomaso.dying = false;
+    tomaso.exertion.current = 2;
+    store.putCharacter(tomaso);
+    deskExertion(store, 'tomaso', 0);
+    const living = store.getCharacterBySlug('tomaso');
+    expect(living?.status).toBe('active');
+    expect(living?.dying).toBe(false);
+    expect(living?.exertion.current).toBe(0);
     store.close();
   });
 

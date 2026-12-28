@@ -20,6 +20,7 @@ import {
   type TableMessageRef,
   type TableState,
 } from '@kodranni/store';
+import { exertionAtZeroKills } from './exertion-death.js';
 
 const SIZES = new Set<TideSkirmishScale>(['small', 'skirmish', 'battle']);
 const FOOTINGS = new Set<TideFooting>(['equal', 'slightA', 'slightB', 'severeA', 'severeB']);
@@ -327,6 +328,10 @@ export function setSupply(
 
 function exertionChange(ch: CharacterRecord, current: number): RestoreChange {
   ch.exertion.current = current;
+  if (exertionAtZeroKills(ch.dying, ch.exertion.current)) {
+    ch.status = 'dead';
+    ch.dying = false;
+  }
   return { characterSlug: ch.slug, name: ch.name, exertion: current };
 }
 

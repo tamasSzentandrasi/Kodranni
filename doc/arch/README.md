@@ -65,3 +65,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N049 | Review of the stronger plate contrast | `notes/N049.md` |
 | N050 | Review of the living plate brightness | `notes/N050.md` |
 | N051 | Review of the crack drawing title | `notes/N051.md` |
+| N052 | Review of Exertion death on the desk and table | `notes/N052.md` |
