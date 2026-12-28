@@ -6126,7 +6126,7 @@ body.is-map .kod-cmap__focus {
 .member.cmap-plate--dead::before {
   z-index: 0;
   background: var(--kod-nameplate) center / 100% 100% no-repeat;
-  filter: grayscale(0.55) brightness(0.92);
+  filter: grayscale(1) brightness(0.78);
 }
 
 .member.cmap-plate--dead::after {
@@ -6137,22 +6137,26 @@ body.is-map .kod-cmap__focus {
 .cmap-plate--dead .member__name {
   color: #14110e;
   text-shadow:
-    0 0 0.16rem #f6f1e6,
-    0 0 0.4rem #f6f1e6;
+    0 0 0.22rem #f4efe6,
+    0 0 0.55rem #f4efe6;
 }
 
 @keyframes cmap-living-glow {
   0%,
   100% {
-    filter: drop-shadow(0 0 1px hsl(38 28% 78% / 0.08));
+    filter:
+      drop-shadow(0 0 2px hsl(38 62% 58% / 0.45))
+      drop-shadow(0 0 8px hsl(36 75% 52% / 0.22));
   }
   50% {
-    filter: drop-shadow(0 0 3px hsl(38 32% 82% / 0.2));
+    filter:
+      drop-shadow(0 0 4px hsl(40 88% 60% / 0.85))
+      drop-shadow(0 0 16px hsl(38 90% 56% / 0.48));
   }
 }
 
 .member.cmap-plate:not(.cmap-plate--dead):not(.cmap-plate--bare):not(.cmap-plate--faction):not([data-lit]):not(.is-lit) {
-  animation: cmap-living-glow 7.5s ease-in-out infinite;
+  animation: cmap-living-glow 4.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
