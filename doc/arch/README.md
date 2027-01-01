@@ -77,3 +77,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N061 | Review of the character slug upsert | `notes/N061.md` |
 | N062 | Review of an unbound Discord server | `notes/N062.md` |
 | N063 | Review of the Discord guild from campaign.toml | `notes/N063.md` |
+| N064 | Review of the token tunnel ready check | `notes/N064.md` |
