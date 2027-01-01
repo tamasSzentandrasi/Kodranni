@@ -7,7 +7,7 @@ import { createWriteStream, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { registerEdgeCampaign, startEdgeSession } from '@kodranni/publish';
-import { publishEdgeArchive, publishSnapshotToEdge } from './edge-publish.js';
+import { clearEdgeOrigin, publishEdgeArchive, publishSnapshotToEdge } from './edge-publish.js';
 import type { CampaignConfig } from '@kodranni/store';
 import {
   applyMachineDefaults,
@@ -25,7 +25,14 @@ import {
 } from '@kodranni/store';
 import { waitForHttp } from './http.js';
 import { notifySystemd } from './linux-notify.js';
-import { closeNight, openNight, productionNightIo, stopTunnelPid } from './night.js';
+import {
+  closeNight,
+  openNight,
+  productionNightIo,
+  runNightExclusive,
+  stopTunnelPid,
+  stopTunnelPidAndWait,
+} from './night.js';
 import {
   findCloudflared,
   startCloudflaredTokenTunnel,
@@ -143,6 +150,68 @@ function ensureCampaignUiBuilt(repoRoot: string): void {
     throw new Error(
       'campaign-ui production build missing. Run: npm run build:campaign-ui',
     );
+  }
+}
+
+/** The public URL stays local until `url` resolves. The pid is stored first so End Session can kill this child. */
+export async function settleMintedTunnel(opts: {
+  slug: string;
+  startedAt: string;
+  localUrl: string;
+  child: ChildProcess;
+  url: Promise<string>;
+  clearOrigin: () => Promise<void>;
+}): Promise<'up' | 'down' | 'released'> {
+  const tunnelPid = opts.child.pid;
+  writeSessionState(opts.slug, {
+    slug: opts.slug,
+    startedAt: opts.startedAt,
+    localUrl: opts.localUrl,
+    liveUrl: opts.localUrl,
+    tunnel: tunnelPid != null,
+    pids: { live: process.pid, tunnel: tunnelPid },
+  });
+  const released = () => readSessionState(opts.slug)?.pids?.tunnel !== tunnelPid;
+  try {
+    const publicUrl = await opts.url;
+    if (released()) {
+      await stopTunnelPidAndWait(tunnelPid);
+      return 'released';
+    }
+    writeLiveUrl(opts.slug, publicUrl);
+    writeSessionState(opts.slug, {
+      slug: opts.slug,
+      startedAt: opts.startedAt,
+      localUrl: opts.localUrl,
+      liveUrl: publicUrl,
+      tunnel: true,
+      pids: { live: process.pid, tunnel: tunnelPid },
+    });
+    return 'up';
+  } catch (e) {
+    const failure = e instanceof Error ? e.message : String(e);
+    return runNightExclusive(async () => {
+      if (released()) return 'released';
+      await stopTunnelPidAndWait(tunnelPid);
+      if (released()) return 'released';
+      try {
+        await opts.clearOrigin();
+      } catch (clearErr) {
+        console.error(`  edge: ${clearErr instanceof Error ? clearErr.message : clearErr}`);
+      }
+      if (released()) return 'released';
+      writeLiveUrl(opts.slug, opts.localUrl);
+      writeSessionState(opts.slug, {
+        slug: opts.slug,
+        startedAt: opts.startedAt,
+        localUrl: opts.localUrl,
+        liveUrl: opts.localUrl,
+        tunnel: false,
+        pids: { live: process.pid },
+        lastError: failure,
+      });
+      return 'down';
+    });
   }
 }
 
@@ -308,6 +377,7 @@ export async function runLiveKernel(opts: {
     } else {
       const tunnelLog = join(logsDir, 'tunnel.log');
       console.log(`  tunnel: minting from edge (${edgeUrl})…`);
+      let mintedOrigin = false;
       try {
         await publishSnapshotToEdge(slug, cfg);
         const minted = await startEdgeSession({
@@ -316,39 +386,68 @@ export async function runLiveKernel(opts: {
           deviceKey: ensureEdgeDeviceKey(),
           guildId: process.env.DISCORD_GUILD_ID?.trim(),
         });
-        const t = startCloudflaredTokenTunnel({
+        mintedOrigin = true;
+        const t = await startCloudflaredTokenTunnel({
           cloudflaredBin: bin,
           token: minted.token,
           logPath: tunnelLog,
+          publicUrl: playerHost,
         });
         tunnelChild = t.child;
-        const publicUrl = playerHost;
-        writeLiveUrl(slug, publicUrl);
-        writeSessionState(slug, {
+        const outcome = await settleMintedTunnel({
           slug,
           startedAt,
           localUrl,
-          liveUrl: publicUrl,
-          tunnel: true,
-          pids: { live: process.pid, tunnel: tunnelChild.pid },
+          child: t.child,
+          url: t.url,
+          clearOrigin: () => clearEdgeOrigin(slug, cfg),
         });
-        console.log(`  public: ${publicUrl}`);
-        console.log(`  origin: ${minted.origin} (Worker only)`);
-        console.log(`  log:    ${tunnelLog}`);
+        if (outcome === 'up') {
+          console.log(`  public: ${readLiveUrl(slug)}`);
+          console.log(`  origin: ${minted.origin} (Worker only)`);
+          console.log(`  log:    ${tunnelLog}`);
+        } else {
+          tunnelChild = undefined;
+          if (outcome === 'down') {
+            console.error(
+              `  tunnel failed: ${readSessionState(slug)?.lastError ?? 'cloudflared did not stay up'}\n` +
+                '  Desk still running locally.',
+            );
+          }
+        }
       } catch (e) {
-        killChild(tunnelChild);
-        tunnelChild = undefined;
-        writeSessionState(slug, {
-          slug,
-          startedAt,
-          localUrl,
-          liveUrl: localUrl,
-          tunnel: false,
-          pids: { live: process.pid },
-          lastError: e instanceof Error ? e.message : String(e),
+        const ownerPid = tunnelChild?.pid;
+        const failure = e instanceof Error ? e.message : String(e);
+        await runNightExclusive(async () => {
+          const taken = () => {
+            const current = readSessionState(slug)?.pids?.tunnel;
+            return current != null && current !== ownerPid;
+          };
+          if (taken()) return;
+          await stopTunnelPidAndWait(ownerPid);
+          if (taken()) return;
+          if (mintedOrigin) {
+            try {
+              await clearEdgeOrigin(slug, cfg);
+            } catch (clearErr) {
+              console.error(`  edge: ${clearErr instanceof Error ? clearErr.message : clearErr}`);
+            }
+            if (taken()) return;
+          }
+          writeLiveUrl(slug, localUrl);
+          writeSessionState(slug, {
+            slug,
+            startedAt,
+            localUrl,
+            liveUrl: localUrl,
+            tunnel: false,
+            pids: { live: process.pid },
+            lastError: failure,
+          });
         });
+        tunnelChild = undefined;
         console.error(
-          `  tunnel failed: ${e instanceof Error ? e.message : e}\n` +
+          `  tunnel failed: ${failure}\n` +
             '  Desk still running locally.',
         );
       }

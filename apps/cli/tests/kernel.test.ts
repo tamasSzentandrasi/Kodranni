@@ -1,8 +1,10 @@
+import type { ChildProcess } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
-import { campaignUiBuildStale, campaignUiEnv, parseBind } from '../src/kernel.js';
+import { readLiveUrl, readSessionState, writeSessionState } from '@kodranni/store';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { campaignUiBuildStale, campaignUiEnv, parseBind, settleMintedTunnel } from '../src/kernel.js';
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -64,6 +66,119 @@ describe('parseBind', () => {
 
   it('forces loopback when bind is all-interfaces', () => {
     expect(parseBind('0.0.0.0:9000')).toEqual({ host: '127.0.0.1', port: 9000 });
+  });
+});
+
+describe('settleMintedTunnel', () => {
+  const slug = 'lantern-watch';
+  let home = '';
+  let savedHome: string | undefined;
+  let killSpy: ReturnType<typeof vi.spyOn> | undefined;
+
+  afterEach(() => {
+    killSpy?.mockRestore();
+    if (savedHome === undefined) delete process.env.KODRANNI_HOME;
+    else process.env.KODRANNI_HOME = savedHome;
+    if (home) rmSync(home, { recursive: true, force: true });
+  });
+
+  function child(): ChildProcess {
+    return { pid: 55, kill() {} } as ChildProcess;
+  }
+
+  function begin(url: Promise<string>, clearOrigin: () => Promise<void> = async () => {}) {
+    home = mkdtempSync(join(tmpdir(), 'kod-mint-'));
+    savedHome = process.env.KODRANNI_HOME;
+    process.env.KODRANNI_HOME = home;
+    let dead = false;
+    killSpy = vi.spyOn(process, 'kill').mockImplementation(((_pid, signal) => {
+      if (signal === 0) {
+        if (dead) throw Object.assign(new Error('esrch'), { code: 'ESRCH' });
+        return true;
+      }
+      dead = true;
+      return true;
+    }) as typeof process.kill);
+    return settleMintedTunnel({
+      slug,
+      startedAt: '2026-12-28T00:00:00.000Z',
+      localUrl: 'http://127.0.0.1:8742',
+      child: child(),
+      url,
+      clearOrigin,
+    });
+  }
+
+  it('records the tunnel pid before the public URL', async () => {
+    let resolveUrl: (url: string) => void = () => {};
+    const url = new Promise<string>((resolve) => {
+      resolveUrl = resolve;
+    });
+    const pending = begin(url);
+    expect(readSessionState(slug)?.pids?.tunnel).toBe(55);
+    expect(readSessionState(slug)?.liveUrl).toBe('http://127.0.0.1:8742');
+    expect(readLiveUrl(slug)).toBeUndefined();
+    resolveUrl('https://lantern-watch.kodranni.com');
+    await expect(pending).resolves.toBe('up');
+    expect(readLiveUrl(slug)).toBe('https://lantern-watch.kodranni.com');
+    expect(readSessionState(slug)?.tunnel).toBe(true);
+  });
+
+  it('does not record the public URL after End Session takes the pid', async () => {
+    let resolveUrl: (url: string) => void = () => {};
+    const url = new Promise<string>((resolve) => {
+      resolveUrl = resolve;
+    });
+    const pending = begin(url);
+    writeSessionState(slug, {
+      slug,
+      localUrl: 'http://127.0.0.1:8742',
+      liveUrl: 'http://127.0.0.1:8742',
+      tunnel: false,
+      pids: { live: 1 },
+    });
+    resolveUrl('https://lantern-watch.kodranni.com');
+    await expect(pending).resolves.toBe('released');
+    expect(readLiveUrl(slug)).toBeUndefined();
+    expect(readSessionState(slug)?.tunnel).toBe(false);
+    expect(readSessionState(slug)?.pids?.tunnel).toBeUndefined();
+  });
+
+  it('leaves a newer tunnel pid when the origin clear overlaps Go Live', async () => {
+    let rejectUrl: (err: Error) => void = () => {};
+    const url = new Promise<string>((_resolve, reject) => {
+      rejectUrl = reject;
+    });
+    const clearOrigin = vi.fn(async () => {
+      writeSessionState(slug, {
+        slug,
+        localUrl: 'http://127.0.0.1:8742',
+        liveUrl: 'http://127.0.0.1:8742',
+        tunnel: true,
+        pids: { live: 1, tunnel: 77 },
+      });
+    });
+    const pending = begin(url, clearOrigin);
+    rejectUrl(new Error('token cloudflared exited early (code 1)'));
+    await expect(pending).resolves.toBe('released');
+    expect(clearOrigin).toHaveBeenCalledOnce();
+    expect(readSessionState(slug)?.pids?.tunnel).toBe(77);
+    expect(readSessionState(slug)?.tunnel).toBe(true);
+  });
+
+  it('clears the origin when cloudflared exits before ready', async () => {
+    let rejectUrl: (err: Error) => void = () => {};
+    const url = new Promise<string>((_resolve, reject) => {
+      rejectUrl = reject;
+    });
+    const clearOrigin = vi.fn(async () => {});
+    const pending = begin(url, clearOrigin);
+    rejectUrl(new Error('token cloudflared exited early (code 1)'));
+    await expect(pending).resolves.toBe('down');
+    expect(clearOrigin).toHaveBeenCalledOnce();
+    expect(readLiveUrl(slug)).toBe('http://127.0.0.1:8742');
+    expect(readSessionState(slug)?.tunnel).toBe(false);
+    expect(readSessionState(slug)?.lastError).toMatch(/exited early/);
   });
 });
 

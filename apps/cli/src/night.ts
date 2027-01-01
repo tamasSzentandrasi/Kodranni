@@ -31,7 +31,12 @@ export interface NightIo {
     guildId?: string;
   }): Promise<{ origin: string; token: string; tunnelId: string }>;
   findCloudflared(): Promise<string | undefined>;
-  startTunnel(opts: { bin: string; token: string; logPath: string }): { pid: number };
+  startTunnel(opts: {
+    bin: string;
+    token: string;
+    logPath: string;
+    publicUrl: string;
+  }): Promise<{ pid: number }>;
   bootDiscord(localUrl: string): Promise<void>;
   alive(pid: number | undefined): boolean;
   kill(pid: number | undefined): void;
@@ -53,17 +58,46 @@ function exclusive<T>(fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
-export function stopTunnelPid(pid: number | undefined, except?: number): void {
+export function stopTunnelPid(
+  pid: number | undefined,
+  except?: number,
+  signal: NodeJS.Signals = 'SIGTERM',
+): void {
   if (pid == null || pid <= 0 || pid === except) return;
   try {
-    process.kill(-pid, 'SIGTERM');
+    process.kill(-pid, signal);
   } catch {
     try {
-      process.kill(pid, 'SIGTERM');
+      process.kill(pid, signal);
     } catch {
       /* already dead */
     }
   }
+}
+
+async function waitWhileAlive(
+  pid: number | undefined,
+  alive: (pid: number | undefined) => boolean,
+  timeoutMs: number,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (alive(pid) && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
+/** SIGTERM, then SIGKILL if the process is still alive. cloudflared's grace period would otherwise keep the connector up. */
+export async function stopTunnelPidAndWait(pid: number | undefined): Promise<void> {
+  if (pid == null || pid <= 0) return;
+  stopTunnelPid(pid);
+  await waitWhileAlive(pid, processAlive, 2_000);
+  if (!processAlive(pid)) return;
+  stopTunnelPid(pid, undefined, 'SIGKILL');
+  await waitWhileAlive(pid, processAlive, 1_000);
+}
+
+export function runNightExclusive<T>(fn: () => Promise<T>): Promise<T> {
+  return exclusive(fn);
 }
 
 export function productionNightIo(localUrl: string): NightIo {
@@ -72,13 +106,27 @@ export function productionNightIo(localUrl: string): NightIo {
     clearOrigin: clearEdgeOrigin,
     mint: startEdgeSession,
     findCloudflared,
-    startTunnel(opts) {
-      const handle = startCloudflaredTokenTunnel({
+    async startTunnel(opts) {
+      const handle = await startCloudflaredTokenTunnel({
         cloudflaredBin: opts.bin,
         token: opts.token,
         logPath: opts.logPath,
+        publicUrl: opts.publicUrl,
       });
-      if (handle.child.pid == null) throw new Error('cloudflared did not start');
+      try {
+        await handle.url;
+      } catch (err) {
+        await stopTunnelPidAndWait(handle.child.pid);
+        throw err;
+      }
+      if (handle.child.pid == null) {
+        try {
+          handle.child.kill('SIGTERM');
+        } catch {
+          /* already dead */
+        }
+        throw new Error('cloudflared did not start');
+      }
       return { pid: handle.child.pid };
     },
     async bootDiscord(url) {
@@ -165,18 +213,27 @@ export function openNight(slug: string, cfg: CampaignConfig, io: NightIo): Promi
       throw e;
     }
 
+    const localUrl = io.localUrl(cfg, state);
+    const publicUrl = productPublicEdgeUrl(slug);
     let pid: number;
     try {
       ensureCampaignRuntime(slug);
-      pid = io.startTunnel({ bin, token: minted.token, logPath: io.logPath(slug) }).pid;
+      const started = await io.startTunnel({
+        bin,
+        token: minted.token,
+        logPath: io.logPath(slug),
+        publicUrl,
+      });
+      pid = started.pid;
     } catch (e) {
       try {
         await io.clearOrigin(slug, cfg);
       } catch (clearErr) {
         console.error(`  edge: ${clearErr instanceof Error ? clearErr.message : clearErr}`);
       }
+      writeLiveUrl(slug, localUrl);
       remember(slug, state, {
-        liveUrl: io.localUrl(cfg, state),
+        liveUrl: localUrl,
         tunnel: false,
         pids: { live: state?.pids?.live ?? process.pid },
         lastError: e instanceof Error ? e.message : String(e),
@@ -184,8 +241,6 @@ export function openNight(slug: string, cfg: CampaignConfig, io: NightIo): Promi
       throw e;
     }
 
-    const localUrl = io.localUrl(cfg, state);
-    const publicUrl = productPublicEdgeUrl(slug);
     writeLiveUrl(slug, publicUrl);
     remember(slug, state, {
       localUrl,
@@ -234,7 +289,13 @@ export function closeNight(slug: string, cfg: CampaignConfig, io: NightIo): Prom
     } catch (e) {
       error = error ?? e;
     }
-    io.kill(state?.pids?.tunnel);
+    const tunnelPid = readSessionState(slug)?.pids?.tunnel ?? state?.pids?.tunnel;
+    io.kill(tunnelPid);
+    await waitWhileAlive(tunnelPid, (pid) => io.alive(pid), 2_000);
+    if (io.alive(tunnelPid)) {
+      stopTunnelPid(tunnelPid, undefined, 'SIGKILL');
+      await waitWhileAlive(tunnelPid, (pid) => io.alive(pid), 1_000);
+    }
     writeLiveUrl(slug, localUrl);
     remember(slug, state, {
       localUrl,

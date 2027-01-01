@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   readLiveUrl,
   readSessionState,
+  writeLiveUrl,
   writeSessionState,
   type CampaignConfig,
 } from '@kodranni/store';
@@ -67,7 +68,7 @@ describe('night controls', () => {
       clearOrigin: vi.fn(async () => {}),
       mint: vi.fn(async () => ({ origin: 'https://origin-lantern-watch.kodranni.com', token: 'minted-token', tunnelId: 'tun' })),
       findCloudflared: vi.fn(async () => '/usr/bin/cloudflared'),
-      startTunnel: vi.fn(() => ({ pid: 4242 })),
+      startTunnel: vi.fn(async () => ({ pid: 4242 })),
       bootDiscord: vi.fn(async () => {}),
       alive: (pid) => pid === 4242,
       kill: vi.fn(),
@@ -95,6 +96,7 @@ describe('night controls', () => {
       bin: '/usr/bin/cloudflared',
       token: 'minted-token',
       logPath: '/tmp/lantern-watch-tunnel.log',
+      publicUrl: 'https://lantern-watch.kodranni.com',
     });
     expect(deps.bootDiscord).toHaveBeenCalledWith('http://127.0.0.1:8742');
     const state = readSessionState(slug);
@@ -150,6 +152,20 @@ describe('night controls', () => {
     expect(deps.clearOrigin).toHaveBeenCalledOnce();
     expect(readSessionState(slug)?.tunnel).toBe(false);
     expect(readSessionState(slug)?.lastError).toMatch(/spawn failed/);
+    expect(readLiveUrl(slug)).toBe('http://127.0.0.1:8742');
+  });
+
+  it('does not record the public URL when the token tunnel exits early', async () => {
+    writeLiveUrl(slug, 'https://lantern-watch.kodranni.com');
+    const deps = io({
+      startTunnel: vi.fn(async () => {
+        throw new Error('token cloudflared exited early (code 1)');
+      }),
+    });
+    await expect(openNight(slug, cfg(), deps)).rejects.toThrow(/exited early/);
+    expect(readLiveUrl(slug)).toBe('http://127.0.0.1:8742');
+    expect(readSessionState(slug)?.tunnel).toBe(false);
+    expect(readSessionState(slug)?.liveUrl).toBe('http://127.0.0.1:8742');
   });
 
   it('refuses to publish when cloudflared is missing', async () => {
@@ -169,6 +185,32 @@ describe('night controls', () => {
     expect(opened.already).toBe(false);
     expect(readSessionState(slug)?.tunnel).toBe(true);
     expect(readSessionState(slug)?.pids?.bot).toBeUndefined();
+  });
+
+  it('kills a tunnel pid that appears while the night is closing', async () => {
+    writeSessionState(slug, {
+      slug,
+      localUrl: 'http://127.0.0.1:8742',
+      liveUrl: 'http://127.0.0.1:8742',
+      tunnel: false,
+      pids: { live: 11 },
+    });
+    const deps = io({
+      publish: vi.fn(async () => {
+        writeSessionState(slug, {
+          slug,
+          localUrl: 'http://127.0.0.1:8742',
+          liveUrl: 'http://127.0.0.1:8742',
+          tunnel: true,
+          pids: { live: 11, tunnel: 99 },
+        });
+      }),
+    });
+    await closeNight(slug, cfg(), deps);
+    expect(deps.kill).toHaveBeenCalledWith(99);
+    expect(readSessionState(slug)?.tunnel).toBe(false);
+    expect(readSessionState(slug)?.pids?.tunnel).toBeUndefined();
+    expect(readLiveUrl(slug)).toBe('http://127.0.0.1:8742');
   });
 
   it('publishes and stops the tunnel without exiting', async () => {
