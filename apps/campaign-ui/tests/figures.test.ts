@@ -83,7 +83,6 @@ describe('POST /api/community/figures', () => {
         headers,
         body: JSON.stringify({ name: 'Hilda Gate' }),
       }),
-      url,
     });
     expect(res.status).toBe(404);
   });
