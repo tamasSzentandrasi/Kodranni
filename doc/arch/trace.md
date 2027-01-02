@@ -79,3 +79,9 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | | `second seed restores a deleted slug and keeps vitality` | `putCharacter`, `seedDemoCampaign` |
 | | `replies that an unbound server is not a table` | `campaignForGuild` |
 | | `passes a toml guild to the adapter when DISCORD_GUILD_ID is empty` | `startBotRuntime` |
+| | `token tunnel url stays pending until metrics ready` | `startCloudflaredTokenTunnel` |
+| | `does not record the public URL when the token tunnel exits early` | `openNight` |
+| | `records the tunnel pid before the public URL` | `settleMintedTunnel` |
+| | `leaves a newer tunnel pid when the origin clear overlaps Go Live` | `settleMintedTunnel` |
+| | `kills a tunnel pid that appears while the night is closing` | `closeNight` |
+| | `rejects a spawn error when cloudflared has no pid` | `productionNightIo` |

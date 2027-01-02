@@ -2,6 +2,8 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import { createWriteStream, existsSync } from 'node:fs';
 import { access } from 'node:fs/promises';
 import { constants } from 'node:fs';
+import { request as httpRequest } from 'node:http';
+import { createServer } from 'node:net';
 import { delimiter, join } from 'node:path';
 import type { CampaignConfig, TunnelMode } from '@kodranni/store';
 import {
@@ -37,9 +39,48 @@ export async function findCloudflared(): Promise<string | undefined> {
 
 interface TunnelHandle {
   child: ChildProcess;
-  mode: TunnelMode;
-  /** Resolves when the public URL is known (quick: parsed from logs; named: config). */
+  mode: TunnelMode | 'token';
+  /** Resolves to the public URL once this start may be recorded. Rejects if cloudflared exits before that. */
   url: Promise<string>;
+}
+
+/** cloudflared's systemd unit uses TimeoutStartSec=15 and Type=notify. /ready is HTTP 200 when one edge connection is registered. */
+const TOKEN_READY_TIMEOUT_MS = 15_000;
+const READY_POLL_MS = 200;
+
+function probeReady(port: number): Promise<number | undefined> {
+  return new Promise((resolve) => {
+    const req = httpRequest(
+      { host: '127.0.0.1', port, path: '/ready', method: 'GET', timeout: 400 },
+      (res) => {
+        res.resume();
+        resolve(res.statusCode);
+      },
+    );
+    req.on('error', () => resolve(undefined));
+    req.on('timeout', () => {
+      req.destroy();
+      resolve(undefined);
+    });
+    req.end();
+  });
+}
+
+function metricsPort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const server = createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address();
+      if (address == null || typeof address === 'string') {
+        server.close();
+        reject(new Error('metrics port did not bind'));
+        return;
+      }
+      const { port } = address;
+      server.close((err) => (err ? reject(err) : resolve(port)));
+    });
+  });
 }
 
 function spawnCloudflared(
@@ -58,25 +99,81 @@ function spawnCloudflared(
   return { child, log };
 }
 
-/** Remotely-managed tunnel: Worker minted the token; no public URL from logs. */
-export function startCloudflaredTokenTunnel(opts: {
+/**
+ * Remotely-managed tunnel. The Worker minted the token.
+ * The public URL is the campaign host. It is not parsed from the log.
+ */
+export async function startCloudflaredTokenTunnel(opts: {
   cloudflaredBin: string;
   token: string;
   logPath: string;
-}): TunnelHandle {
+  publicUrl: string;
+  readyTimeoutMs?: number;
+}): Promise<TunnelHandle> {
+  const port = await metricsPort();
+  const publicUrl = opts.publicUrl.replace(/\/$/, '');
+  const timeoutMs = opts.readyTimeoutMs ?? TOKEN_READY_TIMEOUT_MS;
   const { child, log } = spawnCloudflared(
     opts.cloudflaredBin,
-    ['tunnel', '--no-autoupdate', 'run', '--token', opts.token],
+    ['tunnel', '--no-autoupdate', '--metrics', `127.0.0.1:${port}`, 'run', '--token', opts.token],
     opts.logPath,
   );
-  const url = Promise.resolve('');
+
+  let settled = false;
+  let resolveUrl!: (u: string) => void;
+  let rejectUrl!: (e: Error) => void;
+  const url = new Promise<string>((resolve, reject) => {
+    resolveUrl = resolve;
+    rejectUrl = reject;
+  });
+  const timer = setTimeout(() => {
+    if (settled) return;
+    settled = true;
+    rejectUrl(new Error('token cloudflared did not register a connection'));
+  }, timeoutMs);
+  const finishOk = () => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    resolveUrl(publicUrl);
+  };
+  const finishErr = (err: Error) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    rejectUrl(err);
+  };
+
+  const poll = async () => {
+    while (!settled) {
+      const status = await probeReady(port);
+      if (status === 200) {
+        finishOk();
+        return;
+      }
+      if (settled) return;
+      await new Promise((r) => setTimeout(r, READY_POLL_MS));
+    }
+  };
+  void poll().catch((err: unknown) => {
+    finishErr(err instanceof Error ? err : new Error(String(err)));
+  });
+
   child.stdout?.on('data', (buf: Buffer) => log.write(buf));
   child.stderr?.on('data', (buf: Buffer) => log.write(buf));
-  child.on('exit', (code) => {
-    log.write(`\n[exit] code=${code}\n`);
-    log.end();
+  child.on('error', (err) => {
+    log.write(`\n[error] ${err.message}\n`);
+    finishErr(err);
   });
-  return { child, mode: 'named', url };
+  child.on('exit', (code) => {
+    if (!log.writableEnded) {
+      log.write(`\n[exit] code=${code}\n`);
+      log.end();
+    }
+    finishErr(new Error(`token cloudflared exited early (code ${code})`));
+  });
+
+  return { child, mode: 'token', url };
 }
 
 /**
