@@ -7,7 +7,6 @@ import {
   ensureDiscordRuntime,
   stopDiscordRuntime,
 } from '../../../lib/discord-boot';
-import { stopFluxerRuntime } from '../../../lib/fluxer-boot';
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -35,7 +34,10 @@ export async function POST({ request }: { request: Request }): Promise<Response>
   try {
     if (op === 'end') {
       if (platform === 'discord') await stopDiscordRuntime();
-      else await stopFluxerRuntime();
+      else {
+        const { stopFluxerRuntime } = await import('../../../lib/fluxer-boot');
+        await stopFluxerRuntime();
+      }
       return json({ ok: true, bound: false });
     }
     if (platform === 'discord') {
