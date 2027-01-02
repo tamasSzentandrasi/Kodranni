@@ -8,6 +8,7 @@ export interface CampaignMeta {
   tunnelId?: string;
   originHost?: string;
   guildId?: string;
+  channelId?: string;
   createdAt?: string;
   lastActivity?: string;
 }

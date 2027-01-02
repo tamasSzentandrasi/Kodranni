@@ -385,6 +385,7 @@ export async function runLiveKernel(opts: {
           campaignId: slug,
           deviceKey: ensureEdgeDeviceKey(),
           guildId: process.env.DISCORD_GUILD_ID?.trim(),
+          channelId: process.env.DISCORD_PLAY_CHANNEL_ID?.trim(),
         });
         mintedOrigin = true;
         const t = await startCloudflaredTokenTunnel({

@@ -828,8 +828,8 @@ describe('edge handler', () => {
     );
     const guildId = '323456789012345678';
     const channelId = '123456789012345678';
-    await e.CAMPAIGNS.put(kvKey(campaign, 'meta'), JSON.stringify({ guildId }));
-    await e.CAMPAIGNS.put(`guild:${guildId}`, campaign);
+    await e.CAMPAIGNS.put(kvKey(campaign, 'meta'), JSON.stringify({ guildId, channelId }));
+    await e.CAMPAIGNS.put(`guild:${guildId}:channel:${channelId}`, campaign);
     const body = JSON.stringify({
       op: 'send',
       channelId,
@@ -882,9 +882,9 @@ describe('edge handler', () => {
     const channelId = '223456789012345678';
     await e.CAMPAIGNS.put(
       kvKey(campaign, 'meta'),
-      JSON.stringify({ guildId: '323456789012345678' }),
+      JSON.stringify({ guildId: '323456789012345678', channelId }),
     );
-    await e.CAMPAIGNS.put('guild:323456789012345678', campaign);
+    await e.CAMPAIGNS.put(`guild:323456789012345678:channel:${channelId}`, campaign);
     const body = JSON.stringify({
       op: 'send',
       channelId,
@@ -942,8 +942,12 @@ describe('edge handler', () => {
       e,
     );
     const guildId = '111111111111111111';
-    await e.CAMPAIGNS.put(kvKey(campaign, 'meta'), JSON.stringify({ guildId }));
-    await e.CAMPAIGNS.put(`guild:${guildId}`, campaign);
+    const channelId = '222222222222222222';
+    await e.CAMPAIGNS.put(
+      kvKey(campaign, 'meta'),
+      JSON.stringify({ guildId, channelId }),
+    );
+    await e.CAMPAIGNS.put(`guild:${guildId}:channel:${channelId}`, campaign);
     const prev = globalThis.fetch;
     globalThis.fetch = async (input) => {
       const u = String(input instanceof Request ? input.url : input);
@@ -1000,8 +1004,12 @@ describe('edge handler', () => {
       e,
     );
     const bound = '111111111111111111';
-    await e.CAMPAIGNS.put(kvKey(campaign, 'meta'), JSON.stringify({ guildId: bound }));
-    await e.CAMPAIGNS.put(`guild:${bound}`, campaign);
+    const ownedChannel = '222222222222222222';
+    await e.CAMPAIGNS.put(
+      kvKey(campaign, 'meta'),
+      JSON.stringify({ guildId: bound, channelId: ownedChannel }),
+    );
+    await e.CAMPAIGNS.put(`guild:${bound}:channel:${ownedChannel}`, campaign);
     const prev = globalThis.fetch;
     const called: string[] = [];
     globalThis.fetch = async (input) => {
@@ -1044,7 +1052,7 @@ describe('edge handler', () => {
     }
   });
 
-  it('refuses to bind a guild that already names another campaign', async () => {
+  it('refuses to bind a play channel that already names another campaign', async () => {
     const e = {
       ...env(),
       CF_API_TOKEN: 't',
@@ -1062,8 +1070,9 @@ describe('edge handler', () => {
       );
     }
     const guildId = '555555555555555555';
-    await e.CAMPAIGNS.put(`guild:${guildId}`, 'alpha');
-    const body = JSON.stringify({ guildId });
+    const channelId = '666666666666666666';
+    await e.CAMPAIGNS.put(`guild:${guildId}:channel:${channelId}`, 'alpha');
+    const body = JSON.stringify({ guildId, channelId });
     const res = await handleEdgeRequest(
       new Request('https://face.example/control/session/start?campaign=beta', {
         method: 'POST',
@@ -1073,8 +1082,37 @@ describe('edge handler', () => {
       e,
     );
     expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: 'guild already bound' });
-    expect(await e.CAMPAIGNS.get(`guild:${guildId}`)).toBe('alpha');
+    expect(await res.json()).toEqual({ error: 'play channel already bound' });
+    expect(await e.CAMPAIGNS.get(`guild:${guildId}:channel:${channelId}`)).toBe('alpha');
+  });
+
+  it('lets a second campaign claim another channel in the same guild', async () => {
+    const e = env();
+    const deviceKey = 'e'.repeat(32);
+    for (const campaign of ['alpha', 'beta']) {
+      await handleEdgeRequest(
+        new Request(`https://face.example/control/register?campaign=${campaign}`, {
+          method: 'POST',
+          body: JSON.stringify({ deviceKey }),
+        }),
+        e,
+      );
+    }
+    const guildId = '555555555555555555';
+    const alphaChannel = '666666666666666666';
+    const betaChannel = '777777777777777777';
+    await e.CAMPAIGNS.put(`guild:${guildId}:channel:${alphaChannel}`, 'alpha');
+    const body = JSON.stringify({ guildId, channelId: betaChannel });
+    const res = await handleEdgeRequest(
+      new Request('https://face.example/control/session/start?campaign=beta', {
+        method: 'POST',
+        headers: { authorization: `Bearer beta:${sign(deviceKey, body)}` },
+        body,
+      }),
+      e,
+    );
+    expect(res.status).not.toBe(409);
+    expect(await e.CAMPAIGNS.get(`guild:${guildId}:channel:${alphaChannel}`)).toBe('alpha');
   });
 
   it('rejects unauthorized snapshot PUT', async () => {
@@ -1286,15 +1324,16 @@ describe('edge handler', () => {
       JSON.stringify({ files: ['fortune-vitality-a.jpg'] }),
     );
     const guildId = '555555555555555555';
+    const channelId = '666666666666666666';
     const old = new Date(Date.now() - INACTIVE_MS - 10_000).toISOString();
     await e.CAMPAIGNS.put(
       kvKey(campaign, 'meta'),
-      JSON.stringify({ guildId, createdAt: old, lastActivity: old }),
+      JSON.stringify({ guildId, channelId, createdAt: old, lastActivity: old }),
     );
-    await e.CAMPAIGNS.put(`guild:${guildId}`, campaign);
+    await e.CAMPAIGNS.put(`guild:${guildId}:channel:${channelId}`, campaign);
     const { tombstoned } = await gcInactiveCampaigns(e, Date.now());
     expect(tombstoned).toContain(campaign);
-    expect(await e.CAMPAIGNS.get(`guild:${guildId}`)).toBeNull();
+    expect(await e.CAMPAIGNS.get(`guild:${guildId}:channel:${channelId}`)).toBeNull();
     expect(await e.CAMPAIGNS.get(avatarKvKey(campaign, 'jakov'))).toBeNull();
     expect(await e.CAMPAIGNS.get(pictureKvKey(campaign, 'fortune-vitality-a.jpg'))).toBeNull();
     expect(await e.CAMPAIGNS.get(pictureIndexKey(campaign))).toBeNull();
