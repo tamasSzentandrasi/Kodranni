@@ -88,3 +88,6 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | | `does not load the Fluxer adapter` | `startBotRuntime` |
 | | `does not treat a missing cookie as a write` | `deskWriteOn` |
 | | `refuses a tunnel, a missing cookie, and a missing Origin` | `rejectDeskWrite` |
+| | `stores the minted tunnel and refuses any other https host` | `acceptedSessionOrigin` |
+| | `refuses an origin that is not the minted tunnel` | `acceptedSessionOrigin`, `mintedTunnelOrigin` |
+| | `does not forward an interaction to an origin that is not the minted tunnel` | `handleDiscordInteraction` |

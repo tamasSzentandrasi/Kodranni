@@ -1,10 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import {
+  acceptedSessionOrigin,
   attachCampaignHostname,
   mintCampaignTunnel,
   originHostFor,
   publicHostnameFor,
 } from '../src/tunnel-mint.js';
+
+describe('acceptedSessionOrigin', () => {
+  it('stores the minted tunnel and refuses any other https host', () => {
+    expect(acceptedSessionOrigin('y', null)).toEqual({ ok: true, origin: '' });
+    expect(acceptedSessionOrigin('y', 'https://origin-y.kodranni.com')).toEqual({
+      ok: true,
+      origin: 'https://origin-y.kodranni.com',
+    });
+    expect(acceptedSessionOrigin('y', 'https://origin-y.kodranni.com/')).toEqual({
+      ok: true,
+      origin: 'https://origin-y.kodranni.com',
+    });
+    expect(acceptedSessionOrigin('y', 'https://evil.example')).toEqual({ ok: false });
+    expect(acceptedSessionOrigin('y', 'https://127.0.0.1:9')).toEqual({ ok: false });
+    expect(acceptedSessionOrigin('y', 'https://user@origin-y.kodranni.com')).toEqual({
+      ok: false,
+    });
+    expect(acceptedSessionOrigin('y', 'https://origin-y.kodranni.com/community/')).toEqual({
+      ok: false,
+    });
+    expect(acceptedSessionOrigin('y', 'http://origin-y.kodranni.com')).toEqual({ ok: false });
+  });
+});
 
 describe('mintCampaignTunnel', () => {
   it('creates a tunnel, CNAME, and token on first start', async () => {

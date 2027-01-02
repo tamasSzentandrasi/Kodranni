@@ -15,8 +15,10 @@ import {
   utcDayKey,
 } from './limits.js';
 import {
+  acceptedSessionOrigin,
   attachCampaignHostname,
   mintCampaignTunnel,
+  mintedTunnelOrigin,
   publicHostnameFor,
   type CampaignMeta,
 } from './tunnel-mint.js';
@@ -633,11 +635,12 @@ export async function handleEdgeRequest(
     } catch {
       return json({ error: 'invalid json' }, 400);
     }
-    if (parsed.origin != null && !parsed.origin.startsWith('https://')) {
-      return json({ error: 'origin must be https or null' }, 400);
+    const accepted = acceptedSessionOrigin(campaign, parsed.origin ?? null);
+    if (!accepted.ok) {
+      return json({ error: 'origin must be the tunnel for this campaign' }, 400);
     }
-    await env.CAMPAIGNS.put(kvKey(campaign, 'origin'), parsed.origin ?? '');
-    return json({ ok: true, origin: parsed.origin });
+    await env.CAMPAIGNS.put(kvKey(campaign, 'origin'), accepted.origin);
+    return json({ ok: true, origin: accepted.origin || null });
   }
 
   if (url.pathname === '/control/discord/rest' && request.method === 'POST') {
@@ -860,8 +863,13 @@ async function proxyLive(
   url: URL,
   campaign: string,
 ): Promise<Response | null> {
-  const origin = await env.CAMPAIGNS.get(kvKey(campaign, 'origin'));
-  if (!origin) return null;
+  const stored = await env.CAMPAIGNS.get(kvKey(campaign, 'origin'));
+  if (!stored) return null;
+  const origin = mintedTunnelOrigin(campaign, stored);
+  if (!origin) {
+    await env.CAMPAIGNS.put(kvKey(campaign, 'origin'), '');
+    return null;
+  }
   if (!livePathAllowed(request.method, url.pathname)) {
     return json({ error: 'not found' }, 404);
   }

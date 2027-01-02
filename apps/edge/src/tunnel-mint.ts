@@ -25,6 +25,35 @@ export function originHostFor(campaign: string): string {
   return `origin-${campaign}.kodranni.com`;
 }
 
+/** Null clears the live origin. Any other value must be the tunnel this Worker mints. */
+export function acceptedSessionOrigin(
+  campaign: string,
+  raw: string | null,
+): { ok: true; origin: string } | { ok: false } {
+  if (raw == null) return { ok: true, origin: '' };
+  const expected = originHostFor(campaign);
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return { ok: false };
+  }
+  if (url.protocol !== 'https:') return { ok: false };
+  if (url.username !== '' || url.password !== '') return { ok: false };
+  if (url.port !== '' && url.port !== '443') return { ok: false };
+  if (url.pathname !== '/' && url.pathname !== '') return { ok: false };
+  if (url.search !== '' || url.hash !== '') return { ok: false };
+  if (url.hostname !== expected) return { ok: false };
+  return { ok: true, origin: `https://${expected}` };
+}
+
+/** A stored origin is fetched only when it is still that minted tunnel. */
+export function mintedTunnelOrigin(campaign: string, stored: string): string | null {
+  const accepted = acceptedSessionOrigin(campaign, stored);
+  if (!accepted.ok || accepted.origin === '') return null;
+  return accepted.origin;
+}
+
 const RESERVED_PUBLIC = new Set(['www', 'demo', 'play']);
 
 /** Public player hostname. Null for reserved labels and the tunnel prefix. */

@@ -292,7 +292,8 @@ describe('edge handler', () => {
       }),
       e,
     );
-    const originBody = JSON.stringify({ origin: 'https://127.0.0.1:9' });
+    const minted = 'https://origin-y.kodranni.com';
+    const originBody = JSON.stringify({ origin: minted });
     const sess = await handleEdgeRequest(
       new Request(`https://face.example/control/session?campaign=${campaign}`, {
         method: 'POST',
@@ -302,15 +303,66 @@ describe('edge handler', () => {
       e,
     );
     expect(sess.status).toBe(200);
-    expect(await e.CAMPAIGNS.get(kvKey(campaign, 'origin'))).toBe('https://127.0.0.1:9');
+    expect(await e.CAMPAIGNS.get(kvKey(campaign, 'origin'))).toBe(minted);
 
-    const page = await handleEdgeRequest(
-      new Request(`https://face.example/community/?campaign=${campaign}`),
-      { ...e, LIVE_PROXY_TIMEOUT_MS: '50' },
+    const prev = globalThis.fetch;
+    globalThis.fetch = async () => {
+      throw new Error('down');
+    };
+    try {
+      const page = await handleEdgeRequest(
+        new Request(`https://face.example/community/?campaign=${campaign}`),
+        { ...e, LIVE_PROXY_TIMEOUT_MS: '50' },
+      );
+      expect(page.status).toBe(200);
+      expect(await page.text()).toContain('Fortunes');
+      expect(await e.CAMPAIGNS.get(kvKey(campaign, 'origin'))).toBe('');
+    } finally {
+      globalThis.fetch = prev;
+    }
+  });
+
+  it('refuses an origin that is not the minted tunnel', async () => {
+    const e = env();
+    const campaign = 'y';
+    const deviceKey = 'c'.repeat(32);
+    await handleEdgeRequest(
+      new Request(`https://face.example/control/register?campaign=${campaign}`, {
+        method: 'POST',
+        body: JSON.stringify({ deviceKey }),
+      }),
+      e,
     );
-    expect(page.status).toBe(200);
-    expect(await page.text()).toContain('Fortunes');
-    expect(await e.CAMPAIGNS.get(kvKey(campaign, 'origin'))).toBe('');
+    const originBody = JSON.stringify({ origin: 'https://evil.example' });
+    const sess = await handleEdgeRequest(
+      new Request(`https://face.example/control/session?campaign=${campaign}`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${campaign}:${sign(deviceKey, originBody)}` },
+        body: originBody,
+      }),
+      e,
+    );
+    expect(sess.status).toBe(400);
+    expect(await sess.json()).toEqual({ error: 'origin must be the tunnel for this campaign' });
+    expect(await e.CAMPAIGNS.get(kvKey(campaign, 'origin'))).toBeNull();
+
+    await e.CAMPAIGNS.put(kvKey(campaign, 'origin'), 'https://evil.example');
+    const prev = globalThis.fetch;
+    let fetched = false;
+    globalThis.fetch = async () => {
+      fetched = true;
+      return new Response('no', { status: 200 });
+    };
+    try {
+      await handleEdgeRequest(
+        new Request(`https://face.example/community/?campaign=${campaign}`),
+        e,
+      );
+      expect(fetched).toBe(false);
+      expect(await e.CAMPAIGNS.get(kvKey(campaign, 'origin'))).toBe('');
+    } finally {
+      globalThis.fetch = prev;
+    }
   });
 
   it('keeps ?campaign= across live redirects on the product host', async () => {
@@ -324,7 +376,7 @@ describe('edge handler', () => {
       }),
       e,
     );
-    const originBody = JSON.stringify({ origin: 'https://origin.example' });
+    const originBody = JSON.stringify({ origin: 'https://origin-y.kodranni.com' });
     await handleEdgeRequest(
       new Request(`https://kodranni.com/control/session?campaign=${campaign}`, {
         method: 'POST',
@@ -337,7 +389,7 @@ describe('edge handler', () => {
     const prev = globalThis.fetch;
     globalThis.fetch = async (input) => {
       const u = String(input instanceof Request ? input.url : input);
-      expect(u).toBe('https://origin.example/community/');
+      expect(u).toBe('https://origin-y.kodranni.com/community/');
       return new Response('<html><a href="/characters/torvald/">sheet</a></html>', {
         status: 200,
         headers: { 'content-type': 'text/html' },
@@ -374,7 +426,7 @@ describe('edge handler', () => {
       }),
       e,
     );
-    const originBody = JSON.stringify({ origin: 'https://origin.example' });
+    const originBody = JSON.stringify({ origin: 'https://origin-y.kodranni.com' });
     await handleEdgeRequest(
       new Request(`https://kodranni.com/control/session?campaign=${campaign}`, {
         method: 'POST',
@@ -424,7 +476,7 @@ describe('edge handler', () => {
       }),
       e,
     );
-    const originBody = JSON.stringify({ origin: 'https://origin.example' });
+    const originBody = JSON.stringify({ origin: 'https://origin-y.kodranni.com' });
     await handleEdgeRequest(
       new Request(`https://kodranni.com/control/session?campaign=${campaign}`, {
         method: 'POST',
@@ -450,7 +502,7 @@ describe('edge handler', () => {
         }),
         e,
       );
-      expect(fetched.some((u) => u.includes('origin.example/_astro/CampaignLayout.css'))).toBe(
+      expect(fetched.some((u) => u.includes('origin-y.kodranni.com/_astro/CampaignLayout.css'))).toBe(
         true,
       );
       expect(res.status).toBe(200);
@@ -484,7 +536,7 @@ describe('edge handler', () => {
       }),
       e,
     );
-    const originBody = JSON.stringify({ origin: 'https://origin.example' });
+    const originBody = JSON.stringify({ origin: 'https://origin-y.kodranni.com' });
     await handleEdgeRequest(
       new Request(`https://face.example/control/session?campaign=${campaign}`, {
         method: 'POST',
@@ -538,7 +590,7 @@ describe('edge handler', () => {
         },
       },
     };
-    await e.CAMPAIGNS.put(kvKey('vardmark', 'origin'), 'https://origin.example');
+    await e.CAMPAIGNS.put(kvKey('vardmark', 'origin'), 'https://origin-vardmark.kodranni.com');
     const prev = globalThis.fetch;
     globalThis.fetch = async () => new Response('nope', { status: 404 });
     try {
@@ -645,7 +697,7 @@ describe('edge handler', () => {
   it('does not proxy setup or operator paths while live', async () => {
     const e = env();
     const campaign = 'y';
-    await e.CAMPAIGNS.put(kvKey(campaign, 'origin'), 'https://origin.example');
+    await e.CAMPAIGNS.put(kvKey(campaign, 'origin'), 'https://origin-y.kodranni.com');
     const prev = globalThis.fetch;
     let hit = false;
     globalThis.fetch = async () => {
@@ -672,7 +724,7 @@ describe('edge handler', () => {
   it('proxies the player Session page and reading, and still refuses the desk', async () => {
     const e = env();
     const campaign = 'y';
-    await e.CAMPAIGNS.put(kvKey(campaign, 'origin'), 'https://origin.example');
+    await e.CAMPAIGNS.put(kvKey(campaign, 'origin'), 'https://origin-y.kodranni.com');
     const prev = globalThis.fetch;
     globalThis.fetch = async (input) => {
       const u = String(input instanceof Request ? input.url : input);
@@ -695,9 +747,9 @@ describe('edge handler', () => {
         e,
       );
       expect(session.status).toBe(200);
-      expect(await session.text()).toContain('https://origin.example/session/');
+      expect(await session.text()).toContain('https://origin-y.kodranni.com/session/');
       expect(reading.status).toBe(200);
-      expect(await reading.text()).toContain('https://origin.example/api/session');
+      expect(await reading.text()).toContain('https://origin-y.kodranni.com/api/session');
       expect(deskWrite.status).toBe(404);
     } finally {
       globalThis.fetch = prev;
@@ -1092,7 +1144,7 @@ describe('edge handler', () => {
       avatarKvKey(campaign, 'jakov'),
       `image/jpeg\n${Buffer.from('stored').toString('base64')}`,
     );
-    await e.CAMPAIGNS.put(kvKey(campaign, 'origin'), 'https://origin.example');
+    await e.CAMPAIGNS.put(kvKey(campaign, 'origin'), 'https://origin-vardmark.kodranni.com');
     const prev = globalThis.fetch;
     globalThis.fetch = async () =>
       new Response('from-live', { status: 200, headers: { 'content-type': 'image/jpeg' } });
@@ -1248,7 +1300,7 @@ describe('edge handler', () => {
       pictureKvKey(campaign, 'fortune-vitality-a.jpg'),
       `image/jpeg\n${jpeg.toString('base64')}`,
     );
-    await e.CAMPAIGNS.put(kvKey(campaign, 'origin'), 'https://origin.example');
+    await e.CAMPAIGNS.put(kvKey(campaign, 'origin'), 'https://origin-vardmark.kodranni.com');
     const prev = globalThis.fetch;
     globalThis.fetch = async () =>
       new Response('from-live', { status: 200, headers: { 'content-type': 'image/jpeg' } });
