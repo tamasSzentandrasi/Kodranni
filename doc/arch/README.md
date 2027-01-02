@@ -83,3 +83,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N067 | Review of the figures POST arguments | `notes/N067.md` |
 | N068 | Review of the minted tunnel origin | `notes/N068.md` |
 | N069 | Review of the unused origin announcer | `notes/N069.md` |
+| N070 | Review of the Discord guild bind | `notes/N070.md` |
