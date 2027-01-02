@@ -1,4 +1,5 @@
 import { filterSkillSuggestions } from '@kodranni/domain';
+import { mintedTunnelOrigin } from './tunnel-mint.js';
 
 type Kv = { get(key: string): Promise<string | null> };
 type EdgeLike = {
@@ -78,7 +79,8 @@ export async function handleDiscordInteraction(
       },
     });
   }
-  const origin = await env.CAMPAIGNS.get(`campaign:${campaign}:origin`);
+  const stored = await env.CAMPAIGNS.get(`campaign:${campaign}:origin`);
+  const origin = stored ? mintedTunnelOrigin(campaign, stored) : null;
   if (!origin) {
     const archive = archiveUrl(request, campaign);
     return json({

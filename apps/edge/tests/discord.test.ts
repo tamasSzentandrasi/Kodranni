@@ -67,7 +67,7 @@ describe('Discord HTTP', () => {
   it('forwards one interaction id once', async () => {
     const { pubHex, privateKey } = keypair();
     const kv = new MemoryKv();
-    await kv.put('campaign:aspalath:origin', 'http://127.0.0.1:9');
+    await kv.put('campaign:aspalath:origin', 'https://origin-aspalath.kodranni.com');
     await kv.put('guild:9', 'aspalath');
     const body = JSON.stringify({
       type: 2,
@@ -94,6 +94,40 @@ describe('Discord HTTP', () => {
       expect(first.status).toBe(200);
       expect(second.status).toBe(200);
       expect(calls).toBe(1);
+    } finally {
+      globalThis.fetch = prev;
+    }
+  });
+
+  it('does not forward an interaction to an origin that is not the minted tunnel', async () => {
+    const { pubHex, privateKey } = keypair();
+    const kv = new MemoryKv();
+    await kv.put('campaign:aspalath:origin', 'http://127.0.0.1:9');
+    await kv.put('guild:9', 'aspalath');
+    const body = JSON.stringify({
+      type: 2,
+      id: 'ix-bad-origin',
+      guild_id: '9',
+      data: { name: 'roll' },
+    });
+    const ts = String(Math.floor(Date.now() / 1000));
+    let calls = 0;
+    const prev = globalThis.fetch;
+    globalThis.fetch = async () => {
+      calls += 1;
+      return new Response('ok');
+    };
+    try {
+      const res = await handleDiscordInteraction(signedRequest(privateKey, body, ts), {
+        CAMPAIGNS: kv,
+        DEVICE_KEYS: new MemoryKv(),
+        DEFAULT_CAMPAIGN: 'aspalath',
+        DISCORD_PUBLIC_KEY: pubHex,
+      });
+      expect(res.status).toBe(200);
+      const payload = (await res.json()) as { data?: { content?: string } };
+      expect(payload.data?.content).toContain('not live');
+      expect(calls).toBe(0);
     } finally {
       globalThis.fetch = prev;
     }
