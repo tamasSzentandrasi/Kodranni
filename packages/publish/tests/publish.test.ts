@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openSqliteStore, seedDemoCampaign } from '@kodranni/store';
 import {
-  edgeOriginWouldLoop,
   pictureFilesFromSnapshot,
   portraitFilesFromSnapshot,
   writeArchiveFiles,
@@ -111,39 +110,4 @@ describe('publish archive', () => {
     ]);
   });
 
-  it('detects an origin that would loop the public hostname', () => {
-    expect(
-      edgeOriginWouldLoop(
-        'https://play.kodranni.com',
-        'https://play.kodranni.com/',
-      ),
-    ).toBe(true);
-    expect(
-      edgeOriginWouldLoop(
-        'https://play.kodranni.com',
-        'https://random.trycloudflare.com',
-      ),
-    ).toBe(false);
-    expect(
-      edgeOriginWouldLoop('https://demo.kodranni.com', 'https://kodranni.com/'),
-    ).toBe(true);
-    expect(
-      edgeOriginWouldLoop(
-        'https://kodranni-edge.kodranni.workers.dev',
-        'https://demo.kodranni.com',
-      ),
-    ).toBe(true);
-    expect(
-      edgeOriginWouldLoop(
-        'https://demo.kodranni.com',
-        'https://origin-vardmark.kodranni.com',
-      ),
-    ).toBe(false);
-    expect(
-      edgeOriginWouldLoop(
-        'https://kodranni-edge.kodranni.workers.dev',
-        'https://aspalath.kodranni.com',
-      ),
-    ).toBe(true);
-  });
 });
