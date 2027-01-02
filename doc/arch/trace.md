@@ -85,3 +85,4 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | | `leaves a newer tunnel pid when the origin clear overlaps Go Live` | `settleMintedTunnel` |
 | | `kills a tunnel pid that appears while the night is closing` | `closeNight` |
 | | `rejects a spawn error when cloudflared has no pid` | `productionNightIo` |
+| | `does not load the Fluxer adapter` | `startBotRuntime` |

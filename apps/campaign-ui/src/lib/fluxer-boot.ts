@@ -3,7 +3,8 @@
  * Table chat does not start it. A caller can still stop a gateway that is already up.
  * Tests do not.
  */
-import { startFluxerRuntime, type BotHandle } from '@kodranni/bot-runtime';
+import type { BotHandle } from '@kodranni/bot-runtime';
+import { startFluxerRuntime } from '@kodranni/bot-runtime/fluxer';
 
 let handle: BotHandle | undefined;
 let starting: Promise<BotHandle> | undefined;

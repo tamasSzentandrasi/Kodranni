@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/runtime.ts"
+    ".": "./src/runtime.ts",
+    "./fluxer": "./src/fluxer-runtime.ts"
   },
   "scripts": {
     "start": "node --experimental-sqlite --import tsx ./src/main.ts",

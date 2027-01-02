@@ -63,6 +63,16 @@ module.exports = {
 			to: { path: '^adapters/fluxer/' },
 		},
 		{
+			name: 'discord-boot-not-to-fluxer',
+			severity: 'error',
+			comment:
+				'startBotRuntime and the Discord desk boot do not reach adapters/fluxer. The Fluxer gateway is fluxer-runtime.ts.',
+			from: {
+				path: '^apps/(bot-runtime/src/runtime\\.ts|campaign-ui/src/lib/discord-boot\\.ts)$',
+			},
+			to: { path: '^adapters/fluxer/', reachable: true },
+		},
+		{
 			name: 'sqlite-only-from-node-hosts',
 			severity: 'error',
 			comment:

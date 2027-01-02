@@ -1,5 +1,5 @@
 # path:line pattern
 # A line stays here until the cast or the directive is removed.
 # @ts-expect-error is not listed. It is allowed only when the same line states the reason.
-apps/bot-runtime/src/runtime.ts:256 as unknown as
+apps/bot-runtime/src/fluxer-runtime.ts:66 as unknown as
 src/scripts/guidebook/enhance.ts:2 @ts-nocheck
