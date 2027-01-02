@@ -68,11 +68,12 @@ describe('Discord HTTP', () => {
     const { pubHex, privateKey } = keypair();
     const kv = new MemoryKv();
     await kv.put('campaign:aspalath:origin', 'https://origin-aspalath.kodranni.com');
-    await kv.put('guild:9', 'aspalath');
+    await kv.put('guild:9:channel:8', 'aspalath');
     const body = JSON.stringify({
       type: 2,
       id: 'ix-replay-once',
       guild_id: '9',
+      channel_id: '8',
       data: { name: 'roll' },
     });
     const ts = String(Math.floor(Date.now() / 1000));
@@ -103,11 +104,12 @@ describe('Discord HTTP', () => {
     const { pubHex, privateKey } = keypair();
     const kv = new MemoryKv();
     await kv.put('campaign:aspalath:origin', 'http://127.0.0.1:9');
-    await kv.put('guild:9', 'aspalath');
+    await kv.put('guild:9:channel:8', 'aspalath');
     const body = JSON.stringify({
       type: 2,
       id: 'ix-bad-origin',
       guild_id: '9',
+      channel_id: '8',
       data: { name: 'roll' },
     });
     const ts = String(Math.floor(Date.now() / 1000));
@@ -162,7 +164,7 @@ describe('Discord HTTP', () => {
   it('answers character autocomplete from the published snapshot', async () => {
     const { pubHex, privateKey } = keypair();
     const kv = new MemoryKv();
-    await kv.put('guild:9', 'aspalath');
+    await kv.put('guild:9:channel:8', 'aspalath');
     await kv.put(
       'campaign:aspalath:snapshot',
       JSON.stringify({
@@ -175,6 +177,7 @@ describe('Discord HTTP', () => {
     const body = JSON.stringify({
       type: 4,
       guild_id: '9',
+      channel_id: '8',
       data: { name: 'roll', options: [{ name: 'character', value: 'jak', focused: true }] },
     });
     const res = await handleDiscordInteraction(signedRequest(privateKey, body), {
@@ -188,7 +191,7 @@ describe('Discord HTTP', () => {
   it('replies that an unbound server is not a table', async () => {
     const { pubHex, privateKey } = keypair();
     const kv = new MemoryKv();
-    const body = JSON.stringify({ type: 2, guild_id: '1', data: { name: 'roll' } });
+    const body = JSON.stringify({ type: 2, guild_id: '1', channel_id: '2', data: { name: 'roll' } });
     const res = await handleEdgeRequest(signedRequest(privateKey, body), {
       CAMPAIGNS: kv,
       DEVICE_KEYS: new MemoryKv(),
@@ -203,8 +206,8 @@ describe('Discord HTTP', () => {
   it('replies dark when origin is unset', async () => {
     const { pubHex, privateKey } = keypair();
     const kv = new MemoryKv();
-    await kv.put('guild:1', 'vardmark');
-    const body = JSON.stringify({ type: 2, guild_id: '1', data: { name: 'roll' } });
+    await kv.put('guild:1:channel:2', 'vardmark');
+    const body = JSON.stringify({ type: 2, guild_id: '1', channel_id: '2', data: { name: 'roll' } });
     const res = await handleEdgeRequest(signedRequest(privateKey, body), {
       CAMPAIGNS: kv,
       DEVICE_KEYS: new MemoryKv(),

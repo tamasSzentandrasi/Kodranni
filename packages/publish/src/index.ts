@@ -525,13 +525,14 @@ export async function startEdgeSession(opts: {
   campaignId: string;
   deviceKey: string;
   guildId?: string;
+  channelId?: string;
 }): Promise<{ origin: string; token: string; tunnelId: string }> {
   await registerEdgeCampaign({
     edgeUrl: opts.edgeUrl,
     campaignId: opts.campaignId,
     deviceKey: opts.deviceKey,
   });
-  const body = JSON.stringify({ guildId: opts.guildId ?? null });
+  const body = JSON.stringify({ guildId: opts.guildId ?? null, channelId: opts.channelId ?? null });
   const sig = signSnapshotBody(opts.deviceKey, body);
   const url = `${opts.edgeUrl.replace(/\/$/, '')}/control/session/start?campaign=${encodeURIComponent(opts.campaignId)}`;
   const res = await fetch(url, {

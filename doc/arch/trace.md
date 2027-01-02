@@ -91,3 +91,7 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | | `stores the minted tunnel and refuses any other https host` | `acceptedSessionOrigin` |
 | | `refuses an origin that is not the minted tunnel` | `acceptedSessionOrigin`, `mintedTunnelOrigin` |
 | | `does not forward an interaction to an origin that is not the minted tunnel` | `handleDiscordInteraction` |
+| | `does not send or list guilds outside the campaign guild` | `handleEdgeRequest` |
+| | `refuses to bind a play channel that already names another campaign` | `handleEdgeRequest` |
+| | `lets a second campaign claim another channel in the same guild` | `handleEdgeRequest` |
+| | `names the other campaign that already uses the Fluxer play channel` | `fluxerPlayChannelTaken` |

@@ -59,6 +59,7 @@ describe('night controls', () => {
       publishDebounceMs: 0,
       platforms: [],
       discordGuildId: '100000000000000001',
+      discordPlayChannelId: '100000000000000002',
     } as CampaignConfig;
   }
 
@@ -75,6 +76,7 @@ describe('night controls', () => {
       deviceKey: () => 'k'.repeat(32),
       edgeControl: () => 'http://127.0.0.1:9',
       guildId: (c) => c.discordGuildId,
+      channelId: (c) => c.discordPlayChannelId,
       localUrl: () => 'http://127.0.0.1:8742',
       logPath: (s) => `/tmp/${s}-tunnel.log`,
       ...over,
@@ -91,6 +93,7 @@ describe('night controls', () => {
       campaignId: slug,
       deviceKey: 'k'.repeat(32),
       guildId: '100000000000000001',
+      channelId: '100000000000000002',
     });
     expect(deps.startTunnel).toHaveBeenCalledWith({
       bin: '/usr/bin/cloudflared',

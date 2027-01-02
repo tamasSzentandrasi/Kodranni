@@ -29,6 +29,7 @@ export interface NightIo {
     campaignId: string;
     deviceKey: string;
     guildId?: string;
+    channelId?: string;
   }): Promise<{ origin: string; token: string; tunnelId: string }>;
   findCloudflared(): Promise<string | undefined>;
   startTunnel(opts: {
@@ -43,6 +44,7 @@ export interface NightIo {
   deviceKey(): string;
   edgeControl(cfg: CampaignConfig): string;
   guildId(cfg: CampaignConfig): string | undefined;
+  channelId(cfg: CampaignConfig): string | undefined;
   localUrl(cfg: CampaignConfig, state: SessionState | undefined): string;
   logPath(slug: string): string;
 }
@@ -157,6 +159,9 @@ export function productionNightIo(localUrl: string): NightIo {
     guildId(cfg) {
       return cfg.discordGuildId ?? process.env.DISCORD_GUILD_ID?.trim();
     },
+    channelId(cfg) {
+      return cfg.discordPlayChannelId ?? process.env.DISCORD_PLAY_CHANNEL_ID?.trim();
+    },
     localUrl(_cfg, state) {
       return state?.localUrl ?? localUrl;
     },
@@ -202,6 +207,7 @@ export function openNight(slug: string, cfg: CampaignConfig, io: NightIo): Promi
         campaignId: slug,
         deviceKey: io.deviceKey(),
         guildId: io.guildId(cfg),
+        channelId: io.channelId(cfg),
       });
     } catch (e) {
       remember(slug, state, {

@@ -69,13 +69,13 @@ export async function handleDiscordInteraction(
     return json({ type: AUTOCOMPLETE_RESULT, data: { choices: await autocompleteChoices(env, ix) } });
   }
 
-  const campaign = await campaignForGuild(env, ix.guild_id);
+  const campaign = await campaignForChannel(env, ix.guild_id, ix.channel_id);
   if (!campaign) {
     return json({
       type: CHANNEL_MESSAGE,
       data: {
         flags: FLAG_EPHEMERAL,
-        content: 'This server is not bound to a Kodranni table.',
+        content: 'This channel is not bound to a Kodranni table.',
       },
     });
   }
@@ -106,6 +106,7 @@ type DiscordIx = {
   id?: string;
   type: number;
   guild_id?: string;
+  channel_id?: string;
   token?: string;
   application_id?: string;
   data?: { name?: string; options?: { name: string; value?: string; focused?: boolean }[] };
@@ -125,7 +126,7 @@ async function characterChoices(
   ix: DiscordIx,
   query: string,
 ): Promise<{ name: string; value: string }[]> {
-  const campaign = await campaignForGuild(env, ix.guild_id);
+  const campaign = await campaignForChannel(env, ix.guild_id, ix.channel_id);
   if (!campaign) return [];
   const raw = await env.CAMPAIGNS.get(`campaign:${campaign}:snapshot`);
   if (!raw) return [];
@@ -154,9 +155,13 @@ function skillChoices(ix: DiscordIx): { name: string; value: string }[] {
   }));
 }
 
-async function campaignForGuild(env: EdgeLike, guildId?: string): Promise<string | null> {
-  if (!guildId) return null;
-  const mapped = await env.CAMPAIGNS.get(`guild:${guildId}`);
+async function campaignForChannel(
+  env: EdgeLike,
+  guildId?: string,
+  channelId?: string,
+): Promise<string | null> {
+  if (!guildId || !channelId) return null;
+  const mapped = await env.CAMPAIGNS.get(`guild:${guildId}:channel:${channelId}`);
   return mapped?.trim() || null;
 }
 

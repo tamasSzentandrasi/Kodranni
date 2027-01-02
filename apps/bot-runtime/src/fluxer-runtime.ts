@@ -11,6 +11,7 @@ import {
   campaignRuntimeLogsDir,
   defaultCampaignTomlPath,
   ensureCampaignRuntime,
+  listCampaignSlugs,
   loadSecretsIntoEnv,
   openSqliteStore,
   readCampaignConfig,
@@ -19,6 +20,24 @@ import {
 import { logLine } from './log-line.js';
 import { handleInteraction, type BotContext } from './router.js';
 import type { BotHandle } from './runtime.js';
+
+/** Another campaign.toml on this machine already uses this Fluxer guild and play channel. */
+export async function fluxerPlayChannelTaken(
+  slug: string,
+  guildId: string,
+  channelId: string,
+): Promise<string | undefined> {
+  for (const other of listCampaignSlugs()) {
+    if (other === slug) continue;
+    try {
+      const cfg = await readCampaignConfig(defaultCampaignTomlPath(other));
+      if (cfg.fluxerGuildId === guildId && cfg.fluxerPlayChannelId === channelId) return other;
+    } catch {
+      continue;
+    }
+  }
+  return undefined;
+}
 
 /** Host gateway for the Fluxer play channel. The desk calls this. Tests do not. */
 export async function startFluxerRuntime(): Promise<BotHandle> {
@@ -49,6 +68,8 @@ export async function startFluxerRuntime(): Promise<BotHandle> {
   if (!guildId || !playChannelId) {
     throw new Error('Set the Fluxer server and play channel first.');
   }
+  const takenBy = await fluxerPlayChannelTaken(slug, guildId, playChannelId);
+  if (takenBy) throw new Error(`Fluxer play channel is already used by ${takenBy}`);
   if (!token) throw new Error('fluxer token is missing');
   if (!storePath) throw new Error('No store path — set KODRANNI_STORE_PATH or campaign.toml');
   const Socket = globalThis.WebSocket;
