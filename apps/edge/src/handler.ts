@@ -592,25 +592,32 @@ export async function handleEdgeRequest(
     } catch {
       return json({ error: 'invalid json' }, 400);
     }
-    const rawMeta = await env.CAMPAIGNS.get(kvKey(campaign, 'meta'));
-    let meta: CampaignMeta = {};
-    if (rawMeta) {
-      try {
-        meta = JSON.parse(rawMeta) as CampaignMeta;
-      } catch {
-        meta = {};
-      }
+    const meta = await readCampaignMeta(env, campaign);
+    if (guildId && !/^\d{17,20}$/.test(guildId)) {
+      return json({ error: 'invalid guildId' }, 400);
+    }
+    if (guildId && !(await claimGuild(env, campaign, guildId))) {
+      return json({ error: 'guild already bound' }, 409);
     }
     try {
       const minted = await mintCampaignTunnel(campaign, env, meta);
       meta.tunnelId = minted.tunnelId;
       meta.originHost = new URL(minted.origin).hostname;
-      if (guildId) meta.guildId = guildId;
+      if (guildId) {
+        const previous = meta.guildId?.trim();
+        if (previous && previous !== guildId) {
+          const old = (await env.CAMPAIGNS.get(`guild:${previous}`))?.trim();
+          if (old === campaign) {
+            if (env.CAMPAIGNS.delete) await env.CAMPAIGNS.delete(`guild:${previous}`);
+            else await env.CAMPAIGNS.put(`guild:${previous}`, '');
+          }
+        }
+        meta.guildId = guildId;
+      }
       meta.lastActivity = new Date().toISOString();
       if (!meta.createdAt) meta.createdAt = meta.lastActivity;
       await env.CAMPAIGNS.put(kvKey(campaign, 'meta'), JSON.stringify(meta));
       await env.CAMPAIGNS.put(kvKey(campaign, 'origin'), minted.origin);
-      if (guildId) await env.CAMPAIGNS.put(`guild:${guildId}`, campaign);
       return json({
         ok: true,
         origin: minted.origin,
@@ -619,6 +626,7 @@ export async function handleEdgeRequest(
         created: minted.created,
       });
     } catch (e) {
+      if (guildId && meta.guildId?.trim() !== guildId) await releaseGuild(env, guildId, campaign);
       return json({ error: e instanceof Error ? e.message : String(e) }, 502);
     }
   }
@@ -672,8 +680,18 @@ export async function handleEdgeRequest(
         invite: `https://discord.com/oauth2/authorize?client_id=${encodeURIComponent(appId)}&scope=bot%20applications.commands`,
       });
     }
-    if (parsed.op === 'guilds' || parsed.op === 'channels' || parsed.op === 'roles') {
-      return discordCatalog(token, parsed.op, parsed.guildId);
+    const bound = (await readCampaignMeta(env, campaign)).guildId?.trim() ?? '';
+    const holdsGuild =
+      snowflake.test(bound) && (await env.CAMPAIGNS.get(`guild:${bound}`))?.trim() === campaign;
+    if (parsed.op === 'guilds') {
+      if (!holdsGuild) return json({ guilds: [] });
+      return discordCatalog(token, 'guilds', bound);
+    }
+    if (parsed.op === 'channels' || parsed.op === 'roles') {
+      if (!holdsGuild || parsed.guildId !== bound) {
+        return json({ error: 'guild is not this campaign' }, 403);
+      }
+      return discordCatalog(token, parsed.op, bound);
     }
     if (parsed.op !== 'send' && parsed.op !== 'edit') {
       return json({ error: 'op must be send, edit, app, guilds, channels, or roles' }, 400);
@@ -681,6 +699,9 @@ export async function handleEdgeRequest(
     if (!parsed.channelId || !snowflake.test(parsed.channelId)) {
       return json({ error: 'invalid channelId' }, 400);
     }
+    if (!holdsGuild) return json({ error: 'guild is not this campaign' }, 403);
+    const channelGuild = await channelGuildId(token, parsed.channelId);
+    if (channelGuild !== bound) return json({ error: 'guild is not this campaign' }, 403);
     if (parsed.op === 'edit' && (!parsed.messageId || !snowflake.test(parsed.messageId))) {
       return json({ error: 'invalid messageId' }, 400);
     }
@@ -1105,14 +1126,56 @@ async function dieMarks(token: string, channelId: string): Promise<Record<string
   return marks;
 }
 
+async function claimGuild(env: EdgeEnv, campaign: string, guildId: string): Promise<boolean> {
+  const key = `guild:${guildId}`;
+  const taken = (await env.CAMPAIGNS.get(key))?.trim();
+  if (taken && taken !== campaign) return false;
+  await env.CAMPAIGNS.put(key, campaign);
+  return (await env.CAMPAIGNS.get(key))?.trim() === campaign;
+}
+
+async function releaseGuild(env: EdgeEnv, guildId: string, campaign: string): Promise<void> {
+  if ((await env.CAMPAIGNS.get(`guild:${guildId}`))?.trim() !== campaign) return;
+  if (env.CAMPAIGNS.delete) await env.CAMPAIGNS.delete(`guild:${guildId}`);
+  else await env.CAMPAIGNS.put(`guild:${guildId}`, '');
+}
+
+async function channelGuildId(token: string, channelId: string): Promise<string | null> {
+  try {
+    const channel = await fetch(`https://discord.com/api/v10/channels/${channelId}`, {
+      headers: { authorization: `Bot ${token}` },
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!channel.ok) return null;
+    const info = (await channel.json()) as { guild_id?: string };
+    const guildId = info.guild_id ?? '';
+    return /^\d{17,20}$/.test(guildId) ? guildId : null;
+  } catch {
+    return null;
+  }
+}
+
+async function readCampaignMeta(env: EdgeEnv, campaign: string): Promise<CampaignMeta> {
+  const raw = await env.CAMPAIGNS.get(kvKey(campaign, 'meta'));
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw) as CampaignMeta;
+  } catch {
+    return {};
+  }
+}
+
 async function discordCatalog(
   token: string,
   op: 'guilds' | 'channels' | 'roles',
   guildId?: string,
 ): Promise<Response> {
   const snowflake = /^\d{17,20}$/;
-  let path = '/users/@me/guilds';
-  if (op === 'channels' || op === 'roles') {
+  let path = '';
+  if (op === 'guilds') {
+    if (!guildId || !snowflake.test(guildId)) return json({ guilds: [] });
+    path = `/guilds/${guildId}`;
+  } else if (op === 'channels' || op === 'roles') {
     if (!guildId || !snowflake.test(guildId)) return json({ error: 'invalid guildId' }, 400);
     path = op === 'channels' ? `/guilds/${guildId}/channels` : `/guilds/${guildId}/roles`;
   }
@@ -1131,13 +1194,10 @@ async function discordCatalog(
     return json({ error: 'discord invalid json' }, 502);
   }
   if (op === 'guilds') {
-    const guilds = (Array.isArray(data) ? data : [])
-      .map((g: { id?: string; name?: string }) => ({
-        id: String(g.id ?? ''),
-        name: String(g.name ?? g.id ?? ''),
-      }))
-      .filter((g) => g.id);
-    return json({ guilds });
+    const guild = data as { id?: string; name?: string };
+    const id = String(guild.id ?? '');
+    if (!id) return json({ guilds: [] });
+    return json({ guilds: [{ id, name: String(guild.name ?? id) }] });
   }
   if (op === 'channels') {
     const channels = (Array.isArray(data) ? data : [])
@@ -1193,6 +1253,15 @@ export async function gcInactiveCampaigns(
       }
     }
     if (!last || now - last < INACTIVE_MS) continue;
+    let guildId = '';
+    if (raw) {
+      try {
+        guildId = ((JSON.parse(raw) as CampaignMeta).guildId ?? '').trim();
+      } catch {
+        guildId = '';
+      }
+    }
+    if (guildId) await releaseGuild(env, guildId, id);
     await env.CAMPAIGNS.put(kvKey(id, 'origin'), '');
     await env.CAMPAIGNS.put(kvKey(id, 'snapshot'), '');
     await env.CAMPAIGNS.put(kvKey(id, 'meta'), '');

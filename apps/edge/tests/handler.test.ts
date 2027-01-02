@@ -826,15 +826,22 @@ describe('edge handler', () => {
       }),
       e,
     );
+    const guildId = '323456789012345678';
+    const channelId = '123456789012345678';
+    await e.CAMPAIGNS.put(kvKey(campaign, 'meta'), JSON.stringify({ guildId }));
+    await e.CAMPAIGNS.put(`guild:${guildId}`, campaign);
     const body = JSON.stringify({
       op: 'send',
-      channelId: '123456789012345678',
+      channelId,
       payload: { content: 'hi' },
     });
     const prev = globalThis.fetch;
     globalThis.fetch = async (input, init) => {
       const u = String(input instanceof Request ? input.url : input);
-      expect(u).toBe('https://discord.com/api/v10/channels/123456789012345678/messages');
+      if (u === `https://discord.com/api/v10/channels/${channelId}`) {
+        return new Response(JSON.stringify({ guild_id: guildId }), { status: 200 });
+      }
+      expect(u).toBe(`https://discord.com/api/v10/channels/${channelId}/messages`);
       const headers = init?.headers as Record<string, string> | undefined;
       expect(headers?.authorization).toBe('Bot bot-secret');
       return new Response(JSON.stringify({ id: 'm1' }), {
@@ -873,6 +880,11 @@ describe('edge handler', () => {
       e,
     );
     const channelId = '223456789012345678';
+    await e.CAMPAIGNS.put(
+      kvKey(campaign, 'meta'),
+      JSON.stringify({ guildId: '323456789012345678' }),
+    );
+    await e.CAMPAIGNS.put('guild:323456789012345678', campaign);
     const body = JSON.stringify({
       op: 'send',
       channelId,
@@ -929,11 +941,14 @@ describe('edge handler', () => {
       }),
       e,
     );
+    const guildId = '111111111111111111';
+    await e.CAMPAIGNS.put(kvKey(campaign, 'meta'), JSON.stringify({ guildId }));
+    await e.CAMPAIGNS.put(`guild:${guildId}`, campaign);
     const prev = globalThis.fetch;
     globalThis.fetch = async (input) => {
       const u = String(input instanceof Request ? input.url : input);
-      expect(u).toBe('https://discord.com/api/v10/users/@me/guilds');
-      return new Response(JSON.stringify([{ id: '111111111111111111', name: 'Table' }]), {
+      expect(u).toBe(`https://discord.com/api/v10/guilds/${guildId}`);
+      return new Response(JSON.stringify({ id: guildId, name: 'Table' }), {
         status: 200,
         headers: { 'content-type': 'application/json' },
       });
@@ -968,6 +983,98 @@ describe('edge handler', () => {
     } finally {
       globalThis.fetch = prev;
     }
+  });
+
+  it('does not send or list guilds outside the campaign guild', async () => {
+    const e = {
+      ...env(),
+      DISCORD_BOT_TOKEN: 'bot-secret',
+    };
+    const campaign = 'vardmark';
+    const deviceKey = 'e'.repeat(32);
+    await handleEdgeRequest(
+      new Request(`https://face.example/control/register?campaign=${campaign}`, {
+        method: 'POST',
+        body: JSON.stringify({ deviceKey }),
+      }),
+      e,
+    );
+    const bound = '111111111111111111';
+    await e.CAMPAIGNS.put(kvKey(campaign, 'meta'), JSON.stringify({ guildId: bound }));
+    await e.CAMPAIGNS.put(`guild:${bound}`, campaign);
+    const prev = globalThis.fetch;
+    const called: string[] = [];
+    globalThis.fetch = async (input) => {
+      const u = String(input instanceof Request ? input.url : input);
+      called.push(u);
+      if (u.endsWith('/channels/123456789012345678')) {
+        return new Response(JSON.stringify({ guild_id: '999999999999999999' }), { status: 200 });
+      }
+      return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+    try {
+      const sendBody = JSON.stringify({
+        op: 'send',
+        channelId: '123456789012345678',
+        payload: { content: 'hi' },
+      });
+      const sent = await handleEdgeRequest(
+        new Request(`https://face.example/control/discord/rest?campaign=${campaign}`, {
+          method: 'POST',
+          headers: { authorization: `Bearer ${campaign}:${sign(deviceKey, sendBody)}` },
+          body: sendBody,
+        }),
+        e,
+      );
+      expect(sent.status).toBe(403);
+      const channelsBody = JSON.stringify({ op: 'channels', guildId: '999999999999999999' });
+      const channels = await handleEdgeRequest(
+        new Request(`https://face.example/control/discord/rest?campaign=${campaign}`, {
+          method: 'POST',
+          headers: { authorization: `Bearer ${campaign}:${sign(deviceKey, channelsBody)}` },
+          body: channelsBody,
+        }),
+        e,
+      );
+      expect(channels.status).toBe(403);
+      expect(called.some((u) => u.includes('/messages'))).toBe(false);
+      expect(called.some((u) => u.includes('/users/@me/guilds'))).toBe(false);
+    } finally {
+      globalThis.fetch = prev;
+    }
+  });
+
+  it('refuses to bind a guild that already names another campaign', async () => {
+    const e = {
+      ...env(),
+      CF_API_TOKEN: 't',
+      CF_ACCOUNT_ID: 'acc',
+      CF_ZONE_ID: 'zone',
+    };
+    const deviceKey = 'e'.repeat(32);
+    for (const campaign of ['alpha', 'beta']) {
+      await handleEdgeRequest(
+        new Request(`https://face.example/control/register?campaign=${campaign}`, {
+          method: 'POST',
+          body: JSON.stringify({ deviceKey }),
+        }),
+        e,
+      );
+    }
+    const guildId = '555555555555555555';
+    await e.CAMPAIGNS.put(`guild:${guildId}`, 'alpha');
+    const body = JSON.stringify({ guildId });
+    const res = await handleEdgeRequest(
+      new Request('https://face.example/control/session/start?campaign=beta', {
+        method: 'POST',
+        headers: { authorization: `Bearer beta:${sign(deviceKey, body)}` },
+        body,
+      }),
+      e,
+    );
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'guild already bound' });
+    expect(await e.CAMPAIGNS.get(`guild:${guildId}`)).toBe('alpha');
   });
 
   it('rejects unauthorized snapshot PUT', async () => {
@@ -1178,8 +1285,16 @@ describe('edge handler', () => {
       pictureIndexKey(campaign),
       JSON.stringify({ files: ['fortune-vitality-a.jpg'] }),
     );
-    const { tombstoned } = await gcInactiveCampaigns(e, Date.now() + INACTIVE_MS + 1000);
+    const guildId = '555555555555555555';
+    const old = new Date(Date.now() - INACTIVE_MS - 10_000).toISOString();
+    await e.CAMPAIGNS.put(
+      kvKey(campaign, 'meta'),
+      JSON.stringify({ guildId, createdAt: old, lastActivity: old }),
+    );
+    await e.CAMPAIGNS.put(`guild:${guildId}`, campaign);
+    const { tombstoned } = await gcInactiveCampaigns(e, Date.now());
     expect(tombstoned).toContain(campaign);
+    expect(await e.CAMPAIGNS.get(`guild:${guildId}`)).toBeNull();
     expect(await e.CAMPAIGNS.get(avatarKvKey(campaign, 'jakov'))).toBeNull();
     expect(await e.CAMPAIGNS.get(pictureKvKey(campaign, 'fortune-vitality-a.jpg'))).toBeNull();
     expect(await e.CAMPAIGNS.get(pictureIndexKey(campaign))).toBeNull();
