@@ -78,7 +78,7 @@ describe('POST /api/character st-edit', () => {
     const res = await post(
       slug,
       { action: 'st-edit', patch: { claimable: true } },
-      { cookie: 'kod_desk=1' },
+      { cookie: 'kod_desk=1', origin: 'http://127.0.0.1:8742' },
     );
     expect(res.status).toBe(200);
     const store = openSqliteStore(path);

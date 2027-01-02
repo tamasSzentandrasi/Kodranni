@@ -5,7 +5,7 @@ function post(headers: Record<string, string>, body: string) {
   return POST({
     request: new Request('http://127.0.0.1:8742/api/desk/session', {
       method: 'POST',
-      headers: { host: '127.0.0.1:8742', ...headers },
+      headers: { host: '127.0.0.1:8742', origin: 'http://127.0.0.1:8742', ...headers },
       body,
     }),
   });
@@ -59,11 +59,10 @@ describe('POST /api/desk/session', () => {
     expect(quiet.status).toBe(204);
     expect(quiet.headers.get('location')).toBeNull();
     const foreign = await post(
-      { 'content-type': 'application/json', referer: 'https://evil.example/community/' },
+      { 'content-type': 'application/json', origin: 'https://evil.example' },
       JSON.stringify({ on: true }),
     );
-    expect(foreign.status).toBe(204);
-    expect(foreign.headers.get('location')).toBeNull();
-    expect(foreign.headers.get('set-cookie')).toContain('kod_desk=1');
+    expect(foreign.status).toBe(403);
+    expect(foreign.headers.get('set-cookie')).toBeNull();
   });
 });

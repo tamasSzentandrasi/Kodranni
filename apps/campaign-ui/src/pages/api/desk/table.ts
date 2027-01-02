@@ -34,7 +34,7 @@ import {
 } from '@kodranni/store';
 import { resolveCampaignSlug, resolveStorePath } from '../../../lib/campaign-paths';
 import { edgeControl } from '../../../lib/edge-control';
-import { rejectUnlessDesk } from '../../../lib/loopback';
+import { rejectDeskWrite, rejectUnlessDesk } from '../../../lib/loopback';
 import { inboxSentBy, restPerson } from '../../../lib/session-desk';
 
 const PLAY_CHANNEL = /^\d{17,20}$/;
@@ -394,7 +394,7 @@ export async function GET({ request }: { request: Request }) {
 
 /** POST /api/desk/table — scene, inbox, Restore, and opening the Tide. */
 export async function POST({ request }: { request: Request }) {
-  const denied = rejectUnlessDesk(request);
+  const denied = rejectDeskWrite(request);
   if (denied) return denied;
   const storePath = resolveStorePath();
   if (!storePath) return json({ error: 'no store' }, 503);

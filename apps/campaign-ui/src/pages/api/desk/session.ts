@@ -1,6 +1,6 @@
 export const prerender = false;
 
-import { deskCookieHeader, isLocalDeskRequest } from '../../../lib/loopback';
+import { deskCookieHeader, deskOriginOk, isLocalDeskRequest } from '../../../lib/loopback';
 
 function loopbackHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
@@ -48,6 +48,12 @@ async function wantsDesk(request: Request): Promise<boolean> {
 /** POST /api/desk/session — set or clear kod_desk. Loopback only; the cookie is the thing being set. */
 export async function POST({ request }: { request: Request }): Promise<Response> {
   if (!isLocalDeskRequest(request)) return new Response('Not found', { status: 404 });
+  if (!deskOriginOk(request)) {
+    return new Response(JSON.stringify({ error: 'Invalid origin' }), {
+      status: 403,
+      headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    });
+  }
   let on = false;
   try {
     on = await wantsDesk(request);

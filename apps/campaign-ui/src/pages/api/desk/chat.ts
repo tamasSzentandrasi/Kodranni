@@ -1,6 +1,6 @@
 export const prerender = false;
 
-import { rejectUnlessDesk } from '../../../lib/loopback';
+import { rejectDeskWrite } from '../../../lib/loopback';
 import {
   discordHttpEnabled,
   discordRuntimeOn,
@@ -17,7 +17,7 @@ function json(data: unknown, status = 200): Response {
 
 /** POST /api/desk/chat — start or stop Discord, or stop a Fluxer gateway already up. Loopback desk only. */
 export async function POST({ request }: { request: Request }): Promise<Response> {
-  const denied = rejectUnlessDesk(request);
+  const denied = rejectDeskWrite(request);
   if (denied) return denied;
   let body: { platform?: unknown; op?: unknown };
   try {

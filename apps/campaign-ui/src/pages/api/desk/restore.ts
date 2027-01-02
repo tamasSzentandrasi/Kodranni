@@ -2,7 +2,7 @@ export const prerender = false;
 
 import { applyPublicSnapshot, openSqliteStore, parsePublicSnapshot } from '@kodranni/store';
 import { resolveCampaignSlug, resolveStorePath } from '../../../lib/campaign-paths';
-import { rejectUnlessDesk } from '../../../lib/loopback';
+import { rejectDeskWrite } from '../../../lib/loopback';
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -13,7 +13,7 @@ function json(data: unknown, status = 200): Response {
 
 /** POST /api/desk/restore — replace this campaign from a public snapshot. */
 export async function POST({ request }: { request: Request }) {
-  const denied = rejectUnlessDesk(request);
+  const denied = rejectDeskWrite(request);
   if (denied) return denied;
   const storePath = resolveStorePath();
   const slug = resolveCampaignSlug();

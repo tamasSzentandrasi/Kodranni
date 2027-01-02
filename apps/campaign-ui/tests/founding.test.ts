@@ -170,13 +170,10 @@ describe('PUT /api/community/fortunes/founding', () => {
     expect(data.error).toBe('Invalid origin');
   });
 
-  it('founds from loopback without a cookie', async () => {
+  it('refuses a loopback write without the desk cookie', async () => {
     liveStore();
-    const { status, data } = await put(
-      foundingRequest({ origin: 'http://localhost:8742', desk: false }),
-    );
-    expect(status).toBe(200);
-    expect(data.ok).toBe(true);
+    const { status } = await put(foundingRequest({ origin: 'http://localhost:8742', desk: false }));
+    expect(status).toBe(404);
   });
 
   it('404s a tunneled request even when Origin matches and the desk cookie is set', async () => {

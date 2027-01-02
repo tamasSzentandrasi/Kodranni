@@ -5,7 +5,7 @@ import { basename, extname, join } from 'node:path';
 import { deskLabelIcon, deskSetAxisLook, deskSetFortuneLook, deskSetRulerLook } from '@kodranni/app';
 import { openSqliteStore } from '@kodranni/store';
 import { resolveItemsDir, resolveStorePath } from '../../../lib/campaign-paths';
-import { rejectUnlessDesk } from '../../../lib/loopback';
+import { rejectDeskWrite } from '../../../lib/loopback';
 import { imageExtensionAgrees, sniffImage } from '../../../lib/sniff-image';
 
 const ALLOWED = new Set(['.jpg', '.jpeg', '.png', '.webp']);
@@ -52,7 +52,7 @@ function forgetIcon(dir: string, previous: string | undefined, nextName: string)
 
 /** POST /api/desk/upload — fortune or label icon into the campaign item folder. */
 export async function POST({ request }: { request: Request }) {
-  const denied = rejectUnlessDesk(request);
+  const denied = rejectDeskWrite(request);
   if (denied) return denied;
   const storePath = resolveStorePath();
   const itemsDir = resolveItemsDir();

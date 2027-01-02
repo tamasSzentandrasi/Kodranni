@@ -32,7 +32,14 @@ describe('POST /api/desk/night', () => {
   });
 
   it('503s when this process has no night control', async () => {
-    const res = await post({ 'content-type': 'application/json' }, JSON.stringify({ op: 'live' }));
+    const res = await post(
+      {
+        'content-type': 'application/json',
+        origin: 'http://127.0.0.1:8742',
+        cookie: 'kod_desk=1',
+      },
+      JSON.stringify({ op: 'live' }),
+    );
     expect(res.status).toBe(503);
   });
 
@@ -44,7 +51,7 @@ describe('POST /api/desk/night', () => {
       return result;
     });
     const res = await post(
-      { 'content-type': 'application/json', cookie: 'kod_desk=0' },
+      { 'content-type': 'application/json', origin: 'http://127.0.0.1:8742', cookie: 'kod_desk=0' },
       JSON.stringify({ op: 'live' }),
     );
     expect(res.status).toBe(404);
@@ -60,6 +67,8 @@ describe('POST /api/desk/night', () => {
     const res = await post(
       {
         'content-type': 'application/x-www-form-urlencoded',
+        origin: 'http://127.0.0.1:8742',
+        cookie: 'kod_desk=1',
         referer: 'http://127.0.0.1:8742/session/',
       },
       'op=end',
@@ -73,9 +82,14 @@ describe('POST /api/desk/night', () => {
     installNightHandler(async () => {
       throw new Error('cloudflared not found on PATH');
     });
-    const bad = await post({ 'content-type': 'application/json' }, JSON.stringify({ op: 'nap' }));
+    const desk = {
+      'content-type': 'application/json',
+      origin: 'http://127.0.0.1:8742',
+      cookie: 'kod_desk=1',
+    };
+    const bad = await post(desk, JSON.stringify({ op: 'nap' }));
     expect(bad.status).toBe(400);
-    const failed = await post({ 'content-type': 'application/json' }, JSON.stringify({ op: 'live' }));
+    const failed = await post(desk, JSON.stringify({ op: 'live' }));
     expect(failed.status).toBe(500);
     expect(await failed.json()).toEqual({ error: 'cloudflared not found on PATH' });
   });

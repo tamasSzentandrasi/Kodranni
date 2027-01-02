@@ -41,6 +41,7 @@ function cookieValue(header: string | null, name: string): string | undefined {
 /**
  * Localhost is the Storyteller's machine. The face defaults to the desk.
  * `kod_desk=0` is the player face, for comparing the two on this machine.
+ * A missing cookie is that face. It is not permission to write.
  * A tunnel and an archive stay the public hall, cookie or not.
  */
 export function deskToolsOn(request: Request): boolean {
@@ -49,15 +50,101 @@ export function deskToolsOn(request: Request): boolean {
   return cookieValue(request.headers.get('cookie'), DESK_COOKIE) !== '0';
 }
 
+/** A write needs the explicit desk cookie. The four tunnel headers still fail closed. */
+export function deskWriteOn(request: Request): boolean {
+  if (request.headers.get('x-kodranni-archive') === '1') return false;
+  if (!isLocalDeskRequest(request)) return false;
+  return cookieValue(request.headers.get('cookie'), DESK_COOKIE) === '1';
+}
+
+function loopbackName(host: string): boolean {
+  return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+}
+
+function hostName(header: string): string | undefined {
+  const raw = header.trim().toLowerCase();
+  if (!raw) return undefined;
+  if (raw.startsWith('[')) {
+    const end = raw.indexOf(']');
+    if (end < 0) return undefined;
+    return raw.slice(1, end);
+  }
+  const colon = raw.lastIndexOf(':');
+  return colon < 0 ? raw : raw.slice(0, colon);
+}
+
+function explicitPort(header: string): string | undefined {
+  const raw = header.trim().toLowerCase();
+  if (raw.startsWith('[')) {
+    const end = raw.indexOf(']');
+    if (end < 0) return undefined;
+    const rest = raw.slice(end + 1);
+    return rest.startsWith(':') ? rest.slice(1) : undefined;
+  }
+  const colon = raw.lastIndexOf(':');
+  return colon < 0 ? undefined : raw.slice(colon + 1);
+}
+
+/**
+ * The Node adapter rewrites request.url to http://localhost:<port> when
+ * allowedDomains is empty. The browser Origin still names the Host it used.
+ */
+export function deskOriginOk(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return false;
+  let originUrl: URL;
+  try {
+    originUrl = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (originUrl.protocol !== 'http:' && originUrl.protocol !== 'https:') return false;
+  if (!loopbackName(originUrl.hostname.toLowerCase())) return false;
+  const header = request.headers.get('host') ?? '';
+  const name = hostName(header) ?? new URL(request.url).hostname.toLowerCase();
+  if (!loopbackName(name)) return false;
+  const fallback = originUrl.protocol === 'https:' ? '443' : '80';
+  const pagePort = explicitPort(header) || new URL(request.url).port || fallback;
+  const originPort = originUrl.port || fallback;
+  return originPort === pagePort;
+}
+
 export function deskCookieHeader(on: boolean): string {
   const value = on ? '1' : '0';
   return `${DESK_COOKIE}=${value}; Path=/; Max-Age=${60 * 60 * 24 * 30}; SameSite=Lax; HttpOnly`;
 }
 
-/** JSON/HTML refusal for a desk write. Null means the call may proceed. */
+/** JSON/HTML refusal for a desk read. Null means the call may proceed. */
 export function rejectUnlessDesk(request: Request): Response | null {
   if (!deskToolsOn(request)) return new Response('Not found', { status: 404 });
   return null;
+}
+
+/** Origin, then the explicit cookie. A missing cookie or a foreign Origin does not write. */
+export function rejectDeskWrite(request: Request): Response | null {
+  if (request.headers.get('x-kodranni-archive') === '1' || !isLocalDeskRequest(request)) {
+    return new Response('Not found', { status: 404 });
+  }
+  if (!deskOriginOk(request)) {
+    return new Response(JSON.stringify({ error: 'Invalid origin' }), {
+      status: 403,
+      headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    });
+  }
+  if (cookieValue(request.headers.get('cookie'), DESK_COOKIE) !== '1') {
+    return new Response('Not found', { status: 404 });
+  }
+  return null;
+}
+
+/** Set kod_desk=1 on a desk-face document so the next write has the cookie. */
+export function deskWriteCookie(request: Request): string | null {
+  if (request.method !== 'GET') return null;
+  if (!deskToolsOn(request)) return null;
+  if (cookieValue(request.headers.get('cookie'), DESK_COOKIE) === '1') return null;
+  const path = new URL(request.url).pathname;
+  if (path.startsWith('/api/')) return null;
+  return deskCookieHeader(true);
 }
 
 /**

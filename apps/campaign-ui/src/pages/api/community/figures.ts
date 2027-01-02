@@ -3,8 +3,7 @@ export const prerender = false;
 import { addCommunityFaction, addHallNpc, addHallOutsider } from '@kodranni/app';
 import { openSqliteStore } from '@kodranni/store';
 import { resolveStorePath } from '../../../lib/campaign-paths';
-import { rejectUnlessDesk } from '../../../lib/loopback';
-import { foundingOriginOk } from '../../../lib/origin';
+import { rejectDeskWrite } from '../../../lib/loopback';
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -14,16 +13,8 @@ function json(data: unknown, status = 200) {
 }
 
 /** POST /api/community/figures — add an NPC or outsider, or a faction. */
-export async function POST({
-  request,
-  url,
-}: {
-  request: Request;
-  url?: URL;
-}) {
-  const publicUrl = url ?? new URL(request.url);
-  if (!foundingOriginOk(request, publicUrl)) return json({ error: 'Invalid origin' }, 403);
-  const denied = rejectUnlessDesk(request);
+export async function POST({ request }: { request: Request }) {
+  const denied = rejectDeskWrite(request);
   if (denied) return denied;
 
   const storePath = resolveStorePath();
