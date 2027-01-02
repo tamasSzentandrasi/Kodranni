@@ -79,3 +79,4 @@ ADRs in this directory follow `docs/standards/records.md`. How a file in `docs/p
 | N063 | Review of the Discord guild from campaign.toml | `notes/N063.md` |
 | N064 | Review of the token tunnel ready check | `notes/N064.md` |
 | N065 | Review of the Discord boot Fluxer split | `notes/N065.md` |
+| N066 | Review of the desk write cookie and Origin | `notes/N066.md` |
