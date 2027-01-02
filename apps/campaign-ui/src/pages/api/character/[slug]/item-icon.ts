@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from '
 import { basename, extname, join } from 'node:path';
 import { openSqliteStore } from '@kodranni/store';
 import { resolveItemsDir, resolveStorePath } from '../../../../lib/campaign-paths';
-import { deskToolsOn } from '../../../../lib/loopback';
+import { deskOriginOk, deskWriteOn } from '../../../../lib/loopback';
 import { resolveSheetEdit } from '../../../../lib/sheet-auth';
 import { sniffImage } from '../../../../lib/sniff-image';
 
@@ -68,8 +68,12 @@ export async function POST({
   const itemsDir = resolveItemsDir();
   if (!storePath || !itemsDir) return json({ error: 'No live store configured' }, 503);
 
-  const auth = resolveSheetEdit(request, new URL(request.url), slug);
-  if (!deskToolsOn(request) && !auth.canEdit) {
+  const pageUrl = new URL(request.url);
+  const auth = resolveSheetEdit(request, pageUrl, slug);
+  if (deskWriteOn(request) && !deskOriginOk(request)) {
+    return json({ error: 'Invalid origin' }, 403);
+  }
+  if (!deskWriteOn(request) && !auth.canEdit) {
     return json({ error: auth.reason ?? 'edit token required' }, 401);
   }
 

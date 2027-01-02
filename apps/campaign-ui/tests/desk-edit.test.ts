@@ -31,7 +31,11 @@ function liveStore() {
 }
 
 function post(body: unknown, cookie = 'kod_desk=1', extra?: Record<string, string>) {
-  const headers = new Headers({ 'content-type': 'application/json', host: '127.0.0.1' });
+  const headers = new Headers({
+    'content-type': 'application/json',
+    host: '127.0.0.1',
+    origin: 'http://127.0.0.1:8742',
+  });
   if (cookie) headers.set('cookie', cookie);
   for (const [k, v] of Object.entries(extra ?? {})) headers.set(k, v);
   return POST({
@@ -44,14 +48,32 @@ function post(body: unknown, cookie = 'kod_desk=1', extra?: Record<string, strin
 }
 
 describe('POST /api/desk/edit', () => {
-  it('refuses a tunneled call and accepts loopback without a cookie', async () => {
+  it('refuses a tunnel, a missing cookie, and a missing Origin', async () => {
     liveStore();
     const tunneled = await post({ op: 'rename', name: 'Other' }, 'kod_desk=1', {
       'x-forwarded-host': 'demo.kodranni.com',
     });
     expect(tunneled.status).toBe(404);
     const bare = await post({ op: 'rename', name: 'Aspalath Quay' }, '');
-    expect(bare.status).toBe(200);
+    expect(bare.status).toBe(404);
+    const foreign = await post({ op: 'rename', name: 'Aspalath Quay' }, 'kod_desk=1', {
+      origin: 'https://evil.example',
+    });
+    expect(foreign.status).toBe(403);
+    expect(await foreign.json()).toEqual({ error: 'Invalid origin' });
+    const adapted = await POST({
+      request: new Request('http://localhost:8742/api/desk/edit', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          host: '127.0.0.1:8742',
+          origin: 'http://127.0.0.1:8742',
+          cookie: 'kod_desk=1',
+        },
+        body: JSON.stringify({ op: 'rename', name: 'Aspalath Quay' }),
+      }),
+    });
+    expect(adapted.status).toBe(200);
   });
 
   it('renames the campaign and keeps a notebook on the snapshot download', async () => {

@@ -67,7 +67,12 @@ function liveStore() {
 }
 
 function deskRequest(url: string, body: unknown, extra?: Record<string, string>) {
-  const headers = new Headers({ 'content-type': 'application/json', host: '127.0.0.1' });
+  const headers = new Headers({
+    'content-type': 'application/json',
+    host: '127.0.0.1',
+    origin: new URL(url).origin,
+    cookie: 'kod_desk=1',
+  });
   for (const [key, value] of Object.entries(extra ?? {})) headers.set(key, value);
   return new Request(url, { method: 'POST', headers, body: JSON.stringify(body) });
 }

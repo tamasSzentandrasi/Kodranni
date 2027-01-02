@@ -41,7 +41,7 @@ async function post(
   if (origin) headers.set('Origin', origin);
   if (cookie) headers.set('Cookie', cookie);
   const req = new Request(url, { method: 'POST', headers, body: JSON.stringify(body) });
-  const res = await POST({ request: req, url });
+  const res = await POST({ request: req });
   const data = (await res.json()) as Record<string, unknown>;
   return { status: res.status, data };
 }
@@ -57,11 +57,16 @@ describe('POST /api/community/figures', () => {
     expect(status).toBe(403);
   });
 
-  it('adds from loopback without a cookie', async () => {
+  it('refuses a loopback write without the desk cookie', async () => {
     liveStore();
-    const { status, data } = await post({ name: 'Hilda Gate' });
-    expect(status).toBe(200);
-    expect(data.ok).toBe(true);
+    const res = await POST({
+      request: new Request(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost:8742' },
+        body: JSON.stringify({ name: 'Hilda Gate' }),
+      }),
+    });
+    expect(res.status).toBe(404);
   });
 
   it('404s a tunneled request even with the desk cookie', async () => {
@@ -78,7 +83,6 @@ describe('POST /api/community/figures', () => {
         headers,
         body: JSON.stringify({ name: 'Hilda Gate' }),
       }),
-      url,
     });
     expect(res.status).toBe(404);
   });

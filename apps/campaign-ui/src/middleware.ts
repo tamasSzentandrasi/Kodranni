@@ -1,8 +1,8 @@
 import { defineMiddleware } from 'astro:middleware';
 import { withArchiveScope } from './data/load';
-import { archiveAllowsApi, deskToolsOn, isDeskPath } from './lib/loopback';
+import { archiveAllowsApi, deskToolsOn, deskWriteCookie, isDeskPath } from './lib/loopback';
 
-export const onRequest = defineMiddleware((context, next) => {
+export const onRequest = defineMiddleware(async (context, next) => {
   const archive = context.request.headers.get('x-kodranni-archive') === '1';
   const path = new URL(context.request.url).pathname;
   const faceToggle = path === '/api/desk/session' || path === '/api/desk/session/';
@@ -15,6 +15,8 @@ export const onRequest = defineMiddleware((context, next) => {
       headers: { 'content-type': 'application/json' },
     });
   }
-  if (archive) return withArchiveScope(() => next());
-  return next();
+  const response = archive ? await withArchiveScope(() => next()) : await next();
+  const cookie = deskWriteCookie(context.request);
+  if (cookie) response.headers.append('set-cookie', cookie);
+  return response;
 });

@@ -3,7 +3,7 @@ export const prerender = false;
 import { setFortunes, setStartingFortunes, type FortuneKey } from '@kodranni/app';
 import { openSqliteStore } from '@kodranni/store';
 import { resolveStorePath } from '../../../../lib/campaign-paths';
-import { rejectUnlessDesk } from '../../../../lib/loopback';
+import { rejectDeskWrite } from '../../../../lib/loopback';
 import { foundingOriginOk } from '../../../../lib/origin';
 
 export { foundingOriginOk };
@@ -16,16 +16,8 @@ function json(data: unknown, status = 200) {
 }
 
 /** PUT /api/community/fortunes/founding — ST desk writes weather (live store only). */
-export async function PUT({
-  request,
-  url,
-}: {
-  request: Request;
-  url?: URL;
-}) {
-  const publicUrl = url ?? new URL(request.url);
-  if (!foundingOriginOk(request, publicUrl)) return json({ error: 'Invalid origin' }, 403);
-  const denied = rejectUnlessDesk(request);
+export async function PUT({ request }: { request: Request }) {
+  const denied = rejectDeskWrite(request);
   if (denied) return denied;
 
   const storePath = resolveStorePath();

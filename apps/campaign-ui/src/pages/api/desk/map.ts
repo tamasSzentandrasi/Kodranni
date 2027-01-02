@@ -3,7 +3,7 @@ export const prerender = false;
 import { deskSetMap } from '@kodranni/app';
 import { openSqliteStore, type RelationMap } from '@kodranni/store';
 import { resolveCampaignSlug, resolveStorePath } from '../../../lib/campaign-paths';
-import { rejectUnlessDesk } from '../../../lib/loopback';
+import { rejectDeskWrite, rejectUnlessDesk } from '../../../lib/loopback';
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -36,7 +36,7 @@ export async function GET({ request }: { request: Request }) {
 
 /** POST /api/desk/map — replace the stored map with the uploaded file. */
 export async function POST({ request }: { request: Request }) {
-  const denied = rejectUnlessDesk(request);
+  const denied = rejectDeskWrite(request);
   if (denied) return denied;
   const storePath = resolveStorePath();
   if (!storePath) return json({ error: 'no store' }, 503);

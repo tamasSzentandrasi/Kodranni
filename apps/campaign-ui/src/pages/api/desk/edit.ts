@@ -40,7 +40,7 @@ import {
 } from '@kodranni/app';
 import { openSqliteStore, type DegradeProposal, type FoundationMyth } from '@kodranni/store';
 import { resolveStorePath } from '../../../lib/campaign-paths';
-import { rejectUnlessDesk } from '../../../lib/loopback';
+import { rejectDeskWrite } from '../../../lib/loopback';
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -131,7 +131,7 @@ function seat(raw: unknown): DeskSeat {
 
 /** POST /api/desk/edit — one gesture, stored as itself. */
 export async function POST({ request }: { request: Request }) {
-  const denied = rejectUnlessDesk(request);
+  const denied = rejectDeskWrite(request);
   if (denied) return denied;
   const storePath = resolveStorePath();
   if (!storePath) return json({ error: 'no store' }, 503);

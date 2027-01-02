@@ -8,7 +8,7 @@ import {
 } from '@kodranni/store';
 import { resolveCampaignSlug } from '../../../lib/campaign-paths';
 import { edgeControl } from '../../../lib/edge-control';
-import { rejectUnlessDesk } from '../../../lib/loopback';
+import { rejectDeskWrite, rejectUnlessDesk } from '../../../lib/loopback';
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -33,7 +33,7 @@ export async function GET({ request }: { request: Request }) {
 
 /** POST /api/desk/discord — save guild / play channel / ST role into campaign.toml */
 export async function POST({ request }: { request: Request }) {
-  const denied = rejectUnlessDesk(request);
+  const denied = rejectDeskWrite(request);
   if (denied) return denied;
   const slug = resolveCampaignSlug();
   if (!slug) return json({ error: 'no campaign' }, 503);

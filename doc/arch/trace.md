@@ -86,3 +86,5 @@ This file is the traceability matrix defined in `docs/standards/testing.md`. It 
 | | `kills a tunnel pid that appears while the night is closing` | `closeNight` |
 | | `rejects a spawn error when cloudflared has no pid` | `productionNightIo` |
 | | `does not load the Fluxer adapter` | `startBotRuntime` |
+| | `does not treat a missing cookie as a write` | `deskWriteOn` |
+| | `refuses a tunnel, a missing cookie, and a missing Origin` | `rejectDeskWrite` |

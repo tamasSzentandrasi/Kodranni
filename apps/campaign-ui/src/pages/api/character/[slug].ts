@@ -16,7 +16,7 @@ import {
 } from '@kodranni/app';
 import { openSqliteStore } from '@kodranni/store';
 import { resolveStorePath } from '../../../lib/campaign-paths';
-import { deskToolsOn } from '../../../lib/loopback';
+import { deskOriginOk, deskWriteOn } from '../../../lib/loopback';
 import { resolveSheetEdit } from '../../../lib/sheet-auth';
 
 type ActionBody =
@@ -137,7 +137,8 @@ export async function POST({
 
   const url = new URL(request.url);
   const auth = resolveSheetEdit(request, url, slug);
-  const desk = deskToolsOn(request);
+  const desk = deskWriteOn(request);
+  if (desk && !deskOriginOk(request)) return json({ error: 'Invalid origin' }, 403);
   if (!desk && !auth.canEdit) {
     return json(
       {

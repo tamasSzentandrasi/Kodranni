@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { archiveAllowsApi, deskToolsOn, isDeskPath, isLocalDeskRequest } from '../src/lib/loopback';
+import {
+  archiveAllowsApi,
+  deskToolsOn,
+  deskWriteCookie,
+  deskWriteOn,
+  isDeskPath,
+  isLocalDeskRequest,
+} from '../src/lib/loopback';
 
 describe('local desk', () => {
   it('recognises operator and emissary paths', () => {
@@ -55,6 +62,48 @@ describe('local desk', () => {
       headers: { host: 'kodranni.com' },
     });
     expect(deskToolsOn(live)).toBe(false);
+  });
+
+  it('does not treat a missing cookie as a write', () => {
+    const bare = new Request('http://127.0.0.1:8742/api/desk/edit', {
+      method: 'POST',
+      headers: { host: '127.0.0.1:8742' },
+    });
+    expect(deskWriteOn(bare)).toBe(false);
+    const writer = new Request('http://127.0.0.1:8742/api/desk/edit', {
+      method: 'POST',
+      headers: { host: '127.0.0.1:8742', cookie: 'kod_desk=1' },
+    });
+    expect(deskWriteOn(writer)).toBe(true);
+    const player = new Request('http://127.0.0.1:8742/api/desk/edit', {
+      method: 'POST',
+      headers: { host: '127.0.0.1:8742', cookie: 'kod_desk=0' },
+    });
+    expect(deskWriteOn(player)).toBe(false);
+    const tunnel = new Request('http://127.0.0.1:8742/api/desk/edit', {
+      method: 'POST',
+      headers: { host: '127.0.0.1:8742', cookie: 'kod_desk=1', 'cf-ray': 'abc' },
+    });
+    expect(deskWriteOn(tunnel)).toBe(false);
+  });
+
+  it('sets the write cookie on a desk document that has none', () => {
+    const page = new Request('http://127.0.0.1:8742/community/', {
+      headers: { host: '127.0.0.1:8742' },
+    });
+    expect(deskWriteCookie(page)).toContain('kod_desk=1');
+    const set = new Request('http://127.0.0.1:8742/community/', {
+      headers: { host: '127.0.0.1:8742', cookie: 'kod_desk=1' },
+    });
+    expect(deskWriteCookie(set)).toBeNull();
+    const player = new Request('http://127.0.0.1:8742/community/', {
+      headers: { host: '127.0.0.1:8742', cookie: 'kod_desk=0' },
+    });
+    expect(deskWriteCookie(player)).toBeNull();
+    const api = new Request('http://127.0.0.1:8742/api/desk/edit', {
+      headers: { host: '127.0.0.1:8742' },
+    });
+    expect(deskWriteCookie(api)).toBeNull();
   });
 
   it('lets an archive read the snapshot and the between-sessions Session call', () => {
